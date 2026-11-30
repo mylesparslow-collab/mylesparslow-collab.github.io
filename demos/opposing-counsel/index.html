@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opposing Counsel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-phase="prep">
+
+<header class="appbar">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 28 28" aria-hidden="true">
+      <rect x="4.5" y="2.5" width="19" height="23" rx="1.5" fill="var(--sheet)" stroke="currentColor" stroke-width="1.4"/>
+      <line x1="9" y1="3" x2="9" y2="25" stroke="var(--pleading)" stroke-width="1.2"/>
+      <line x1="10.6" y1="3" x2="10.6" y2="25" stroke="var(--pleading)" stroke-width="0.7"/>
+      <g stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><line x1="13" y1="8" x2="20" y2="8"/><line x1="13" y1="12" x2="19" y2="12"/><line x1="13" y1="16" x2="20" y2="16"/><line x1="13" y1="20" x2="17" y2="20"/></g>
+    </svg>
+    <span class="brand-name">Opposing Counsel</span>
+  </div>
+  <ol class="steps" aria-label="Session stage">
+    <li data-step="prep">Prepare</li>
+    <li data-step="record">On the record</li>
+    <li data-step="debrief">Debrief</li>
+  </ol>
+  <div class="appbar-right">
+    <span class="privacy" id="privacy" title="Where your case file goes">
+      <span class="dot"></span><span id="privacyText">Checking model…</span>
+    </span>
+  </div>
+</header>
+
+<!-- ============ PREPARE ============ -->
+<main class="view view-prep" id="viewPrep">
+  <div class="prep-main">
+    <div class="intro">
+      <p class="eyebrow">Deposition practice for retained experts</p>
+      <h1>Sit for a deposition before the one that counts.</h1>
+      <p class="lede" id="lede">Claude takes your deposition as opposing counsel. It works from your case file, report, cited materials and CV. It prepares an outline, asks one question at a time, presses on weak answers, and objects and pauses the way real counsel does. Claude runs on Anthropic's servers, so use the sample case or a mock file rather than a real one.</p>
+    </div>
+
+    <section class="panel" aria-labelledby="hFile">
+      <div class="panel-head">
+        <h2 id="hFile">Case file</h2>
+        <span class="budget" id="budget"></span>
+        <button class="btn-quiet" id="loadSample" type="button">Load sample case</button>
+      </div>
+      <p class="panel-note">Paste text or drop a .txt, .md or .pdf onto any document. The sample is the paper's fictional fire-bowl case: product misuse vs. design defect.</p>
+      <div class="docs" id="docs"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="hCaption">
+      <div class="panel-head"><h2 id="hCaption">Caption and parties</h2></div>
+      <div class="grid-form">
+        <label class="f span-2"><span>Court</span><input id="f-court" data-bind="court"></label>
+        <label class="f"><span>Plaintiff</span><input id="f-plaintiff" data-bind="plaintiff"></label>
+        <label class="f"><span>Defendant</span><input id="f-defendant" data-bind="defendant"></label>
+        <label class="f"><span>Case number</span><input id="f-caseNo" data-bind="caseNo"></label>
+        <label class="f"><span>You are retained by</span>
+          <select id="f-retainedBy" data-bind="retainedBy"><option value="plaintiff">Plaintiff</option><option value="defendant">Defendant</option></select>
+        </label>
+        <label class="f"><span>Your name</span><input id="f-witnessName" data-bind="witnessName"></label>
+        <label class="f"><span>Credentials</span><input id="f-witnessCreds" data-bind="witnessCreds" placeholder="Ph.D., CHFP"></label>
+        <label class="f span-2"><span>Field of expertise</span><input id="f-discipline" data-bind="discipline"></label>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="hCounsel">
+      <div class="panel-head"><h2 id="hCounsel">Opposing counsel</h2></div>
+      <div class="grid-form">
+        <div class="f name-pair"><span>Taking the deposition</span>
+          <div class="pair"><select id="f-counselTitle" data-bind="counselTitle" aria-label="Title"><option>Ms.</option><option>Mr.</option><option>Mx.</option></select><input id="f-counselName" data-bind="counselName" aria-label="Opposing counsel name"></div>
+        </div>
+        <div class="f name-pair"><span>Defending you</span>
+          <div class="pair"><select id="f-defenderTitle" data-bind="defenderTitle" aria-label="Title"><option>Mr.</option><option>Ms.</option><option>Mx.</option></select><input id="f-defenderName" data-bind="defenderName" aria-label="Defending counsel name"></div>
+        </div>
+      </div>
+      <fieldset class="styles" id="styles">
+        <legend>Examination style</legend>
+      </fieldset>
+    </section>
+
+    <section class="panel" aria-labelledby="hSession">
+      <div class="panel-head"><h2 id="hSession">Session</h2></div>
+      <div class="grid-form">
+        <div class="f"><span>Time on the record</span>
+          <div class="seg" id="seg-minutes" role="radiogroup" aria-label="Time on the record"></div>
+        </div>
+        <div class="f"><span>Coaching</span>
+          <div class="seg" id="seg-coach" role="radiogroup" aria-label="Coaching"></div>
+        </div>
+      </div>
+      <div class="toggles">
+        <label class="tg"><input type="checkbox" id="f-pauses" data-bind="pauses"><span class="sw"></span><span><b>Strategic pauses</b><small>Counsel goes silent after you answer. Anything you add counts as filling the silence.</small></span></label>
+        <label class="tg"><input type="checkbox" id="f-objections" data-bind="objections"><span class="sw"></span><span><b>Objections</b><small>Defending counsel objects to form, compound and speculative questions on the record.</small></span></label>
+        <label class="tg"><input type="checkbox" id="f-voice" data-bind="voice"><span class="sw"></span><span><b>Read questions aloud</b><small>Uses your device's built-in voices.</small></span></label>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="hModel">
+      <div class="panel-head"><h2 id="hModel">Model</h2><span class="conn" id="conn"></span></div>
+      <div class="grid-form">
+        <label class="f"><span>Engine</span><select id="c-provider"></select></label>
+        <label class="f"><span>Model</span><select id="c-model"></select></label>
+        <label class="f" id="f-base"><span>Endpoint</span><input id="c-base" spellcheck="false"></label>
+        <label class="f" id="f-ctx"><span>Context window</span>
+          <select id="c-ctx"><option value="8192">8K tokens</option><option value="16384">16K tokens</option><option value="32768">32K tokens</option></select>
+        </label>
+      </div>
+      <p class="panel-note" id="modelNote"></p>
+    </section>
+  </div>
+
+  <aside class="prep-side">
+    <div class="side-sticky">
+      <div class="cover-wrap"><div class="sheet cover" id="coverPrep"></div></div>
+      <button class="btn-record" id="goRecord" type="button"><span class="rec-dot"></span>Go on the record</button>
+      <p class="side-note" id="goNote"></p>
+      <div class="history" id="history"></div>
+    </div>
+  </aside>
+</main>
+
+<!-- ============ ON THE RECORD ============ -->
+<main class="view view-record" id="viewRecord" hidden>
+  <div class="record-main">
+    <div class="transcript" id="transcript" aria-live="polite"></div>
+    <form class="composer" id="composer">
+      <div class="status" id="status"></div>
+      <div class="tools" id="tools"></div>
+      <div class="compose-row">
+        <textarea id="answer" rows="2" placeholder="Your answer"></textarea>
+        <div class="compose-actions">
+          <button class="icon-btn" id="mic" type="button" title="Dictate answer" aria-label="Dictate answer" hidden>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2.5" width="6" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <button class="btn-primary" id="send" type="submit">Answer <kbd>⌘↵</kbd></button>
+        </div>
+      </div>
+    </form>
+  </div>
+  <aside class="rail">
+    <div class="card clock-card">
+      <div class="onrec"><span class="rec-dot live"></span>On the record</div>
+      <div class="clock" id="clock">15:00</div>
+      <div class="clock-bar"><span id="clockBar"></span></div>
+      <dl class="clock-meta">
+        <div><dt>Questions</dt><dd id="qCount">0</dd></div>
+        <div><dt>Theme</dt><dd id="theme">–</dd></div>
+      </dl>
+    </div>
+    <div class="card coach-card" id="coachCard"></div>
+    <div class="card notes-card">
+      <h3>Counsel's notes</h3>
+      <p class="locked"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>Counsel's outline and running notes on your concessions open at the debrief.</p>
+    </div>
+    <button class="btn-off" id="goOff" type="button">Go off the record</button>
+    <div class="confirm" id="confirmOff" hidden>
+      <p>End the deposition now and go to the debrief?</p>
+      <div class="confirm-row"><button class="btn-quiet" id="offCancel" type="button">Keep going</button><button class="btn-danger" id="offConfirm" type="button">End deposition</button></div>
+    </div>
+  </aside>
+</main>
+
+<!-- ============ DEBRIEF ============ -->
+<main class="view view-debrief" id="viewDebrief" hidden>
+  <div class="debrief-main" id="debrief"></div>
+  <aside class="debrief-side" id="debriefSide"></aside>
+</main>
+
+<div class="gate" id="gate" hidden>
+  <form class="gate-card" id="gateForm">
+    <svg class="mark" viewBox="0 0 28 28" aria-hidden="true">
+      <rect x="4.5" y="2.5" width="19" height="23" rx="1.5" fill="var(--sheet)" stroke="currentColor" stroke-width="1.4"/>
+      <line x1="9" y1="3" x2="9" y2="25" stroke="var(--pleading)" stroke-width="1.2"/>
+      <line x1="10.6" y1="3" x2="10.6" y2="25" stroke="var(--pleading)" stroke-width="0.7"/>
+      <g stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><line x1="13" y1="8" x2="20" y2="8"/><line x1="13" y1="12" x2="19" y2="12"/><line x1="13" y1="16" x2="20" y2="16"/><line x1="13" y1="20" x2="17" y2="20"/></g>
+    </svg>
+    <h2>Opposing Counsel</h2>
+    <p>This simulator runs on a friend's Mac. Enter the passcode they gave you.</p>
+    <input id="gateInput" type="password" autocomplete="off" aria-label="Passcode" placeholder="Passcode">
+    <p class="gate-err" id="gateErr" hidden>That passcode didn't work. Check it and try again.</p>
+    <button class="btn-primary" type="submit">Enter</button>
+  </form>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
