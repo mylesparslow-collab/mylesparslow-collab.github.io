@@ -163,12 +163,12 @@ Y2 = 76                # Citation Gate L11 / citation audit R16
 TOP = 30               # Legal's run along the top
 LX = 185               # Legal's west column
 ROUTE['legal'] = [P(LW, CY), P(LW, TOP + 30), P(LW - 30, TOP), P(LX + 30, TOP), P(LX, TOP + 30), P(LX, 905)]
-PINS['legal'] = {0: P(LW, CY - 55), 5: P(LW, Y1), 9: P(LW, Y2), 10: P(LX, 105), 33: P(LX, 905)}
-SIDES['legal'] = ['W'] * 11 + ['E'] * 24
+PINS['legal'] = {0: P(LW, CY - 55), 5: P(LW, Y1), 9: P(LW, Y2), 10: P(LX, 105), BY['legal']['n'] - 1: P(LX, 905)}
+SIDES['legal'] = ['W'] * 11 + ['E'] * (BY['legal']['n'] - 11)
 
 ROUTE['research'] = [P(RE, CY + 175), P(RE, Y2), P(RE, Y2 - 23)]
-PINS['research'] = {0: P(RE, CY + 175), 1: P(RE, CY + 110), 2: P(RE, CY - 85), 4: P(RE, Y1), 22: P(RE, Y2), 23: P(RE, Y2 - 23)}
-SIDES['research'] = ['W', 'W'] + ['E'] * 22
+PINS['research'] = {0: P(RE, CY + 175), 1: P(RE, CY + 110), 2: P(RE, CY - 85), 4: P(RE, Y1), BY['research']['n'] - 2: P(RE, Y2), BY['research']['n'] - 1: P(RE, Y2 - 23)}
+SIDES['research'] = ['W', 'W'] + ['E'] * (BY['research']['n'] - 2)
 
 # Business over Creative run east out of the hub, meeting at B03/C03 (the Blender clay kit).
 B0, C0 = P(CX, CY - h), P(CX, CY + h)
@@ -176,8 +176,8 @@ BC_x = CX + 420
 b_turn = P(BC_x + 60, B0[1])
 b_end = along(b_turn, 'NE', (b_turn[1] - 70) / S2)
 ROUTE['business'] = [B0, b_turn, b_end]
-PINS['business'] = {0: P(CX + 105, B0[1]), 2: P(BC_x, B0[1]), 3: along(b_turn, 'NE', 95), 13: b_end}
-SIDES['business'] = ['N'] * 3 + ['NW'] * 11
+PINS['business'] = {0: P(CX + 105, B0[1]), 2: P(BC_x, B0[1]), 3: along(b_turn, 'NE', 95), BY['business']['n'] - 1: b_end}
+SIDES['business'] = ['N'] * 3 + ['NW'] * (BY['business']['n'] - 3)
 
 c_turn = P(BC_x + 60, C0[1])
 C_low = CY + 150
@@ -190,8 +190,8 @@ SIDES['creative'] = ['S', 'N', 'S', 'N', 'S', 'N', 'S', 'N', 'S', 'N', 'S', 'N',
 D_low = CY + 245
 d_bend = along(P(CX, CY), 'SE', (D_low - CY) / S2)
 ROUTE['design'] = [P(CX, CY), d_bend, P(d_bend[0] + 640, D_low)]
-PINS['design'] = {0: P(d_bend[0] + 60, D_low), 4: P(d_bend[0] + 640, D_low)}
-SIDES['design'] = ['S'] * 5
+PINS['design'] = {0: P(d_bend[0] + 60, D_low), BY['design']['n'] - 1: P(d_bend[0] + 640, D_low)}
+SIDES['design'] = ['S'] * BY['design']['n']
 
 # The one geographic flourish: a river through the empty upper right, never under a label.
 RIVER_W = 15
