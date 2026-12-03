@@ -14,6 +14,10 @@ N_CASES = sum(1 for r in _LIVE['rooms'] for it in r['items'] if it.get('kind') =
 
 # newest first; href is relative to styles/index.html
 VERSIONS = [
+    dict(key='p', name='Got a Minute', date='Dec 2026', href='../mockup-p/index.html', family='No costume: sized to your time',
+         line='The first version without the five rooms. Say who you are and how long you have, and the site resizes: five lines for 30 seconds, a guided tour for 3 minutes, or all of it, with a page of its own for every project.',
+         knobs=dict(ground='White or black, and one red spent only on time', type='Roboto Flex (width axis) + Source Serif 4', layout='One sentence that sets the page, then lines, exhibits or the full index',
+                    motion='The headline changes width as you zoom; a red line counts your time down', signature='I have 30 seconds / 3 minutes / all day')),
     dict(key='o', name='Civitas', date='Nov 2026', href='../mockup-o/index.html', family='Medieval city view',
          line='A walled medieval city drawn like a 1575 city view, every section of the site a building you can enter, and every page a manuscript leaf with illuminated initials and margin drawings.',
          knobs=dict(ground='Vellum, iron-gall ink, vermilion and gold', type='Cardo + UnifrakturMaguntia + Alegreya Sans', layout='A city map, then manuscript leaves',
