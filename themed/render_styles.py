@@ -14,6 +14,10 @@ N_CASES = sum(1 for r in _LIVE['rooms'] for it in r['items'] if it.get('kind') =
 
 # newest first; href is relative to styles/index.html
 VERSIONS = [
+    dict(key='q', name='Off the Shelf', date='Dec 2026', href='../mockup-q/index.html', family='A room with three cats in it',
+         line='Every project is a card on a shelf, and Simba, Skippy and Newton keep knocking them off. Throw the cards, shake the room, wave a laser pointer for the cats, or tidy up. Each area repaints the wall.',
+         knobs=dict(ground='A moving three-colour wall that changes with the area', type='DynaPuff + Onest', layout='Shelves of project cards under real gravity, a page of its own for every project',
+                    motion='Physics: cards fall, bounce and can be thrown; the cats walk, swat and chase the laser', signature='The cats knock your work off the shelf')),
     dict(key='p', name='Got a Minute', date='Dec 2026', href='../mockup-p/index.html', family='No costume: sized to your time',
          line='The first version without the five rooms. Say who you are and how long you have, and the site resizes: five lines for 30 seconds, a guided tour for 3 minutes, or all of it, with a page of its own for every project.',
          knobs=dict(ground='White or black, and one red spent only on time', type='Roboto Flex (width axis) + Source Serif 4', layout='One sentence that sets the page, then lines, exhibits or the full index',
