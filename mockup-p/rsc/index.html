@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" class="casepage">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSC Tool: office app + job tracker | Myles Parslow</title>
+<meta name="description" content="Two tools for a small remodeling business: an operations app that runs entirely on one Mac, reads the business inbox with a local AI model and never touches the books without the owner&#x27;s approval, and a phone-first job tracker that shows what each job really earns once crew hours are counted.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap">
+<link rel="stylesheet" href="../p.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the work</a>
+<header class="bar bar--case">
+<a class="mark" href="../" aria-label="Myles Parslow, home"><svg class="mark__m" viewBox="-.1 -.1 1.2 1.2" width="22" height="22" aria-hidden="true" focusable="false"><polygon points="-.08,0 .24,0 .5,.66 .76,0 1.08,0 1.08,.1 .98,.1 .98,.9 1.08,.9 1.08,1 .72,1 .72,.9 .8,.9 .8,.32 .56,.86 .44,.86 .2,.32 .2,.9 .28,.9 .28,1 -.08,1 -.08,.9 .02,.9 .02,.1 -.08,.1"/></svg><span>Myles Parslow</span></a>
+<a class="back" id="back" href="../#/anyone/all">All projects</a>
+<a class="hello" href="#hello">Say hello</a>
+</header>
+<main id="main"><article class="case" data-id="rsc">
+<header class="case__h">
+<p class="case__where">Business, A small business, run with AI, Flagship</p>
+<h1 class="case__t" style="view-transition-name:x-rsc">RSC Tool</h1>
+<p class="case__sub">office app + job tracker</p>
+<p class="case__lede">Two tools for a small remodeling business: an operations app that runs entirely on one Mac, reads the business inbox with a local AI model and never touches the books without the owner&#x27;s approval, and a phone-first job tracker that shows what each job really earns once crew hours are counted.</p>
+<p class="case__kick">Office app</p></header>
+<div class="body">
+<p class="links"><a target="_blank" rel="noopener" href="../../demos/rsc-tool/index.html">Click through the demo</a><span>The demo is the real app's pages filled with made-up jobs; saving and AI are switched off.</span></p>
+
+
+    <div class="cols">
+      <section class="block">
+        <h3>The problem</h3>
+        <p>Jobs, phased payments and expenses lived in a spreadsheet. Receipts, client payments and new leads arrived by email. Estimates, contracts and change orders were written by hand, and nobody could say what a job had cost in labor until it was over.</p>
+        <p>The constraints shaped everything. The owner is not a programmer, client data had to stay on his computer, and nothing could reach the books or a client without his say.</p>
+      </section>
+      <figure>
+        <img decoding="async" src="../../assets/room.jpg" alt="Room Modeler with typed measurements for a porch and mudroom on the left and a dimensioned floor plan with doors and windows on the right." width="1280" height="800" loading="lazy">
+        <figcaption>The Room Modeler parses feet and inches as typed ("14'6&quot;", "174", "6 1/2"), validates every opening, and draws a dimensioned plan and a 3D view. Sample rooms.</figcaption>
+      </figure>
+    </div>
+
+    <div class="shots">
+      <figure>
+        <img decoding="async" src="../../assets/rsc-home.jpg" alt="RSC Tool home page with five navigation groups and a Needs your attention list: finish setup, 3 to review, 2 late invoices, and estimates to write." width="1280" height="800" loading="lazy">
+        <figcaption>Home lists only what needs doing next, across the five groups that replaced 14 tabs.</figcaption>
+      </figure>
+      <figure>
+        <img decoding="async" src="../../assets/rsc-review.jpg" alt="To review page: a Home Depot receipt read from email, matched to job 1002-CHE because the job number is in the email, with editable fields and an Add expense button, followed by a new lead card." width="1280" height="800" loading="lazy">
+        <figcaption>The inbox, read by the local model. Each card says why it matched a job, and nothing is added until the owner presses the green button.</figcaption>
+      </figure>
+    </div>
+
+    <section class="block">
+      <h3>What it does</h3>
+      <div class="grid3">
+        <div><h4>Inbox to books</h4><p>Every 30 minutes a local model reads the inbox read-only and returns a fixed JSON shape at temperature 0. Plain code then matches each receipt, payment or lead to a job: a job ID in the email first, then a unique street address, then a unique client surname. If two jobs fit, it asks.</p></div>
+        <div><h4>Labor cost per job</h4><p>Labor per crew-hour is computed from the estimate's own crew and duration lines, with part-timers counted as half. It warns below the floor rate, compares spend with the estimate's budget, and switches to logged hours once they pass the guess.</p></div>
+        <div><h4>Money that adds up</h4><p>Job IDs, payment IDs and change-order IDs follow one scheme and double as invoice numbers. Payment schedules are generated by rule and tested to the cent. A change order signed with a finger on a phone updates the contract and schedule together.</p></div>
+        <div><h4>Hands-free input</h4><p>Any big text box takes speech through a local Whisper model of about 150 MB. Receipt photos and insurance certificates are read by a local vision model, with the job picked by the same rules as email.</p></div>
+        <div><h4>Runs itself</h4><p>A double-click installer needs no admin password, sizes the models to the Mac's memory, and sets up five background jobs: the app, the mail check, a Monday report, a 6 AM crew sheet and the model server. Daily backups keep 30 copies, and a doctor command checks everything.</p></div>
+        <div><h4>Built from research</h4><p>A market study of the local remodeling trade set the pricing checks: industry margins imply a 43% materials markup rather than 20%, and the crew-hour floor comes from local wage and billing data.</p></div>
+      </div>
+    </section>
+
+    <div class="shots">
+      <figure>
+        <img decoding="async" src="../../assets/rsc-payments.jpg" alt="Payment schedule for job 1001-ALV with four payment IDs that double as QuickBooks invoice numbers, each marked Paid, Invoiced or Not yet." width="1280" height="800" loading="lazy">
+        <figcaption>A payment schedule. Each payment ID is also the QuickBooks invoice number, and the page confirms the schedule adds up to the contract.</figcaption>
+      </figure>
+      <figure>
+        <img decoding="async" src="../../assets/rsc-owed.jpg" alt="Money owed page showing $9,980 waiting in the 14 to 29 day bucket, with a Write a reminder button for each invoice." width="1280" height="800" loading="lazy">
+        <figcaption>Money owed, grouped by age. Reminders are drafted for the owner to send himself.</figcaption>
+      </figure>
+    </div>
+
+    <div class="cols">
+      <figure>
+        <img decoding="async" src="../../assets/rsc-job-tracker.jpg" alt="A job page for a made-up kitchen job: a five-stage tracker with the fourth stage, Do the work, get paid, highlighted, a Next box saying it is waiting on payment 1001-ALV-3, and totals for contract, paid, still owed, expenses and profit so far." width="1280" height="800" loading="lazy">
+        <figcaption>Every job shows its stage and the one next step, and the Next task button jumps to whatever needs doing. Made-up job from the demo.</figcaption>
+      </figure>
+      <section class="block">
+        <h3>Since the first version</h3>
+        <ul>
+          <li><strong>Never lost.</strong> A five-stage tracker on every job, a glowing next step, and a Next task button.</li>
+          <li><strong>One-click Send.</strong> The estimate goes to the client as a PDF from the owner's own Gmail, only when he presses Send.</li>
+          <li><strong>Every attachment read.</strong> Each PDF or photo in an email becomes its own item to review.</li>
+          <li><strong>A downloadable Mac app</strong>, built and released automatically when the version changes.</li>
+        </ul>
+        <p>In review now: a pricing check before an estimate goes out, a rough range and site-visit questions from a lead's photos, Google review requests, a weekly scorecard of leads and wins, and instant follow-up for website leads.</p>
+      </section>
+    </div>
+
+    <div class="cols">
+      <section class="block">
+        <h3>Decisions behind it</h3>
+        <ul>
+          <li><strong>The model drafts, code decides.</strong> Prices, totals, dates, IDs and job matching are computed in code. If a model's draft drops a required fact, the app falls back to a plain template.</li>
+          <li><strong>Fewer fields.</strong> A sentence like "Home Depot 109.91 studs for Smith" fills in an expense. Every page keeps a by-hand form for when the model is off.</li>
+          <li><strong>Nothing sent for him.</strong> Emails open in his mail app to read and send. Reminders never mention fees or lawyers.</li>
+          <li><strong>Readable by design.</strong> The redesign cut 14 tabs to 5 groups, set text at 18px with nothing under 15px, and made every control at least 48px tall.</li>
+        </ul>
+      </section>
+      <section class="block">
+        <h3>Where it goes next</h3>
+        <p>A productizing plan finds about 70% of the app is generic, with the owner-specific parts being configuration rather than architecture. The plan is to treat this business as customer number one, then offer done-for-you setups to three to five local remodelers, with a pilot kit and sales sheet ready.</p>
+      </section>
+    </div>
+
+    <section class="block">
+      <h3>Part two: the crew job tracker</h3>
+      <p>The second tool answers one question the owner's spreadsheet could not: after materials, subcontractors and crew time, how much does a job actually leave? Hours were invisible, so every job looked more profitable than it was. The tracker puts crew time on the books as money.</p>
+      <div class="grid3">
+        <div><h4>Two buttons, every day</h4><p>Today opens with <em>Log hours</em> and <em>Log a cost</em>, because that two-minute habit is what the whole system depends on. Everything else sits below it: what needs a decision, the week's schedule and the job board.</p></div>
+        <div><h4>Money left, live</h4><p>Set the crew's cost per hour once, and every job shows contract minus materials and subcontractors minus labor. Setup leads with the pricing floor: overhead per hour, break-even and the minimum billable rate.</p></div>
+        <div><h4>Six screens, built for a phone</h4><p>Today, Jobs, a job (work, money and history tabs), Money across all jobs, Archive and Setup, with a bottom tab bar on phones. The first version had no navigation at all below 680px, so a crew member on a phone could not get around.</p></div>
+        <div><h4>Change orders and invoices</h4><p>A change order does not move the contract until the customer approves it, and an approved one can be voided, which reverses it out of the total. Invoices flag when they are past due, and a queue lists costs with no receipt.</p></div>
+        <div><h4>Nothing is ever lost</h4><p>Every removal is reversible and goes to an archive that shows who removed it and why. Deleting a job hides it as a unit and restoring brings back everything attached. Settled records, such as a paid invoice, refuse to delete without an explicit acknowledgement.</p></div>
+        <div><h4>Built for four people</h4><p>The owner plus up to four crew. The first version had six roles with server-side rules, which was too much for a team that size, so the lightweight version trims permissions to roughly viewer, editor and owner.</p></div>
+      </div>
+    </section>
+
+    <div class="cols">
+      <section class="block">
+        <h3>Two versions, on purpose</h3>
+        <ul>
+          <li><strong>A full web app.</strong> About 6,300 lines across 24 files, with a database, six roles and backups with checksums. Roughly half was inherited from the ChatGPT and Codex first draft; the lifecycle system, query layer, all six screens and the design system are the Claude Code rewrite. It runs on the owner's computer.</li>
+          <li><strong>A shareable version on Claude's artifact pages.</strong> Built to be shared with a link. It stores data in the page's shared store and falls back to the phone's own storage if sharing is not available.</li>
+        </ul>
+      </section>
+      <section class="block">
+        <h3>What testing caught</h3>
+        <ul>
+          <li><strong>A migration that would have hidden every job.</strong> The generated database migration filled a status column with the literal text of its own name, so no job matched "active" and all of them vanished from every screen. It was reproduced against a rebuilt copy of the live database and patched by hand.</li>
+          <li><strong>No mobile viewport tag.</strong> The artifact laid out at desktop width and shrank to unreadable on a real phone. It looked fine on a laptop.</li>
+          <li><strong>Two people logging at once.</strong> Each person writes only their own document per job, so two crew members cannot overwrite each other. A second phone's entry updated the first live in testing.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="made"><b>How it was built</b><p>Both tools were built with AI. The Mac operations app was built in Claude Code from the owner's real estimates, contract terms and tracker. Claude wrote the code and tests within rules I set. The repo also carries a guide written for the next Claude session on the owner's Mac. It sets out how to explain changes in plain words, back up before any change, keep database migrations additive, test on a copy, and never edit contract text without review.</p></div>
+<section class="xsec" id="more-g-rsc" data-chrome="Business" data-short="Business" aria-labelledby="t-more-g-rsc"><div class="xsec__h"><h2 class="xsec__t" id="t-more-g-rsc">Smaller pieces</h2></div><div class="xsec__list"><div><h3>Email routing and lead alerts</h3><p>Addresses on the business domain that forward to the owner's inbox, plus a Cloudflare Email Worker that sends me a short summary whenever a new lead writes in. Built and waiting to go live.</p></div><div><h3>Business in a box</h3><p>A running playbook of every workflow done for this business, from the website to the ads, each with what it took and what could be automated. It's the spec for offering the same setup to other small contractors.</p></div><div><h3>Market and pricing research</h3><p>A study of the local remodeling market that set the app's pricing checks and pointed the marketing at the job sizes worth chasing.</p></div><div><h3>Aging-in-place research</h3><p>A report on local demand, funding programs, competitors and training for home-safety work, with a plan for starting from no experience.</p></div></div></section>
+</div>
+<aside class="ask" aria-label="Contact about RSC Tool"><p><b>Want to see RSC Tool running?</b> I can walk you through it on a short screen share and answer questions about how it was built and what it would take for your team.</p><a class="btn" href="mailto:mzpprojects1@gmail.com?subject=Walkthrough%3A%20RSC%20Tool">Book a walkthrough</a></aside>
+<nav class="pn" aria-label="More projects"><a class="pn__a" id="tournext" hidden></a><a class="pn__a" href="../docket/"><span>Before this</span><b>Docket</b></a><a class="pn__a" href="../rscsite/"><span>After this</span><b>rscrafters.com</b></a></nav>
+</article></main>
+<footer class="foot" id="hello">
+<p class="foot__t">Say hello.</p>
+<a class="foot__mail" href="mailto:mzpprojects1@gmail.com">mzpprojects1@gmail.com</a>
+<p class="foot__row"><a href="https://github.com/mylesparslow-collab">GitHub</a><a href="https://mylesparslow.com/legal-portfolio/">Legal portfolio</a><a href="../method/">How I work with AI</a><a href="../../styles/index.html">Every version of this site</a></p>
+<p class="foot__fine">Myles Parslow. Made with AI. This version is called Got a Minute: it is one of 17 designs of the same portfolio, and the only one that asks how long you have.</p>
+</footer>
+<script type="application/json" id="gam-data">{"tours":{"anyone":["conflion-rust","winyourcase","rsc","agentforge-rust","byzantium","songs","specimenroom"],"law":["conflion-rust","winyourcase","goldengateboard","simbaos","vigilmark"],"business":["rsc","northfield","consultsites","fieldwork","frontoffice","permitpostcards"],"builders":["agentforge-rust","blackbox","conflion-rust","specimenroom","morph","atlas"],"fun":["songs","kittykart","ringstudio","friction","noearcuttwice","catgpt","byzantium"]},"titles":{"conflion-rust":"Conflion Rust Edition","winyourcase":"Win your case ASAP","rsc":"RSC Tool","agentforge-rust":"AgentForge Rust Edition","byzantium":"Byzantium","songs":"Cat songs and music videos","specimenroom":"Specimen Room","goldengateboard":"Golden Gate Board","simbaos":"simbaOS","vigilmark":"VigilMark","northfield":"Northfield Realty","consultsites":"Sample sites","fieldwork":"Fieldwork","frontoffice":"Front Office","permitpostcards":"Permit Postcards","blackbox":"BLACKBOX","morph":"MORPH","atlas":"Atlas","kittykart":"Kitty Kart","ringstudio":"Ring Studio","friction":"Friction","noearcuttwice":"No Ear Cut Twice","catgpt":"CatGPT"}}</script>
+<script src="../case.js" defer></script>
+</body>
+</html>

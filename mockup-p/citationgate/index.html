@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" class="casepage">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citation Gate: brief checking | Myles Parslow</title>
+<meta name="description" content="A first-pass screen that runs before the citator check. Every case cited is looked up in a database of real opinions, every quotation is matched word for word against the court’s text, and Claude reads the actual opinion to judge whether it says what the brief claims.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap">
+<link rel="stylesheet" href="../p.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the work</a>
+<header class="bar bar--case">
+<a class="mark" href="../" aria-label="Myles Parslow, home"><svg class="mark__m" viewBox="-.1 -.1 1.2 1.2" width="22" height="22" aria-hidden="true" focusable="false"><polygon points="-.08,0 .24,0 .5,.66 .76,0 1.08,0 1.08,.1 .98,.1 .98,.9 1.08,.9 1.08,1 .72,1 .72,.9 .8,.9 .8,.32 .56,.86 .44,.86 .2,.32 .2,.9 .28,.9 .28,1 -.08,1 -.08,.9 .02,.9 .02,.1 -.08,.1"/></svg><span>Myles Parslow</span></a>
+<a class="back" id="back" href="../#/anyone/all">All projects</a>
+<a class="hello" href="#hello">Say hello</a>
+</header>
+<main id="main"><article class="case" data-id="citationgate">
+<header class="case__h">
+<p class="case__where">Legal, Litigation</p>
+<h1 class="case__t" style="view-transition-name:x-citationgate">Citation Gate</h1>
+<p class="case__sub">brief checking</p>
+<p class="case__lede">A first-pass screen that runs before the citator check. Every case cited is looked up in a database of real opinions, every quotation is matched word for word against the court’s text, and Claude reads the actual opinion to judge whether it says what the brief claims.</p>
+<p class="case__kick">Litigation screen</p></header>
+<div class="body">
+<p class="links"><span>Screenshots below</span></p>
+
+    <div class="made"><b>What it checks</b><p>Citations and quotations, against an index of about 256,000 opinions from CourtListener&rsquo;s free public data (California Supreme Court, Court of Appeal, Ninth Circuit and U.S. Supreme Court, snapshot of September 30, 2026). It is built to sit beside a citator: the attorney verifies every authority before filing.</p></div>
+
+
+    <div class="shots">
+      <figure>
+        <img decoding="async" src="../../assets/cg-1.jpg" alt="Citation Gate showing a red Hold, do not file banner for a seven-case opposition brief, with a table of each citation and whether the case exists, its quotations check out and it supports the point." width="1400" height="900" loading="lazy">
+        <figcaption>The citation table for a seven-case brief. Four citations would put a false statement in front of a court, and the first is named in the banner.</figcaption>
+      </figure>
+      <figure>
+        <img decoding="async" src="../../assets/cg-2.jpg" alt="Citation Gate evidence for a misquoted case: the quotation checked against the court’s opinion with five words struck through, and a note that the proposition is overstated." width="1400" height="900" loading="lazy">
+        <figcaption>Evidence for one row. The brief’s quotation differs from the court’s words in five places, and the court did not say what the brief claims it said.</figcaption>
+      </figure>
+    </div>
+
+    <div class="cols">
+      <section class="block">
+        <h3>The problem</h3>
+        <p>Courts have begun sanctioning lawyers for citations to cases that do not exist, quotations that are not in the opinion, and holdings that say the opposite. The risk grows as more drafting is assisted by AI, and an associate cite-checking at midnight is the only barrier.</p>
+      </section>
+      <section class="block">
+        <h3>What it does</h3>
+        <ul>
+          <li><strong>Extracts every authority</strong> from a brief: cite, pin cite, quotations and the proposition each is cited for.</li>
+          <li><strong>Looks up each case</strong> in a local index built from CourtListener, and flags a citation that belongs to a different case.</li>
+          <li><strong>Matches every quotation</strong> against the opinion text, word for word, and marks the words that differ.</li>
+          <li><strong>Reads the opinion</strong> to judge whether it supports the point, and routes anything uncertain to a lawyer.</li>
+          <li><strong>Signs off:</strong> a table a lawyer signs, exported as a file or CSV. The sign-off states that every authority was also checked on KeyCite or Shepard&rsquo;s.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="cols">
+      <section class="block">
+        <h3>Decisions behind it</h3>
+        <ul>
+          <li><strong>Lookup first, model second.</strong> Existence and quotation checks are plain code against real text; the model only judges support.</li>
+          <li><strong>No text, no pass.</strong> A case with no opinion on file is marked for a lawyer and never passed.</li>
+          <li><strong>Say what it did not check.</strong> Statutes and rules are listed as not checked, and even a clean result is stamped &ldquo;no issues found, citator check still required.&rdquo;</li>
+        </ul>
+      </section>
+      <section class="block">
+        <h3>What the recorded run showed</h3>
+        <p>On a 7-case brief with problems planted, it blocked all four: two made-up or mismatched cases, one misquote and one wrong proposition. It found no problem with the two accurate citations, which still need a citator check, and sent the rest to a lawyer rather than guessing.</p>
+      </section>
+    </div>
+
+    <div class="made"><b>How it was built</b><p>Built with Claude Code as a page that calls Claude for the analysis. I set the idea and the test; Claude wrote the page and prompts, and a script recorded the run shown here.</p></div>
+</div>
+<aside class="ask" aria-label="Contact about Citation Gate"><p><b>Want to see Citation Gate running?</b> I can walk you through it on a short screen share and answer questions about how it was built and what it would take for your team.</p><a class="btn" href="mailto:mzpprojects1@gmail.com?subject=Walkthrough%3A%20Citation%20Gate">Book a walkthrough</a></aside>
+<nav class="pn" aria-label="More projects"><a class="pn__a" id="tournext" hidden></a><a class="pn__a" href="../closedroom/"><span>Before this</span><b>Closed Room</b></a><a class="pn__a" href="../witnessbreaker/"><span>After this</span><b>Testimony Check</b></a></nav>
+</article></main>
+<footer class="foot" id="hello">
+<p class="foot__t">Say hello.</p>
+<a class="foot__mail" href="mailto:mzpprojects1@gmail.com">mzpprojects1@gmail.com</a>
+<p class="foot__row"><a href="https://github.com/mylesparslow-collab">GitHub</a><a href="https://mylesparslow.com/legal-portfolio/">Legal portfolio</a><a href="../method/">How I work with AI</a><a href="../../styles/index.html">Every version of this site</a></p>
+<p class="foot__fine">Myles Parslow. Made with AI. This version is called Got a Minute: it is one of 17 designs of the same portfolio, and the only one that asks how long you have.</p>
+</footer>
+<script type="application/json" id="gam-data">{"tours":{"anyone":["conflion-rust","winyourcase","rsc","agentforge-rust","byzantium","songs","specimenroom"],"law":["conflion-rust","winyourcase","goldengateboard","simbaos","vigilmark"],"business":["rsc","northfield","consultsites","fieldwork","frontoffice","permitpostcards"],"builders":["agentforge-rust","blackbox","conflion-rust","specimenroom","morph","atlas"],"fun":["songs","kittykart","ringstudio","friction","noearcuttwice","catgpt","byzantium"]},"titles":{"conflion-rust":"Conflion Rust Edition","winyourcase":"Win your case ASAP","rsc":"RSC Tool","agentforge-rust":"AgentForge Rust Edition","byzantium":"Byzantium","songs":"Cat songs and music videos","specimenroom":"Specimen Room","goldengateboard":"Golden Gate Board","simbaos":"simbaOS","vigilmark":"VigilMark","northfield":"Northfield Realty","consultsites":"Sample sites","fieldwork":"Fieldwork","frontoffice":"Front Office","permitpostcards":"Permit Postcards","blackbox":"BLACKBOX","morph":"MORPH","atlas":"Atlas","kittykart":"Kitty Kart","ringstudio":"Ring Studio","friction":"Friction","noearcuttwice":"No Ear Cut Twice","catgpt":"CatGPT"}}</script>
+<script src="../case.js" defer></script>
+</body>
+</html>
