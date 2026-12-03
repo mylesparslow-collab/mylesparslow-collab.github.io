@@ -278,7 +278,7 @@ def footer(depth):
             '</footer>') % (mail, mail, up, up, N_STYLES)
 
 
-N_STYLES = 17
+N_STYLES = 18
 
 
 # ------------------------------------------------------------------ home

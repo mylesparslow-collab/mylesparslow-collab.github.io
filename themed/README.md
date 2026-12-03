@@ -4,4 +4,6 @@ All portfolio content lives in one file, `live.json` (every case study, room and
 
 Mockup K ("Liner Notes", the record-label style) is rendered by `themed/render_k.py` from `themed/k/` into `mockup-k/`; `python3 -I themed/check_k.py` checks its text parity against the live pages and every link, anchor and old-#hash redirect.
 
+Mockup Q ("Off the Shelf") is rendered by `themed/render_q.py` from `themed/q/` into `mockup-q/`. The homepage is one physics scene (Matter.js, vendored): each area is a wall of shelves holding its projects as cards, three SVG cats (Simba, Skippy, Newton) walk the shelves and knock cards off, and the visitor can throw cards, shake the room, use a laser pointer or tidy up. Every project has its own page at `mockup-q/<id>/`, coloured by area. Wall colours are the `AREAS` table and what each cat recommends is the `CATS` table. It reuses the project helpers in `render_p.py`.
+
 Mockup P ("Got a Minute") is rendered by `themed/render_p.py` from `themed/p/` into `mockup-p/`. It drops the five-room structure: the homepage resizes to who the visitor is and how long they have (30 seconds, 3 minutes, all day), and every project has its own page at `mockup-p/<id>/`. The picks and one-liners for each audience are the `LENSES` and `LINES` tables at the top of the renderer, and it refuses to build if a view no longer fits its reading-time budget.
