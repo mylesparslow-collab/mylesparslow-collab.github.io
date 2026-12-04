@@ -9,6 +9,8 @@
   var V = [
     { k: 'i', name: 'Transit Map', base: '/' },
     { k: 'r', name: 'Hotel Parslow', base: '/mockup-r/' },
+    { k: 's', name: 'Parslow Works', base: '/mockup-s/' },
+    { k: 't', name: 'Radio Parslow', base: '/mockup-t/' },
     { k: 'o', name: 'Civitas', base: '/mockup-o/' },
     { k: 'm', name: 'Redline', base: '/mockup-m/' },
     { k: 'l', name: 'Tesserae', base: '/mockup-l/' },
@@ -30,7 +32,7 @@
     i: ['.bar__in', 'append'], h: ['.bar__in', 'afterfirst'], g: ['header.topbar .bar', 'append'],
     f: ['#top', 'f'], e: ['header.tabrow', 'append'], d: ['nav.fkeys', 'prepend'],
     c: ['.wf__in', 'append'], b: ['.chrome .c.tr', 'prepend'], j: ['.strip__theme', 'before'], k: ['.top__theme', 'before'],
-    l: ['#theme', 'before'], r: ['.nav__style', 'append'], m: ['#theme', 'before'], n: ['#theme', 'before'], o: ['#theme', 'before']
+    l: ['#theme', 'before'], r: ['.nav__style', 'append'], s: ['.nav__style', 'append'], t: ['.nav__style', 'append'], m: ['#theme', 'before'], n: ['#theme', 'before'], o: ['#theme', 'before']
   };
 
   function room() {
@@ -41,6 +43,8 @@
   function target(v) {
     var r = room();
     if (v.k === 'r') return v.base + 'index.html' + (location.hash || (r ? '#floor-' + r : ''));
+    if (v.k === 's') return v.base + 'index.html' + (location.hash || (r ? '#bench-' + r : ''));
+    if (v.k === 't') return v.base + 'index.html' + (location.hash || (r ? '#band-' + r : ''));
     return v.base + (r ? r + '/index.html' : 'index.html') + location.hash;
   }
 
@@ -59,7 +63,7 @@
     '.ss--f{display:inline-flex}.ss--f select{border-radius:3px}' +
     '.ss--c{margin-left:12px}.ss--g{margin-left:6px}.ss--b{margin-right:8px}' +
     '.ss--j{align-self:center;padding:0 12px;font-size:13px}.ss--j select{border-radius:0}' +
-    '.ss--k{font-size:13px}.ss--r{font-size:14px}' +
+    '.ss--k{font-size:13px}.ss--r{font-size:14px}.ss--s{font-size:14px}.ss--t{font-size:14px}' +
     '.ss{position:relative}' +
     /* phones: a compact icon button that opens the same native picker */
     '@media (max-width:640px){.ss{gap:0;margin-left:6px}.ss--i,.ss--h,.ss--e,.ss--d,.ss--j{margin-right:8px}.ss--k{margin-left:0}' +
