@@ -1,0 +1,1044 @@
+{
+ "card": {
+  "id": "g_9124a91ad0",
+  "name": "The Cinder Weave",
+  "status": "CURATED",
+  "origin": "generated",
+  "families": [
+   "placement",
+   "graph",
+   "connection",
+   "hex-grid",
+   "classic",
+   "crossover"
+  ],
+  "players": 2,
+  "summary": "Played on a map of 10 sites joined by roads; the game ends and the highest score wins (tied leaders draw) as soon as every player is such that the number of stones in that player's reserve pile is 0.",
+  "generation": 2,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_25ac3010cb",
+   "ref-span-hex"
+  ],
+  "avg_length": 6.25,
+  "metrics": {
+   "balance": {
+    "value": 0.95,
+    "lo": 0.7384946659481516,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.8482142857142858,
+    "lo": 0.5666645321320762,
+    "hi": 0.9805976799344052,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.726,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.36336870968378265,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.6749067810011068
+   },
+   "replayability": {
+    "value": 0.5511035639328598,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 45,
+  "thumb_ply": 2
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "from_zone": "reserve",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place_reserve",
+    "label": "Place a stone from your reserve",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$at"
+       ]
+      }
+     }
+    ],
+    "when": {
+     "gt": [
+      {
+       "zone": [
+        "me",
+        "reserve",
+        "stone"
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 40
+  },
+  "meta": {
+   "description": "Crossover: board and movement from Brine-Hold, economy and goals from Span.",
+   "family": [
+    "placement",
+    "graph",
+    "connection",
+    "hex-grid",
+    "classic",
+    "crossover"
+   ],
+   "id": "g_9124a91ad0",
+   "name": "The Cinder Weave",
+   "players": 2,
+   "rules_text": "The board is a graph of 10 junctions. On your turn in the 'main' step you take one action: Place a stone from your reserve. Game-ending rules: board full (condition, result draw); reserves spent (condition, result highest score); coin goal (resource threshold, result win); chain (connect, result win). At the turn limit the game is won by the higher score."
+  },
+  "objectives": [
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   },
+   {
+    "id": "reserves_spent",
+    "kind": "condition",
+    "result": "highest_score",
+    "scope": "game",
+    "when": {
+     "all_players": [
+      "$q",
+      {
+       "eq": [
+        {
+         "zone": [
+          "$q",
+          "reserve",
+          "stone"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "coin_goal",
+    "kind": "resource_threshold",
+    "resource": "coin",
+    "result": "win",
+    "threshold": "#coin_goal"
+   },
+   {
+    "id": "chain",
+    "kind": "connect",
+    "result": "win",
+    "sides": [
+     [
+      "edge_c",
+      "edge_d"
+     ],
+     [
+      "edge_a",
+      "edge_b"
+     ]
+    ]
+   }
+  ],
+  "params": {
+   "coin_goal": 30,
+   "work_gain": 1
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "X",
+     "o"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#d8d2c4",
+    "#2d3142"
+   ],
+   "names": [
+    "Salt",
+    "Ink"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    }
+   },
+   "zones": {
+    "reserve": {
+     "initial": {
+      "stone": 8
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n2"
+      },
+      {
+       "cell": "n3"
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n6"
+      },
+      {
+       "cell": "n7"
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "topology": {
+   "directed": false,
+   "edges": [
+    [
+     "n0",
+     "n1"
+    ],
+    [
+     "n1",
+     "n2"
+    ],
+    [
+     "n2",
+     "n3"
+    ],
+    [
+     "n3",
+     "n4"
+    ],
+    [
+     "n4",
+     "n5"
+    ],
+    [
+     "n5",
+     "n6"
+    ],
+    [
+     "n6",
+     "n7"
+    ],
+    [
+     "n7",
+     "n8"
+    ],
+    [
+     "n8",
+     "n0"
+    ],
+    [
+     "n0",
+     "n9"
+    ],
+    [
+     "n1",
+     "n9"
+    ],
+    [
+     "n2",
+     "n9"
+    ],
+    [
+     "n3",
+     "n9"
+    ],
+    [
+     "n4",
+     "n9"
+    ],
+    [
+     "n5",
+     "n9"
+    ],
+    [
+     "n6",
+     "n9"
+    ],
+    [
+     "n7",
+     "n9"
+    ],
+    [
+     "n8",
+     "n9"
+    ]
+   ],
+   "kind": "graph",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "N0",
+     "x": 7.5,
+     "y": 4.0
+    },
+    {
+     "id": "n1",
+     "label": "N1",
+     "x": 6.83,
+     "y": 6.06
+    },
+    {
+     "id": "n2",
+     "label": "N2",
+     "x": 5.08,
+     "y": 7.33
+    },
+    {
+     "id": "n3",
+     "label": "N3",
+     "x": 2.92,
+     "y": 7.33
+    },
+    {
+     "id": "n4",
+     "label": "N4",
+     "x": 1.17,
+     "y": 6.06
+    },
+    {
+     "id": "n5",
+     "label": "N5",
+     "x": 0.5,
+     "y": 4.0
+    },
+    {
+     "id": "n6",
+     "label": "N6",
+     "x": 1.17,
+     "y": 1.94
+    },
+    {
+     "id": "n7",
+     "label": "N7",
+     "x": 2.92,
+     "y": 0.67
+    },
+    {
+     "id": "n8",
+     "label": "N8",
+     "x": 5.08,
+     "y": 0.67
+    },
+    {
+     "id": "n9",
+     "label": "N9",
+     "x": 6.83,
+     "y": 1.94
+    }
+   ]
+  },
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place_reserve"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "844adac0c603de06c9e1d715011058d1b0840bf1f1a849f74bf04ab618055f15",
+ "rules_text": "The Cinder Weave is a game for two players. The board is a map of 10 sites joined by roads. N0 is joined to N1, N8, and N9. N1 is joined to N0, N2, and N9. N2 is joined to N1, N3, and N9. N3 is joined to N2, N4, and N9. N4 is joined to N3, N5, and N9. N5 is joined to N4, N6, and N9. N6 is joined to N5, N7, and N9. N7 is joined to N6, N8, and N9. N8 is joined to N7, N0, and N9. N9 is joined to N0, N1, N2, N3, N4, N5, N6, N7, and N8. The edge c region is the sites N2 and N3. The edge d region is the sites N6 and N7. The edge a region is the sites N0 and N1. The edge b region is the sites N8 and N9.\nThe players are Salt and Ink, in turn order. Salt moves first. The game uses one kind of piece, the stone. Each player starts with 4 coin. Each player starts with 8 stones in their reserve pile.\nOn your turn you take one action (Place reserve). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace reserve (place a stone from your reserve): Choose a site, provided it is empty. You may only do this when the number of stones in your reserve pile is more than 0. Then place a stone on the chosen site, taking it from your reserve pile.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nBoard full: the game is drawn as soon as the number of sites that are empty is 0.\nReserves spent: the game ends and the highest score wins (tied leaders draw) as soon as every player is such that the number of stones in that player's reserve pile is 0.\nCoin goal: a player wins as soon as they have at least 30 coin.\nChain: a player wins as soon as they build an unbroken chain of adjacent sites of their own pieces that connects their two sides (Salt must join the sites N2 and N3 to the sites N6 and N7; Ink must join the sites N0 and N1 to the sites N8 and N9).\nIf the game is still going when turn 40 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "crossover",
+  "operator": "crossover",
+  "model_id": null,
+  "prompt": null,
+  "seed": 589163269,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    32,
+    36
+   ],
+   "draws": 12,
+   "n": 80,
+   "diff": -0.025000000000000022,
+   "lo": 0.3692473329740758,
+   "hi": 0.5830435735027006,
+   "score": 0.475
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.725,
+    "b": "random",
+    "hi": 0.8389198375233266,
+    "lo": 0.5716504419378944,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.9,
+    "b": "greedy",
+    "hi": 0.9604204713173936,
+    "lo": 0.7694822477247771,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8950001027456229,
+    "lo": 0.6524269365360051,
+    "n": 40,
+    "score_vs_ref": 0.8
+   },
+   {
+    "budget": 64,
+    "hi": 0.9210615800666404,
+    "lo": 0.6947938391251911,
+    "n": 40,
+    "score_vs_ref": 0.8375
+   },
+   {
+    "budget": 160,
+    "hi": 0.9912921575958701,
+    "lo": 0.8526578612966399,
+    "n": 40,
+    "score_vs_ref": 0.9625
+   }
+  ],
+  "length_hist": [
+   [
+    4,
+    10
+   ],
+   [
+    5,
+    12
+   ],
+   [
+    7,
+    10
+   ],
+   [
+    10,
+    8
+   ]
+  ],
+  "branching": {
+   "max": 10,
+   "mean": 7.0
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.2,
+  "cycle_rate": 0.0,
+  "opening_entropy": 3.6464393446710157,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.47 (95% interval 0.37–0.58) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 96% of 40 games against 8 playouts (95% interval 85%–99%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.76 against 64 playouts over 40 games (95% interval 0.61–0.87); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.90 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "25% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.34."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 7.0 legal actions (maximum 10); 3% of decisions are forced."
+   },
+   {
+    "kind": "warning",
+    "text": "Strong self-play games last 6.2 plies on average (range 4–10)."
+   },
+   {
+    "kind": "ok",
+    "text": "20% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "14 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 48%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 22.0 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.72 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "3363072354680739135",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:n2",
+    "place_reserve:n9",
+    "place_reserve:n1",
+    "place_reserve:n0"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 2
+     },
+     {
+      "result": "win",
+      "score": 2
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "3363072354680739135",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:n2",
+    "place_reserve:n9",
+    "place_reserve:n1",
+    "place_reserve:n0"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 2
+     },
+     {
+      "result": "win",
+      "score": 2
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "10479734664246127769",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:n9",
+    "place_reserve:n6",
+    "place_reserve:n7",
+    "place_reserve:n3",
+    "place_reserve:n2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 3
+     },
+     {
+      "result": "loss",
+      "score": 2
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_25ac3010cb",
+   "ref-span-hex"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "remove",
+    "path": "/actions/1",
+    "before": {
+     "effects": [
+      {
+       "add_res": {
+        "res": "coin",
+        "value": "#work_gain"
+       }
+      }
+     ],
+     "id": "work",
+     "label": "Work for coin",
+     "params": []
+    }
+   },
+   {
+    "op": "replace",
+    "path": "/limits/max_turns",
+    "before": 16,
+    "after": 40
+   },
+   {
+    "op": "replace",
+    "path": "/meta/description",
+    "before": "Synthesised placement game from primitive fragments: topo_graph_wheel10, piece_stone, act_place_reserve, act_work, cap_coin, obj_coin_goal, obj_connect, obj_board_full.",
+    "after": "Crossover: board and movement from Brine-Hold, economy and goals from Span."
+   },
+   {
+    "op": "add",
+    "path": "/meta/family/2",
+    "after": "connection"
+   },
+   {
+    "op": "add",
+    "path": "/meta/family/3",
+    "after": "hex-grid"
+   },
+   {
+    "op": "add",
+    "path": "/meta/family/4",
+    "after": "classic"
+   },
+   {
+    "op": "add",
+    "path": "/meta/family/5",
+    "after": "crossover"
+   },
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a wheel: a ring of nine junctions and a hub joined to all of them. Your turn has 2 steps in order: a main action, then an optional economy action. Each player has a reserve of 8 stones. On your turn, place a stone from your reserve on any empty cell. When both reserves are empty the game ends and the higher score wins. Once per turn you may work to gain 1 coin. The first player to hold 30 coin wins. Player 1 wins by joining the left and right edges with an unbroken chain of their stones; player 2 wins by joining the top and bottom edges. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the player with more coin wins (score: coin).",
+    "after": "The board is a graph of 10 junctions. On your turn in the 'main' step you take one action: Place a stone from your reserve. Game-ending rules: board full (condition, result draw); reserves spent (condition, result highest score); coin goal (resource threshold, result win); chain (connect, result win). At the turn limit the game is won by the higher score."
+   },
+   {
+    "op": "replace",
+    "path": "/objectives/0/id",
+    "before": "reserves_spent",
+    "after": "board_full"
+   },
+   {
+    "op": "replace",
+    "path": "/objectives/0/result",
+    "before": "highest_score",
+    "after": "draw"
+   },
+   {
+    "op": "remove",
+    "path": "/objectives/0/when/all_players",
+    "before": [
+     "$q",
+     {
+      "eq": [
+       {
+        "zone": [
+         "$q",
+         "reserve",
+         "stone"
+        ]
+       },
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "op": "add",
+    "path": "/objectives/0/when/eq",
+    "after": [
+     {
+      "count": [
+       "$c",
+       "cells",
+       {
+        "empty": [
+         "$c"
+        ]
+       }
+      ]
+     },
+     0
+    ]
+   },
+   {
+    "op": "replace",
+    "path": "/objectives/1/id",
+    "before": "coin_goal",
+    "after": "reserves_spent"
+   },
+   {
+    "op": "replace",
+    "path": "/objectives/1/kind",
+    "before": "resource_threshold",
+    "after": "condition"
+   },
+   {
+    "op": "remove",
+    "path": "/objectives/1/resource",
+    "before": "coin"
+   },
+   {
+    "op": "replace",
+    "path": "/objectives/1/result",
+    "before": "win",
+    "after": "highest_score"
+   },
+   {
+    "op": "add",
+    "path": "/objectives/1/scope",
+    "after": "game"
+   },
+   {
+    "op": "remove",
+    "path": "/objectives/1/threshold",
+    "before": "#coin_goal"
+   },
+   {
+    "op": "add",
+    "path": "/objectives/1/when",
+    "after": {
+     "all_players": [
+      "$q",
+      {
+       "eq": [
+        {
+         "zone": [
+          "$q",
+          "reserve",
+          "stone"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "op": "replace",
+    "path": "/objectives/2/id",
+    "before": "chain",
+    "after": "coin_goal"
+   },
+   {
+    "op": "replace",
+    "path": "/objectives/2/kind",
+    "before": "connect",
+    "after": "resource_threshold"
+   },
+   {
+    "op": "add",
+    "path": "/objectives/2/resource",
+    "after": "coin"
+   },
+   {
+    "op": "remove",
+    "path": "/objectives/2/sides",
+    "before": [
+     [
+      "edge_c",
+      "edge_d"
+     ],
+     [
+      "edge_a",
+      "edge_b"
+     ]
+    ]
+   },
+   {
+    "op": "add",
+    "path": "/objectives/2/threshold",
+    "after": "#coin_goal"
+   },
+   {
+    "op": "replace",
+    "path": "/objectives/3/id",
+    "before": "board_full",
+    "after": "chain"
+   },
+   {
+    "op": "replace",
+    "path": "/objectives/3/kind",
+    "before": "condition",
+    "after": "connect"
+   },
+   {
+    "op": "replace",
+    "path": "/objectives/3/result",
+    "before": "draw",
+    "after": "win"
+   },
+   {
+    "op": "remove",
+    "path": "/objectives/3/scope",
+    "before": "game"
+   },
+   {
+    "op": "add",
+    "path": "/objectives/3/sides",
+    "after": [
+     [
+      "edge_c",
+      "edge_d"
+     ],
+     [
+      "edge_a",
+      "edge_b"
+     ]
+    ]
+   },
+   {
+    "op": "remove",
+    "path": "/objectives/3/when",
+    "before": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   },
+   {
+    "op": "remove",
+    "path": "/turn/phases/1",
+    "before": {
+     "actions": [
+      "work"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,914 @@
+{
+ "card": {
+  "id": "g_98364a7b50",
+  "name": "Marl Wick",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "square-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a 5 by 5 grid of squares; a player wins as soon as one of their walkers stands on the top row for Rose and the bottom row for Iron.",
+  "generation": 2,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_1bcec6eb34"
+  ],
+  "avg_length": 35.35,
+  "metrics": {
+   "balance": {
+    "value": 0.44999999999999996,
+    "lo": 0.29466414681693287,
+    "hi": 0.655735795672147,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.9285714285714286,
+    "lo": 0.7156482948875829,
+    "hi": 0.9926789399291749,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 1.0,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.17256637168141592,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.6383255301886928
+   },
+   "replayability": {
+    "value": 0.513737055672796,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 127,
+  "thumb_ply": 14
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "strike",
+    "label": "Step to an adjacent cell, capturing an enemy there",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "not": [
+        {
+         "friendly": [
+          "$to"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "let": {
+       "do": [
+        {
+         "transform": {
+          "at": "$b",
+          "owner": "me"
+         }
+        },
+        {
+         "transform": {
+          "at": "$a",
+          "owner": "$o"
+         }
+        }
+       ],
+       "value": {
+        "owner": [
+         "$b"
+        ]
+       },
+       "var": "$o"
+      }
+     }
+    ],
+    "id": "swap",
+    "label": "Trade places with an adjacent enemy walker",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "a",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$a"
+       ]
+      },
+      "name": "b",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$b"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Synthesised movement game from primitive fragments: topo_square_5x5_a4, piece_walker, setup_rows_walker, act_strike, act_swap, trig_flip_adjacent, cap_draw, obj_reach_walker, obj_eliminate_walker.",
+   "family": [
+    "movement",
+    "square-grid"
+   ],
+   "id": "g_98364a7b50",
+   "name": "Marl Wick",
+   "players": 2,
+   "rules_text": "The board is a 5 by 5 grid of squares; cells touch orthogonally. Each player starts with walkers filling the cells nearest their own side. On your turn, move one of your walkers to an adjacent cell that is empty or holds an enemy walker, which is captured. Instead of stepping you may trade places between one of your walkers and an adjacent enemy walker. After each action, every enemy piece with at least 2 of your pieces around it changes sides and becomes yours. You win at once when one of your walkers reaches the far edge of the board (player 1 the bottom row, player 2 the top). A player with no walkers left on the board loses. If nobody has won when the turn limit is reached, the game is drawn. Rule change: inverted goal: a player who has no walkers left on the board wins the game."
+  },
+  "objectives": [
+   {
+    "id": "crossing",
+    "kind": "reach",
+    "piece": "walker",
+    "regions": [
+     "edge_b",
+     "edge_a"
+    ],
+    "result": "win"
+   },
+   {
+    "id": "wiped_out",
+    "kind": "eliminate",
+    "piece": "walker",
+    "result": "win"
+   }
+  ],
+  "params": {
+   "flip_at": 2
+  },
+  "pieces": {
+   "walker": {
+    "glyphs": [
+     "W",
+     "w"
+    ],
+    "label": "Walker"
+   }
+  },
+  "players": {
+   "colors": [
+    "#b84a62",
+    "#5b6770"
+   ],
+   "names": [
+    "Rose",
+    "Iron"
+   ],
+   "zones": {
+    "captured": {
+     "display": {
+      "kind": "number",
+      "label": "Captured"
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "adjacency": 4,
+   "height": 5,
+   "kind": "square",
+   "width": 5
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "transform": {
+          "at": "$c",
+          "owner": "me"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#flip_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "flip_adjacent",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "strike",
+      "swap"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "17b7a68a8b6790335a87d9e61fd23eb7bf3b3efca09584df32519dc6c4fa78bf",
+ "rules_text": "Marl Wick is a game for two players. The board is a 5 by 5 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their four neighbours that share a side. The edge b region is the top row. The edge a region is the bottom row.\nThe players are Rose and Iron, in turn order. Rose moves first. The game uses one kind of piece, the walker. Each player starts with 10 walkers. Rose's walkers fill the bottom two rows. Iron's walkers fill the top two rows. Each player has a captured pile, empty at the start.\nOn your turn you take one action (Strike or Swap). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nStrike (step to an adjacent cell, capturing an enemy there): Choose a starting cell: one of your walkers. Choose a destination: one of the cells next to the starting cell, provided it does not hold one of your pieces. Then move the piece on the starting cell to the destination, capturing any piece already there (it goes to your captured pile).\nSwap (trade places with an adjacent enemy walker): Choose a a: one of your walkers. Choose a b: one of the cells next to the chosen a, provided it holds an enemy piece. Then give the piece on the chosen b to you, then give the piece on the chosen a to (the owner of the piece on the chosen b).\n\nAutomatic effects:\nFlip adjacent: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 2: give the piece on that cell to you.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCrossing: a player wins as soon as one of their walkers stands on the top row for Rose and the bottom row for Iron.\nWiped out: a player wins as soon as they have no walkers left on the board.\nIf the game is still going when turn 100 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "mutation",
+  "operator": "objective_inversion",
+  "model_id": null,
+  "prompt": null,
+  "seed": 926912719,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    18,
+    62
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": -0.275,
+   "lo": 0.1473320734084664,
+   "hi": 0.3278678978360735,
+   "score": 0.225
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.0,
+    "b": "greedy",
+    "hi": 0.0876216011972866,
+    "lo": 0.0,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8192515477025346,
+    "lo": 0.5456998118185508,
+    "n": 40,
+    "score_vs_ref": 0.7
+   },
+   {
+    "budget": 64,
+    "hi": 0.9125458625396408,
+    "lo": 0.6805000966821229,
+    "n": 40,
+    "score_vs_ref": 0.825
+   },
+   {
+    "budget": 160,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   }
+  ],
+  "length_hist": [
+   [
+    10,
+    4
+   ],
+   [
+    15,
+    2
+   ],
+   [
+    20,
+    4
+   ],
+   [
+    25,
+    8
+   ],
+   [
+    30,
+    6
+   ],
+   [
+    35,
+    6
+   ],
+   [
+    45,
+    4
+   ],
+   [
+    55,
+    2
+   ],
+   [
+    70,
+    2
+   ],
+   [
+    85,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 27,
+   "mean": 11.024045261669023
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.05,
+  "opening_entropy": 3.4037016960573485,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.23 (95% interval 0.15–0.33) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 100% of 40 games against 8 playouts (95% interval 91%–100%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.80 against 64 playouts over 40 games (95% interval 0.65–0.90); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.00 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "8% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.61."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 11.0 legal actions (maximum 27); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 35.4 plies on average (range 12–89)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "5% of strong self-play games repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "13 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 94% of 400 games by a rule, with a draw rate of 6%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 37.6 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 1.00 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "7233693784709960336",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike:d2,d3",
+    "strike:d4,d3",
+    "strike:c2,d2",
+    "strike:d3,d2",
+    "swap:d1,d2",
+    "strike:e4,e3",
+    "swap:e2,e3",
+    "strike:c4,c3",
+    "strike:d2,d3",
+    "strike:b4,c4",
+    "strike:b2,b3",
+    "strike:b5,b4",
+    "strike:b3,b2",
+    "strike:a5,b5",
+    "strike:c3,c2",
+    "strike:a4,a5",
+    "strike:a2,a3",
+    "strike:d5,d4",
+    "strike:d3,d2",
+    "strike:c5,d5",
+    "strike:a1,a2",
+    "strike:b4,b3",
+    "strike:b1,a1",
+    "strike:a5,a4",
+    "strike:b3,c3",
+    "strike:d4,e4",
+    "strike:b2,b1",
+    "strike:d5,d4",
+    "strike:a3,a4",
+    "strike:b5,b4",
+    "strike:c3,c4",
+    "strike:d4,d3",
+    "strike:c4,c5"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "7233693784709960336",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike:d2,d3",
+    "strike:d4,d3",
+    "strike:c2,d2",
+    "strike:d3,d2",
+    "swap:d1,d2",
+    "strike:e4,e3",
+    "swap:e2,e3",
+    "strike:c4,c3",
+    "strike:d2,d3",
+    "strike:b4,c4",
+    "strike:b2,b3",
+    "strike:b5,b4",
+    "strike:b3,b2",
+    "strike:a5,b5",
+    "strike:c3,c2",
+    "strike:a4,a5",
+    "strike:a2,a3",
+    "strike:d5,d4",
+    "strike:d3,d2",
+    "strike:c5,d5",
+    "strike:a1,a2",
+    "strike:b4,b3",
+    "strike:b1,a1",
+    "strike:a5,a4",
+    "strike:b3,c3",
+    "strike:d4,e4",
+    "strike:b2,b1",
+    "strike:d5,d4",
+    "strike:a3,a4",
+    "strike:b5,b4",
+    "strike:c3,c4",
+    "strike:d4,d3",
+    "strike:c4,c5"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "10050768551287789235",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike:c2,c3",
+    "strike:e4,e3",
+    "strike:b2,c2",
+    "strike:d4,d3",
+    "swap:d2,d3",
+    "strike:b4,b3",
+    "strike:a2,b2",
+    "strike:b3,b4",
+    "swap:c3,c4",
+    "swap:c5,c4",
+    "strike:e3,e4",
+    "strike:d5,d4",
+    "strike:b2,b3",
+    "swap:b4,b3",
+    "swap:c2,c3",
+    "strike:c4,c3",
+    "swap:c2,c3",
+    "strike:b4,c4",
+    "swap:d3,c3",
+    "strike:b5,b4",
+    "swap:d3,c3",
+    "strike:b4,b5",
+    "strike:d3,c3",
+    "swap:c4,c3",
+    "strike:e2,e3",
+    "strike:c3,d3",
+    "strike:e1,e2",
+    "swap:d3,d2",
+    "strike:d1,e1",
+    "strike:b5,b4",
+    "swap:c2,d2",
+    "swap:d3,d2",
+    "strike:e1,e2",
+    "strike:d3,d2",
+    "strike:c2,d2",
+    "strike:a5,b5",
+    "strike:c1,d1",
+    "strike:e5,d5",
+    "swap:d2,e2",
+    "strike:a4,a5",
+    "swap:e2,e3",
+    "strike:b3,c3",
+    "strike:d2,c2",
+    "swap:e4,e3",
+    "strike:e2,d2",
+    "strike:c3,d3",
+    "swap:d2,d3",
+    "strike:b4,b3",
+    "strike:d2,e2",
+    "strike:d3,d2",
+    "strike:d1,e1",
+    "strike:d2,d3",
+    "strike:e1,e2",
+    "strike:d3,d2",
+    "strike:c2,c1",
+    "strike:b5,b4",
+    "strike:c1,c2",
+    "strike:d2,d1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_1bcec6eb34"
+  ],
+  "children": [
+   "g_3971489756",
+   "g_4537b86382",
+   "g_5410f9dd68",
+   "g_5b17fe6a7d",
+   "g_79eaf717ca",
+   "g_7b59246095",
+   "g_9115bb6e1d"
+  ],
+  "diff_from_parent": [
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a 5 by 5 grid of squares; cells touch orthogonally. Each player starts with walkers filling the cells nearest their own side. On your turn, move one of your walkers to an adjacent cell that is empty or holds an enemy walker, which is captured. Instead of stepping you may trade places between one of your walkers and an adjacent enemy walker. After each action, every enemy piece with at least 2 of your pieces around it changes sides and becomes yours. You win at once when one of your walkers reaches the far edge of the board (player 1 the bottom row, player 2 the top). A player with no walkers left on the board loses. If nobody has won when the turn limit is reached, the game is drawn.",
+    "after": "The board is a 5 by 5 grid of squares; cells touch orthogonally. Each player starts with walkers filling the cells nearest their own side. On your turn, move one of your walkers to an adjacent cell that is empty or holds an enemy walker, which is captured. Instead of stepping you may trade places between one of your walkers and an adjacent enemy walker. After each action, every enemy piece with at least 2 of your pieces around it changes sides and becomes yours. You win at once when one of your walkers reaches the far edge of the board (player 1 the bottom row, player 2 the top). A player with no walkers left on the board loses. If nobody has won when the turn limit is reached, the game is drawn. Rule change: inverted goal: a player who has no walkers left on the board wins the game."
+   },
+   {
+    "op": "replace",
+    "path": "/objectives/1/result",
+    "before": "lose",
+    "after": "win"
+   }
+  ]
+ }
+}

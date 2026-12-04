@@ -1,0 +1,796 @@
+{
+ "card": {
+  "id": "g_41b8d5f94e",
+  "name": "Tessel Stead",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "placement",
+   "graph"
+  ],
+  "players": 2,
+  "summary": "Played on a map of 10 sites joined by roads; a player wins as soon as they build an unbroken chain of adjacent sites of their own pieces that connects their two sides (Amber must join the sites N2 and N3 to the sites N6 and N7; Moss must join the sites N0 and N1 to the sites N8 and N9).",
+  "generation": 13,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 6.0,
+  "metrics": {
+   "balance": {
+    "value": 0.675,
+    "lo": 0.48691225216163214,
+    "hi": 0.8928695320364607,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.4376984126984127,
+    "lo": 0.22796877043361555,
+    "hi": 0.7086334324833932,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.46666666666666673,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.47758985200845666,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.34131522912797374
+   },
+   "replayability": {
+    "value": 0.4086674487259141,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 873,
+  "thumb_ply": 2
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place_near",
+    "label": "Place a stone next to your own",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "empty": [
+          "$at"
+         ]
+        },
+        {
+         "or": [
+          {
+           "eq": [
+            {
+             "count": [
+              {
+               "pieces": [
+                "me"
+               ]
+              }
+             ]
+            },
+            0
+           ]
+          },
+          {
+           "any": [
+            "$n",
+            {
+             "neighbors": [
+              "$at"
+             ]
+            },
+            {
+             "friendly": [
+              "$n"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 16
+  },
+  "meta": {
+   "description": "Synthesised placement game from primitive fragments: topo_graph_wheel10, piece_stone, act_place_near, trig_flip_adjacent, cap_pieces, obj_connect, obj_board_full.",
+   "family": [
+    "placement",
+    "graph"
+   ],
+   "id": "g_41b8d5f94e",
+   "name": "Tessel Stead",
+   "players": 2,
+   "rules_text": "The board is a wheel: a ring of nine junctions and a hub joined to all of them. On your turn, place one of your stones on an empty cell next to one of your own stones (your first stone may go anywhere). After each action, every enemy piece with at least 3 of your pieces around it changes sides and becomes yours. Player 1 wins by joining the left and right edges with an unbroken chain of their stones; player 2 wins by joining the top and bottom edges. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the player with more pieces on the board wins (score: pieces on the board)."
+  },
+  "objectives": [
+   {
+    "id": "chain",
+    "kind": "connect",
+    "result": "win",
+    "sides": [
+     [
+      "edge_c",
+      "edge_d"
+     ],
+     [
+      "edge_a",
+      "edge_b"
+     ]
+    ]
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "params": {
+   "flip_at": 3
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "X",
+     "o"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#c9a227",
+    "#4f8a4b"
+   ],
+   "names": [
+    "Amber",
+    "Moss"
+   ]
+  },
+  "regions": [
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n2"
+      },
+      {
+       "cell": "n3"
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n6"
+      },
+      {
+       "cell": "n7"
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "topology": {
+   "directed": false,
+   "edges": [
+    [
+     "n0",
+     "n1"
+    ],
+    [
+     "n1",
+     "n2"
+    ],
+    [
+     "n2",
+     "n3"
+    ],
+    [
+     "n3",
+     "n4"
+    ],
+    [
+     "n4",
+     "n5"
+    ],
+    [
+     "n5",
+     "n6"
+    ],
+    [
+     "n6",
+     "n7"
+    ],
+    [
+     "n7",
+     "n8"
+    ],
+    [
+     "n8",
+     "n0"
+    ],
+    [
+     "n0",
+     "n9"
+    ],
+    [
+     "n1",
+     "n9"
+    ],
+    [
+     "n2",
+     "n9"
+    ],
+    [
+     "n3",
+     "n9"
+    ],
+    [
+     "n4",
+     "n9"
+    ],
+    [
+     "n5",
+     "n9"
+    ],
+    [
+     "n6",
+     "n9"
+    ],
+    [
+     "n7",
+     "n9"
+    ],
+    [
+     "n8",
+     "n9"
+    ]
+   ],
+   "kind": "graph",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "N0",
+     "x": 7.5,
+     "y": 4.0
+    },
+    {
+     "id": "n1",
+     "label": "N1",
+     "x": 6.83,
+     "y": 6.06
+    },
+    {
+     "id": "n2",
+     "label": "N2",
+     "x": 5.08,
+     "y": 7.33
+    },
+    {
+     "id": "n3",
+     "label": "N3",
+     "x": 2.92,
+     "y": 7.33
+    },
+    {
+     "id": "n4",
+     "label": "N4",
+     "x": 1.17,
+     "y": 6.06
+    },
+    {
+     "id": "n5",
+     "label": "N5",
+     "x": 0.5,
+     "y": 4.0
+    },
+    {
+     "id": "n6",
+     "label": "N6",
+     "x": 1.17,
+     "y": 1.94
+    },
+    {
+     "id": "n7",
+     "label": "N7",
+     "x": 2.92,
+     "y": 0.67
+    },
+    {
+     "id": "n8",
+     "label": "N8",
+     "x": 5.08,
+     "y": 0.67
+    },
+    {
+     "id": "n9",
+     "label": "N9",
+     "x": 6.83,
+     "y": 1.94
+    }
+   ]
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "transform": {
+          "at": "$c",
+          "owner": "me"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#flip_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "flip_adjacent",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place_near"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "3fc8b3ec87d5102892126c6b4691bdfe129b9019e87d58fec817f9f9df0f0849",
+ "rules_text": "Tessel Stead is a game for two players. The board is a map of 10 sites joined by roads. N0 is joined to N1, N8, and N9. N1 is joined to N0, N2, and N9. N2 is joined to N1, N3, and N9. N3 is joined to N2, N4, and N9. N4 is joined to N3, N5, and N9. N5 is joined to N4, N6, and N9. N6 is joined to N5, N7, and N9. N7 is joined to N6, N8, and N9. N8 is joined to N7, N0, and N9. N9 is joined to N0, N1, N2, N3, N4, N5, N6, N7, and N8. The edge c region is the sites N2 and N3. The edge d region is the sites N6 and N7. The edge a region is the sites N0 and N1. The edge b region is the sites N8 and N9.\nThe players are Amber and Moss, in turn order. Amber moves first. The game uses one kind of piece, the stone.\nOn your turn you take one action (Place near). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace near (place a stone next to your own): Choose a site, provided it is empty and is such that the number of your pieces is 0 or at least one site next to it holds one of your pieces. Then place a stone on the chosen site.\n\nAutomatic effects:\nFlip adjacent: After you take any action, for each piece of your opponent's that is such that the number of sites next to it that hold one of your pieces is at least 3: give the piece on that site to you.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nChain: a player wins as soon as they build an unbroken chain of adjacent sites of their own pieces that connects their two sides (Amber must join the sites N2 and N3 to the sites N6 and N7; Moss must join the sites N0 and N1 to the sites N8 and N9).\nBoard full: the game is drawn as soon as the number of sites that are empty is 0.\nIf the game is still going when turn 16 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 940240237,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    26,
+    52
+   ],
+   "draws": 2,
+   "n": 80,
+   "diff": -0.16249999999999998,
+   "lo": 0.24345612608081607,
+   "hi": 0.44643476601823034,
+   "score": 0.3375
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.6875,
+    "b": "random",
+    "hi": 0.8092551278622506,
+    "lo": 0.5328867716887669,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.925,
+    "b": "random",
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.7375,
+    "b": "greedy",
+    "hi": 0.8485839782999139,
+    "lo": 0.5847957611313751,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.7149060744004961,
+    "lo": 0.42195068541991076,
+    "n": 40,
+    "score_vs_ref": 0.575
+   },
+   {
+    "budget": 64,
+    "hi": 0.8092551278622506,
+    "lo": 0.5328867716887669,
+    "n": 40,
+    "score_vs_ref": 0.6875
+   },
+   {
+    "budget": 160,
+    "hi": 0.8291409971740633,
+    "lo": 0.55861982231709,
+    "n": 40,
+    "score_vs_ref": 0.7125
+   }
+  ],
+  "length_hist": [
+   [
+    4,
+    20
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    7,
+    8
+   ],
+   [
+    9,
+    4
+   ],
+   [
+    11,
+    4
+   ]
+  ],
+  "branching": {
+   "max": 10,
+   "mean": 5.008333333333334
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 2.5464393446710156,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.34 (95% interval 0.24–0.45) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 71% of 40 games against 8 playouts (95% interval 56%–83%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.62 against 64 playouts over 40 games (95% interval 0.47–0.76); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.93 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.74 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "50% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.43."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 5.0 legal actions (maximum 10); 20% of decisions are forced."
+   },
+   {
+    "kind": "warning",
+    "text": "Strong self-play games last 6.0 plies on average (range 4–11)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "8 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 32%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 23.8 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.69 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8601541784523693824",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:n6",
+    "place_near:n0",
+    "place_near:n9",
+    "place_near:n8"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 2
+     },
+     {
+      "result": "win",
+      "score": 2
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8601541784523693824",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:n6",
+    "place_near:n0",
+    "place_near:n9",
+    "place_near:n8"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 2
+     },
+     {
+      "result": "win",
+      "score": 2
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "1546708307209350238",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:n2",
+    "place_near:n0",
+    "place_near:n9",
+    "place_near:n8"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 2
+     },
+     {
+      "result": "win",
+      "score": 2
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

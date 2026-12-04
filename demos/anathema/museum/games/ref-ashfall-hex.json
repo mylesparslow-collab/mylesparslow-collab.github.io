@@ -1,0 +1,1026 @@
+{
+ "card": {
+  "id": "ref-ashfall-hex",
+  "name": "Ashfall",
+  "status": "REFERENCE",
+  "origin": "reference",
+  "families": [
+   "territory",
+   "decay",
+   "resource",
+   "hex-grid",
+   "original"
+  ],
+  "players": 2,
+  "summary": "Territory pays you embers every turn but burns as it pays. Hold a cell too long and it dies under you; let go in time and it cools for whoever comes next.",
+  "generation": null,
+  "experiment_id": null,
+  "parents": [],
+  "avg_length": 33.8,
+  "metrics": {
+   "balance": {
+    "value": 0.8500000000000001,
+    "lo": 0.6451312357920356,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.875,
+    "lo": 0.6529110147385735,
+    "hi": 0.963682126915838,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 1.0,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.5152487961476726,
+    "n": 3
+   },
+   "elegance": {
+    "value": 0.5745247768225581
+   },
+   "replayability": {
+    "value": 0.43345890703758105,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 188,
+  "thumb_ply": 14
+ },
+ "spec": {
+  "actions": [
+   {
+    "cost": {
+     "ember": {
+      "add": [
+       1,
+       {
+        "attr": [
+         "$at",
+         "ash"
+        ]
+       }
+      ]
+     }
+    },
+    "effects": [
+     {
+      "claim": {
+       "at": "$at"
+      }
+     }
+    ],
+    "id": "kindle",
+    "label": "Kindle an unheld cell",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "eq": [
+          {
+           "attr": [
+            "$at",
+            "owner"
+           ]
+          },
+          "none"
+         ]
+        },
+        {
+         "eq": [
+          {
+           "attr": [
+            "$at",
+            "dead"
+           ]
+          },
+          0
+         ]
+        },
+        {
+         "any": [
+          "$n",
+          {
+           "neighbors": [
+            "$at"
+           ]
+          },
+          {
+           "eq": [
+            {
+             "attr": [
+              "$n",
+              "owner"
+             ]
+            },
+            "me"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "cost": {
+     "ember": {
+      "add": [
+       1,
+       {
+        "attr": [
+         "$at",
+         "ash"
+        ]
+       }
+      ]
+     }
+    },
+    "effects": [
+     {
+      "claim": {
+       "at": "$at"
+      }
+     }
+    ],
+    "id": "rekindle",
+    "label": "Start again on any unheld cell",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "eq": [
+          {
+           "attr": [
+            "$at",
+            "owner"
+           ]
+          },
+          "none"
+         ]
+        },
+        {
+         "eq": [
+          {
+           "attr": [
+            "$at",
+            "dead"
+           ]
+          },
+          0
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "eq": [
+          {
+           "attr": [
+            "$c",
+            "owner"
+           ]
+          },
+          "me"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   },
+   {
+    "cost": {
+     "ember": "#seize_cost"
+    },
+    "effects": [
+     {
+      "claim": {
+       "at": "$at"
+      }
+     }
+    ],
+    "id": "seize",
+    "label": "Seize an enemy cell",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "eq": [
+          {
+           "attr": [
+            "$at",
+            "owner"
+           ]
+          },
+          "opponent"
+         ]
+        },
+        {
+         "any": [
+          "$n",
+          {
+           "neighbors": [
+            "$at"
+           ]
+          },
+          {
+           "eq": [
+            {
+             "attr": [
+              "$n",
+              "owner"
+             ]
+            },
+            "me"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "claim": {
+       "at": "$at",
+       "owner": "none"
+      }
+     }
+    ],
+    "id": "abandon",
+    "label": "Abandon a cell",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "eq": [
+        {
+         "attr": [
+          "$at",
+          "owner"
+         ]
+        },
+        "me"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "cell_attrs": {
+   "ash": {
+    "display": {
+     "color": "#8a8a8a",
+     "kind": "bar",
+     "label": "Ash"
+    },
+    "initial": 0,
+    "max": 4,
+    "min": 0
+   },
+   "dead": {
+    "display": {
+     "color": "#1c1c1c",
+     "kind": "tint",
+     "label": "Burnt out"
+    },
+    "initial": 0,
+    "max": 1,
+    "min": 0
+   },
+   "owner": {
+    "display": {
+     "kind": "owner"
+    },
+    "type": "player"
+   }
+  },
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 80
+  },
+  "meta": {
+   "description": "Territory pays you embers every turn but burns as it pays. Hold a cell too long and it dies under you; let go in time and it cools for whoever comes next.",
+   "family": [
+    "territory",
+    "decay",
+    "resource",
+    "hex-grid",
+    "original"
+   ],
+   "id": "ref-ashfall-hex",
+   "name": "Ashfall",
+   "players": 2,
+   "rules_text": "The board is a hexagon of 37 cells. Each player starts with 3 embers and one burning cell on opposite sides. At the start of your turn every cell you hold gives you 1 ember and gains 1 ash. Any of your cells that then has 4 ash burns out: it is dead for the rest of the game, you lose it, and you lose 2 embers. After that, every unheld living cell with ash cools by 1. Then take one action or pass. Kindle: claim an unheld living cell next to one you hold, paying 1 ember plus 1 per ash on it. Rekindle: if you hold nothing, claim any unheld living cell at the same price. Seize: pay 3 embers to take an enemy cell next to one you hold; it keeps its ash. Abandon: let go of one of your cells for free. The first player with 20 embers wins. If nobody has by the end of turn 80, the higher score wins: embers plus cells held."
+  },
+  "objectives": [
+   {
+    "id": "blaze",
+    "kind": "resource_threshold",
+    "resource": "ember",
+    "result": "win",
+    "threshold": "#ember_goal"
+   }
+  ],
+  "params": {
+   "burn_penalty": 2,
+   "burnout": 4,
+   "ember_goal": 20,
+   "seize_cost": 3
+  },
+  "players": {
+   "colors": [
+    "#e0632b",
+    "#7d8ea3"
+   ],
+   "names": [
+    "Cinder",
+    "Slate"
+   ],
+   "resources": {
+    "ember": {
+     "display": {
+      "kind": "number",
+      "label": "Embers"
+     },
+     "initial": 3,
+     "max": 999
+    }
+   }
+  },
+  "score": {
+   "add": [
+    {
+     "res": [
+      "$p",
+      "ember"
+     ]
+    },
+    {
+     "count": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "attr": [
+          "$c",
+          "owner"
+         ]
+        },
+        "$p"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "claim": {
+       "at": {
+        "cell_at": [
+         -3,
+         0
+        ]
+       },
+       "owner": {
+        "player": 0
+       }
+      }
+     },
+     {
+      "claim": {
+       "at": {
+        "cell_at": [
+         3,
+         0
+        ]
+       },
+       "owner": {
+        "player": 1
+       }
+      }
+     }
+    ],
+    "id": "hearths"
+   }
+  ],
+  "topology": {
+   "kind": "hex",
+   "radius": 3
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "add_res": {
+          "res": "ember",
+          "value": 1
+         }
+        },
+        {
+         "add_attr": {
+          "at": "$c",
+          "attr": "ash",
+          "value": 1
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$o",
+         "cells",
+         {
+          "eq": [
+           {
+            "attr": [
+             "$o",
+             "owner"
+            ]
+           },
+           "me"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "smoulder",
+    "on": "turn_start"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "set_attr": {
+          "at": "$c",
+          "attr": "dead",
+          "value": 1
+         }
+        },
+        {
+         "claim": {
+          "at": "$c",
+          "owner": "none"
+         }
+        },
+        {
+         "add_res": {
+          "res": "ember",
+          "value": {
+           "neg": [
+            "#burn_penalty"
+           ]
+          }
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$o",
+         "cells",
+         {
+          "and": [
+           {
+            "eq": [
+             {
+              "attr": [
+               "$o",
+               "owner"
+              ]
+             },
+             "me"
+            ]
+           },
+           {
+            "ge": [
+             {
+              "attr": [
+               "$o",
+               "ash"
+              ]
+             },
+             "#burnout"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "burn_out",
+    "on": "turn_start"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "add_attr": {
+          "at": "$c",
+          "attr": "ash",
+          "value": -1
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$o",
+         "cells",
+         {
+          "and": [
+           {
+            "eq": [
+             {
+              "attr": [
+               "$o",
+               "owner"
+              ]
+             },
+             "none"
+            ]
+           },
+           {
+            "eq": [
+             {
+              "attr": [
+               "$o",
+               "dead"
+              ]
+             },
+             0
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "cool",
+    "on": "turn_start"
+   }
+  ],
+  "turn": {
+   "phases": [
+    {
+     "actions": [
+      "kindle",
+      "rekindle",
+      "seize",
+      "abandon"
+     ],
+     "allow_pass": true,
+     "id": "act",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "b4434977a23f9dbad7e4ca8018bf4269ce50c1ab3f58c8f025be3283b56e01b0",
+ "rules_text": "The board is a hexagon of 37 cells. Each player starts with 3 embers and one burning cell on opposite sides. At the start of your turn every cell you hold gives you 1 ember and gains 1 ash. Any of your cells that then has 4 ash burns out: it is dead for the rest of the game, you lose it, and you lose 2 embers. After that, every unheld living cell with ash cools by 1. Then take one action or pass. Kindle: claim an unheld living cell next to one you hold, paying 1 ember plus 1 per ash on it. Rekindle: if you hold nothing, claim any unheld living cell at the same price. Seize: pay 3 embers to take an enemy cell next to one you hold; it keeps its ash. Abandon: let go of one of your cells for free. The first player with 20 embers wins. If nobody has by the end of turn 80, the higher score wins: embers plus cells held.",
+ "provenance": {
+  "strategy": "reference",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": null,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    46,
+    34
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.07499999999999996,
+   "lo": 0.4656928984656886,
+   "hi": 0.6774343821039822,
+   "score": 0.575
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.0,
+    "b": "random",
+    "hi": 0.0876216011972866,
+    "lo": 0.0,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "greedy",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.9293881228267964,
+    "lo": 0.709276756335103,
+    "n": 40,
+    "score_vs_ref": 0.85
+   },
+   {
+    "budget": 64,
+    "hi": 0.9604204713173936,
+    "lo": 0.7694822477247771,
+    "n": 40,
+    "score_vs_ref": 0.9
+   },
+   {
+    "budget": 160,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   }
+  ],
+  "length_hist": [
+   [
+    27,
+    2
+   ],
+   [
+    30,
+    16
+   ],
+   [
+    33,
+    10
+   ],
+   [
+    36,
+    6
+   ],
+   [
+    39,
+    2
+   ],
+   [
+    42,
+    4
+   ]
+  ],
+  "branching": {
+   "max": 37,
+   "mean": 9.057692307692308
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 3.0464393446710156,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.57 (95% interval 0.47–0.68) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 100% of 40 games against 8 playouts (95% interval 91%–100%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.68 against 64 playouts over 40 games (95% interval 0.52–0.80); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "25% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.67."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 9.1 legal actions (maximum 37); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 33.8 plies on average (range 29–42)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "9 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 94% of 400 games by a rule, with a draw rate of 2%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 43.8 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.00 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8550883293394581100",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "kindle:a5",
+    "kindle:f5",
+    "kindle:b5",
+    "kindle:e6",
+    "kindle:a6",
+    "abandon:g4",
+    "kindle:b6",
+    "abandon:e6",
+    "kindle:c6",
+    "rekindle:f4",
+    "abandon:a6",
+    "kindle:e5",
+    "kindle:d5",
+    "kindle:e4",
+    "kindle:d6",
+    "kindle:e6",
+    "abandon:d5",
+    "kindle:e3",
+    "abandon:d6",
+    "kindle:e2",
+    "rekindle:d2",
+    "kindle:d7",
+    "kindle:d1",
+    "kindle:f3",
+    "kindle:e1",
+    "kindle:g2",
+    "kindle:c2",
+    "kindle:d6",
+    "kindle:b3",
+    "abandon:f3",
+    "abandon:b3"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 20
+     },
+     {
+      "result": "win",
+      "score": 22
+     }
+    ],
+    "reason": "blaze",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8550883293394581100",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "kindle:a5",
+    "kindle:f5",
+    "kindle:b5",
+    "kindle:e6",
+    "kindle:a6",
+    "abandon:g4",
+    "kindle:b6",
+    "abandon:e6",
+    "kindle:c6",
+    "rekindle:f4",
+    "abandon:a6",
+    "kindle:e5",
+    "kindle:d5",
+    "kindle:e4",
+    "kindle:d6",
+    "kindle:e6",
+    "abandon:d5",
+    "kindle:e3",
+    "abandon:d6",
+    "kindle:e2",
+    "rekindle:d2",
+    "kindle:d7",
+    "kindle:d1",
+    "kindle:f3",
+    "kindle:e1",
+    "kindle:g2",
+    "kindle:c2",
+    "kindle:d6",
+    "kindle:b3",
+    "abandon:f3",
+    "abandon:b3"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 20
+     },
+     {
+      "result": "win",
+      "score": 22
+     }
+    ],
+    "reason": "blaze",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "14927049840304468100",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "kindle:a5",
+    "kindle:f4",
+    "kindle:b5",
+    "pass",
+    "kindle:b6",
+    "abandon:g4",
+    "kindle:c4",
+    "abandon:f4",
+    "kindle:d4",
+    "rekindle:d6",
+    "kindle:b7",
+    "kindle:d5",
+    "kindle:c3",
+    "kindle:c5",
+    "kindle:c2",
+    "kindle:c7",
+    "kindle:d3",
+    "pass",
+    "kindle:e3",
+    "kindle:d7",
+    "kindle:d1",
+    "pass",
+    "kindle:e1",
+    "abandon:d7",
+    "kindle:f1",
+    "rekindle:e5",
+    "pass",
+    "kindle:f4",
+    "kindle:e2",
+    "abandon:e5",
+    "kindle:g1",
+    "kindle:e5",
+    "abandon:e2",
+    "kindle:g3"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 21
+     },
+     {
+      "result": "loss",
+      "score": 18
+     }
+    ],
+    "reason": "blaze",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [
+   "g_275efb87ca",
+   "g_ff1e5b9bd2"
+  ],
+  "diff_from_parent": []
+ }
+}

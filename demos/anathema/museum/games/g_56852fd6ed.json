@@ -1,0 +1,888 @@
+{
+ "card": {
+  "id": "g_56852fd6ed",
+  "name": "Ryneoeolom",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "placement",
+   "graph"
+  ],
+  "players": 2,
+  "summary": "Played on a map of 12 sites joined by roads; the game ends and the highest score wins (tied leaders draw) as soon as every player is such that the number of stones in that player's reserve pile is 0.",
+  "generation": 0,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 10.8,
+  "metrics": {
+   "balance": {
+    "value": 0.8999999999999999,
+    "lo": 0.6915537836942245,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.6285714285714286,
+    "lo": 0.31572530399951604,
+    "hi": 0.8721956945306943,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.7870370370370371,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.3441422594142259,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.46419653974007496
+   },
+   "replayability": {
+    "value": 0.6659847956919891,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 606,
+  "thumb_ply": 4
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "from_zone": "reserve",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place_reserve",
+    "label": "Place a stone from your reserve",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$at"
+       ]
+      }
+     }
+    ],
+    "when": {
+     "gt": [
+      {
+       "zone": [
+        "me",
+        "reserve",
+        "stone"
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 18
+  },
+  "meta": {
+   "description": "Synthesised placement game from primitive fragments: topo_graph_lattice12, piece_stone, act_place_reserve, trig_flip_adjacent, trig_surround, cap_draw, obj_connect, obj_board_full.",
+   "family": [
+    "placement",
+    "graph"
+   ],
+   "id": "g_56852fd6ed",
+   "name": "Ryneoeolom",
+   "players": 2,
+   "rules_text": "The board is a lattice of twelve junctions in three rows of four. Each player has a reserve of 6 stones. On your turn, place a stone from your reserve on any empty cell. When both reserves are empty the game ends and the higher score wins. After each action, every enemy piece with at least 3 of your pieces around it changes sides and becomes yours. After each action, every enemy piece with at least 3 of your pieces around it is removed. Player 1 wins by joining the left and right edges with an unbroken chain of their stones; player 2 wins by joining the top and bottom edges. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the game is drawn."
+  },
+  "objectives": [
+   {
+    "id": "reserves_spent",
+    "kind": "condition",
+    "result": "highest_score",
+    "scope": "game",
+    "when": {
+     "all_players": [
+      "$q",
+      {
+       "eq": [
+        {
+         "zone": [
+          "$q",
+          "reserve",
+          "stone"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "chain",
+    "kind": "connect",
+    "result": "win",
+    "sides": [
+     [
+      "edge_c",
+      "edge_d"
+     ],
+     [
+      "edge_a",
+      "edge_b"
+     ]
+    ]
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "params": {
+   "flip_at": 3,
+   "surround_at": 3
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "X",
+     "o"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#d9b26a",
+    "#3b8686"
+   ],
+   "names": [
+    "Ochre",
+    "Teal"
+   ],
+   "zones": {
+    "reserve": {
+     "initial": {
+      "stone": 6
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n10"
+      },
+      {
+       "cell": "n11"
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n2"
+      },
+      {
+       "cell": "n3"
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n10"
+      },
+      {
+       "cell": "n11"
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "topology": {
+   "directed": false,
+   "edges": [
+    [
+     "n0",
+     "n1"
+    ],
+    [
+     "n0",
+     "n4"
+    ],
+    [
+     "n1",
+     "n2"
+    ],
+    [
+     "n1",
+     "n5"
+    ],
+    [
+     "n2",
+     "n3"
+    ],
+    [
+     "n2",
+     "n6"
+    ],
+    [
+     "n3",
+     "n7"
+    ],
+    [
+     "n4",
+     "n5"
+    ],
+    [
+     "n4",
+     "n8"
+    ],
+    [
+     "n5",
+     "n6"
+    ],
+    [
+     "n5",
+     "n9"
+    ],
+    [
+     "n6",
+     "n7"
+    ],
+    [
+     "n6",
+     "n10"
+    ],
+    [
+     "n7",
+     "n11"
+    ],
+    [
+     "n8",
+     "n9"
+    ],
+    [
+     "n9",
+     "n10"
+    ],
+    [
+     "n10",
+     "n11"
+    ]
+   ],
+   "kind": "graph",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "N0",
+     "x": 7.5,
+     "y": 4.0
+    },
+    {
+     "id": "n1",
+     "label": "N1",
+     "x": 7.03,
+     "y": 5.75
+    },
+    {
+     "id": "n2",
+     "label": "N2",
+     "x": 5.75,
+     "y": 7.03
+    },
+    {
+     "id": "n3",
+     "label": "N3",
+     "x": 4.0,
+     "y": 7.5
+    },
+    {
+     "id": "n4",
+     "label": "N4",
+     "x": 2.25,
+     "y": 7.03
+    },
+    {
+     "id": "n5",
+     "label": "N5",
+     "x": 0.97,
+     "y": 5.75
+    },
+    {
+     "id": "n6",
+     "label": "N6",
+     "x": 0.5,
+     "y": 4.0
+    },
+    {
+     "id": "n7",
+     "label": "N7",
+     "x": 0.97,
+     "y": 2.25
+    },
+    {
+     "id": "n8",
+     "label": "N8",
+     "x": 2.25,
+     "y": 0.97
+    },
+    {
+     "id": "n9",
+     "label": "N9",
+     "x": 4.0,
+     "y": 0.5
+    },
+    {
+     "id": "n10",
+     "label": "N10",
+     "x": 5.75,
+     "y": 0.97
+    },
+    {
+     "id": "n11",
+     "label": "N11",
+     "x": 7.03,
+     "y": 2.25
+    }
+   ]
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "transform": {
+          "at": "$c",
+          "owner": "me"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#flip_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "flip_adjacent",
+    "on": "after_action"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "remove": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#surround_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "surround",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place_reserve"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "a171b7cebea7485b0314be9413d9d33465af42ef98a2ff3749ee329468ae2059",
+ "rules_text": "Ryneoeolom is a game for two players. The board is a map of 12 sites joined by roads. N0 is joined to N1 and N4. N1 is joined to N0, N2, and N5. N2 is joined to N1, N3, and N6. N3 is joined to N2 and N7. N4 is joined to N0, N5, and N8. N5 is joined to N1, N4, N6, and N9. N6 is joined to N2, N5, N7, and N10. N7 is joined to N3, N6, and N11. N8 is joined to N4 and N9. N9 is joined to N5, N8, and N10. N10 is joined to N6, N9, and N11. N11 is joined to N7 and N10. The edge c region is the sites N2 and N3. The edge d region is the sites N8 and N9. The edge a region is the sites N0 and N1. The edge b region is the sites N10 and N11.\nThe players are Ochre and Teal, in turn order. Ochre moves first. The game uses one kind of piece, the stone. Each player starts with 6 stones in their reserve pile.\nOn your turn you take one action (Place reserve). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace reserve (place a stone from your reserve): Choose a site, provided it is empty. You may only do this when the number of stones in your reserve pile is more than 0. Then place a stone on the chosen site, taking it from your reserve pile.\n\nAutomatic effects:\nFlip adjacent: After you take any action, for each piece of your opponent's that is such that the number of sites next to it that hold one of your pieces is at least 3: give the piece on that site to you.\nSurround: After you take any action, for each piece of your opponent's that is such that the number of sites next to it that hold one of your pieces is at least 3: remove the piece on that site.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nReserves spent: the game ends and the highest score wins (tied leaders draw) as soon as every player is such that the number of stones in that player's reserve pile is 0.\nChain: a player wins as soon as they build an unbroken chain of adjacent sites of their own pieces that connects their two sides (Ochre must join the sites N2 and N3 to the sites N8 and N9; Teal must join the sites N0 and N1 to the sites N10 and N11).\nBoard full: the game is drawn as soon as the number of sites that are empty is 0.\nIf the game is still going when turn 18 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 223024868,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    28,
+    20
+   ],
+   "draws": 32,
+   "n": 80,
+   "diff": 0.050000000000000044,
+   "lo": 0.4411950788935597,
+   "hi": 0.6542231081528878,
+   "score": 0.55
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.5875,
+    "b": "random",
+    "hi": 0.7257554475239686,
+    "lo": 0.4339107722665062,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.9875,
+    "b": "random",
+    "hi": 0.9986936123590933,
+    "lo": 0.8908753264735523,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.8375,
+    "b": "greedy",
+    "hi": 0.9210615800666404,
+    "lo": 0.6947938391251911,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.799154977682173,
+    "lo": 0.5201774618987768,
+    "n": 40,
+    "score_vs_ref": 0.675
+   },
+   {
+    "budget": 64,
+    "hi": 0.8389198375233266,
+    "lo": 0.5716504419378944,
+    "n": 40,
+    "score_vs_ref": 0.725
+   },
+   {
+    "budget": 160,
+    "hi": 0.9038547796448422,
+    "lo": 0.6663817196068538,
+    "n": 40,
+    "score_vs_ref": 0.8125
+   }
+  ],
+  "length_hist": [
+   [
+    7,
+    4
+   ],
+   [
+    9,
+    6
+   ],
+   [
+    10,
+    4
+   ],
+   [
+    11,
+    2
+   ],
+   [
+    12,
+    24
+   ]
+  ],
+  "branching": {
+   "max": 12,
+   "mean": 6.967592592592593
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.45,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.221928094887363,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.55 (95% interval 0.44–0.65) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 81% of 40 games against 8 playouts (95% interval 67%–90%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.65 against 64 playouts over 40 games (95% interval 0.50–0.78); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.99 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.84 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "33% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.43."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 7.0 legal actions (maximum 12); 6% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 10.8 plies on average (range 7–12)."
+   },
+   {
+    "kind": "warning",
+    "text": "45% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "19 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 30%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 29.2 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.59 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8365504285288771730",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:n2",
+    "place_reserve:n1",
+    "place_reserve:n0",
+    "place_reserve:n5",
+    "place_reserve:n10",
+    "place_reserve:n3",
+    "place_reserve:n6",
+    "place_reserve:n9",
+    "place_reserve:n7",
+    "place_reserve:n11",
+    "place_reserve:n4",
+    "place_reserve:n8"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "draw",
+      "score": 6
+     },
+     {
+      "result": "draw",
+      "score": 6
+     }
+    ],
+    "reason": "reserves_spent",
+    "terminal": true,
+    "winner": null
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8365504285288771730",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:n2",
+    "place_reserve:n1",
+    "place_reserve:n0",
+    "place_reserve:n5",
+    "place_reserve:n10",
+    "place_reserve:n3",
+    "place_reserve:n6",
+    "place_reserve:n9",
+    "place_reserve:n7",
+    "place_reserve:n11",
+    "place_reserve:n4",
+    "place_reserve:n8"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "draw",
+      "score": 6
+     },
+     {
+      "result": "draw",
+      "score": 6
+     }
+    ],
+    "reason": "reserves_spent",
+    "terminal": true,
+    "winner": null
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "10868969287802110671",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:n8",
+    "place_reserve:n1",
+    "place_reserve:n3",
+    "place_reserve:n9",
+    "place_reserve:n10",
+    "place_reserve:n5",
+    "place_reserve:n11",
+    "place_reserve:n2",
+    "place_reserve:n4",
+    "place_reserve:n0",
+    "place_reserve:n7",
+    "place_reserve:n6"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "draw",
+      "score": 6
+     },
+     {
+      "result": "draw",
+      "score": 6
+     }
+    ],
+    "reason": "reserves_spent",
+    "terminal": true,
+    "winner": null
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [
+   "g_20c23eadc2",
+   "g_308af6dbfa",
+   "g_6724b7a48f",
+   "g_cb4f109f88"
+  ],
+  "diff_from_parent": []
+ }
+}

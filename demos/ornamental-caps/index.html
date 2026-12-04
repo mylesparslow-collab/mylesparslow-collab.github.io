@@ -1,0 +1,1228 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ornamental Caps</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* Fonts are self-hosted from fonts/ (SIL Open Font License; each family's OFL.txt sits beside its files). */
+@font-face { font-family: "Almendra Display"; src: url("fonts/almendradisplay/AlmendraDisplay-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cinzel"; src: url("fonts/cinzel/Cinzel-Variable.ttf") format("truetype"); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cinzel Decorative"; src: url("fonts/cinzeldecorative/CinzelDecorative-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Grenze Gotisch"; src: url("fonts/grenzegotisch/GrenzeGotisch-Variable.ttf") format("truetype"); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibmplexmono/IBMPlexMono-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibmplexmono/IBMPlexMono-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "IM Fell English SC"; src: url("fonts/imfellenglishsc/IMFeENsc28P.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "MedievalSharp"; src: url("fonts/medievalsharp/MedievalSharp.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Pirata One"; src: url("fonts/pirataone/PirataOne-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("fonts/playfairdisplay/PlayfairDisplay-Variable.ttf") format("truetype"); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Spectral"; src: url("fonts/spectral/Spectral-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Spectral"; src: url("fonts/spectral/Spectral-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Spectral"; src: url("fonts/spectral/Spectral-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Uncial Antiqua"; src: url("fonts/uncialantiqua/UncialAntiqua-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "UnifrakturMaguntia"; src: url("fonts/unifrakturmaguntia/UnifrakturMaguntia-Book.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+/* Layout: a scriptorium proof bench. Control rail in three ranks (recipe, parts, hand), proofs of each cap below. */
+:root {
+  --bg: #e9ece8;
+  --surface: #f7f8f5;
+  --fg: #1b2320;
+  --muted: #5a6560;
+  --line: #c8cfca;
+  --accent: #2c5a4d;
+  --accent-ink: #f4f6f2;
+  --display: "Spectral", Georgia, "Times New Roman", serif;
+  --body: "Spectral", Georgia, "Times New Roman", serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111513; --surface: #181e1b; --fg: #e3e9e5; --muted: #95a19b;
+    --line: #2b3430; --accent: #8fc7b1; --accent-ink: #0f1513; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111513; --surface: #181e1b; --fg: #e3e9e5; --muted: #95a19b;
+  --line: #2b3430; --accent: #8fc7b1; --accent-ink: #0f1513; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 40px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 20px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: clamp(28px, 4vw, 40px); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 em { font-weight: 400; color: var(--accent); }
+.lede { margin: 0; color: var(--muted); max-width: 56ch; font-size: 15px; line-height: 1.5; }
+.rail { display: grid; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.rank { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; padding: 14px 16px; }
+.rank + .rank { border-top: 1px solid var(--line); }
+.rank > .tag.head { flex-basis: 100%; margin-bottom: -4px; }
+.field { display: grid; gap: 5px; min-width: 0; }
+.field label, .tag { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.field input[type=text], .field select, .field input[type=number] {
+  font: 500 14px var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 4px; padding: 7px 9px; min-width: 0; max-width: 100%;
+}
+#preset { font-size: 15px; min-width: 15em; }
+#text { width: 9em; letter-spacing: 0.12em; }
+#seed { width: 6.5em; }
+.field input[type=range] { width: 110px; accent-color: var(--accent); }
+.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.check { display: flex; gap: 7px; align-items: center; font-size: 14px; color: var(--fg); padding-bottom: 8px; }
+.check input { accent-color: var(--accent); width: 16px; height: 16px; }
+.spacer { flex: 1 1 0; }
+button {
+  font: 500 13px var(--mono); letter-spacing: 0.04em; color: var(--fg); background: transparent;
+  border: 1px solid var(--line); border-radius: 4px; padding: 8px 12px; cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, select:focus-visible, figure:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+select:disabled { opacity: 0.5; }
+#grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+figure { margin: 0; display: grid; gap: 8px; cursor: pointer; border-radius: 4px; max-width: 600px; min-width: 0; }
+figure canvas { width: 100%; height: auto; aspect-ratio: 1; max-width: 100%; display: block; border-radius: 2px; box-shadow: 0 1px 0 var(--line), 0 12px 26px -18px rgba(0,0,0,0.5); }
+figure.sel canvas { outline: 2px solid var(--accent); outline-offset: 4px; }
+figcaption { display: flex; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+figcaption b { color: var(--fg); font-weight: 500; }
+.note { font-family: var(--mono); font-size: 12px; color: var(--muted); margin: 0; }
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+.how p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--fg); }
+@media (max-width: 520px) { #preset { min-width: 0; width: 100%; } .field.wide { flex-basis: 100%; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Ornamental <em>Caps</em></h1>
+    <p class="lede">Procedural illuminated initials built from the motifs real scribes used: punched gold, acanthus, white vine, ivy sprays, pen filigree and knotwork. Every cap draws itself.</p>
+  </header>
+
+  <form class="rail" id="rail" autocomplete="off">
+    <div class="rank">
+      <div class="field wide"><label for="preset">Tradition</label><select id="preset"></select></div>
+      <div class="field"><label for="text">Letters</label><input id="text" type="text" maxlength="8" value="AZLEN" spellcheck="false"></div>
+      <div class="field"><label for="face">Typeface</label><select id="face"></select></div>
+      <div class="field"><label for="palette">Pigments</label><select id="palette"></select></div>
+      <div class="field"><label for="seed">Seed</label>
+        <div class="row"><input id="seed" type="number" min="0" max="999999" value="1729"><button type="button" id="reroll">Reroll</button></div></div>
+      <div class="spacer"></div>
+      <button type="button" id="random">Surprise me</button>
+    </div>
+    <div class="rank">
+      <span class="tag head">Parts</span>
+      <div class="field"><label for="body">Letter</label><select id="body"></select></div>
+      <div class="field"><label for="lc">Letter colour</label><select id="lc"></select></div>
+      <div class="field"><label for="ground">Ground</label><select id="ground"></select></div>
+      <div class="field"><label for="orn">Ornament</label><select id="orn"></select></div>
+      <div class="field"><label for="spray">Margin spray</label><select id="spray"></select></div>
+      <div class="field"><label for="frame">Frame</label><select id="frame"></select></div>
+      <label class="check" for="mirror"><input id="mirror" type="checkbox"> Mirror ornament</label>
+      <label class="check" for="dots"><input id="dots" type="checkbox"> Red-dot outline</label>
+    </div>
+    <div class="rank">
+      <span class="tag head">Hand</span>
+      <div class="field"><label for="density">Density</label><input id="density" type="range" min="0" max="100" value="55"></div>
+      <div class="field"><label for="weight">Stem weight</label><input id="weight" type="range" min="0" max="100" value="50"></div>
+      <div class="field"><label for="leaf">Leaf size</label><input id="leaf" type="range" min="0" max="100" value="50"></div>
+      <div class="field"><label for="curl">Curl</label><input id="curl" type="range" min="0" max="100" value="50"></div>
+      <div class="field"><label for="heft">Letter weight</label><input id="heft" type="range" min="0" max="100" value="35"></div>
+      <div class="field"><label for="size">Letter size</label><input id="size" type="range" min="0" max="100" value="55"></div>
+      <div class="field"><label for="shine">Gold shine</label><input id="shine" type="range" min="0" max="100" value="60"></div>
+      <div class="field"><label for="age">Parchment age</label><input id="age" type="range" min="0" max="100" value="40"></div>
+      <div class="field"><label for="finish">Finish</label><select id="finish"><option value="painted">Painted</option><option value="clean">Clean vector</option></select></div>
+      <div class="field"><label for="dur">Growth time</label><input id="dur" type="range" min="2" max="14" value="6"></div>
+      <label class="check" for="loop"><input id="loop" type="checkbox"> Regrow with new seeds</label>
+      <div class="spacer"></div>
+      <div class="row">
+        <button type="button" id="replay" class="primary">Replay</button>
+        <button type="button" id="png">Save PNG</button>
+        <button type="button" id="rec">Record video</button>
+      </div>
+    </div>
+  </form>
+  <p class="note" id="note">Click a cap to select it for saving or recording. Move the pointer over gold to catch the light.</p>
+
+  <main id="grid" aria-live="polite"></main>
+
+  <section class="how">
+    <div><span class="tag">Gold</span><p>Letters are lit from a distance field, so raised gold gets a bevel and a highlight. Flat gold grounds carry punched rosettes, the way a gilder tooled them.</p></div>
+    <div><span class="tag">Stems</span><p>Every stem turns a little more each step until it curls shut. Acanthus stems get lobed outer edges and turn over into a second colour at the tip.</p></div>
+    <div><span class="tag">Fill</span><p>New branches keep heading for the largest empty space. White-vine grounds are then coloured cell by cell around those spaces, so the patches sit between the vines.</p></div>
+    <div><span class="tag">Sources</span><p>Niccolò da Bologna's choir books, Florentine bianchi girari, French Books of Hours, Gothic puzzle initials and the Book of Kells.</p></div>
+  </section>
+</div>
+
+<script>
+(() => {
+const N = 720, C = 4, GN = N / C;
+
+// ---------- catalogue ----------
+const FACES = [
+  { id: 'uncial', label: 'Uncial Antiqua', fam: 'Uncial Antiqua', weight: 400 },
+  { id: 'fraktur', label: 'Unifraktur Maguntia', fam: 'UnifrakturMaguntia', weight: 400 },
+  { id: 'pirata', label: 'Pirata One', fam: 'Pirata One', weight: 400 },
+  { id: 'grenze', label: 'Grenze Gotisch', fam: 'Grenze Gotisch', weight: 700 },
+  { id: 'medieval', label: 'MedievalSharp', fam: 'MedievalSharp', weight: 400 },
+  { id: 'almendra', label: 'Almendra Display', fam: 'Almendra Display', weight: 400 },
+  { id: 'cinzel', label: 'Cinzel', fam: 'Cinzel', weight: 700 },
+  { id: 'cinzeldec', label: 'Cinzel Decorative', fam: 'Cinzel Decorative', weight: 700 },
+  { id: 'playfair', label: 'Playfair Display', fam: 'Playfair Display', weight: 900 },
+  { id: 'fell', label: 'IM Fell English SC', fam: 'IM Fell English SC', weight: 400 },
+];
+const PALETTES = {
+  lapis: { label: 'Lapis & vermilion', p1: [43, 77, 160], p2: [204, 74, 42], p3: [59, 122, 77], p4: [226, 167, 174], gold: true },
+  azure: { label: 'Azure & rose', p1: [58, 96, 178], p2: [196, 100, 126], p3: [74, 122, 84], p4: [228, 150, 62], gold: true },
+  insular: { label: 'Insular earth', p1: [92, 60, 112], p2: [196, 78, 44], p3: [58, 118, 92], p4: [228, 188, 68], gold: false },
+  verdigris: { label: 'Verdigris & ochre', p1: [38, 104, 102], p2: [168, 84, 38], p3: [96, 128, 56], p4: [216, 168, 84], gold: true },
+  madder: { label: 'Woad & madder', p1: [60, 80, 120], p2: [146, 52, 50], p3: [86, 106, 74], p4: [190, 134, 118], gold: true },
+  rubric: { label: 'Ink & rubric', p1: [30, 28, 26], p2: [172, 38, 28], p3: [70, 66, 60], p4: [172, 38, 28], gold: false },
+  sage: { label: 'Nouveau sage', p1: [30, 84, 86], p2: [192, 122, 58], p3: [100, 146, 96], p4: [214, 178, 118], gold: true },
+};
+const OPTS = {
+  body: [['gold', 'Raised gold'], ['paint', 'Painted, white highlights'], ['acanthus', 'Acanthus leaf'], ['puzzle', 'Puzzle split'], ['knot', 'Knotwork'], ['panel', 'Framed panel'], ['flat', 'Flat colour'], ['hatch', 'Engraved']],
+  lc: [['p1', 'First pigment'], ['p2', 'Second pigment'], ['p3', 'Third pigment'], ['p4', 'Fourth pigment']],
+  ground: [['goldblue', 'Gold, lapis counters'], ['gold', 'Punched gold'], ['parti', 'Parti-coloured'], ['crosses', 'Lapis with white crosses'], ['diaper', 'Diaper lozenge'], ['patches', 'White-vine patches'], ['solid', 'Solid colour'], ['parchment', 'Bare parchment'], ['hatch', 'Engraved hatch']],
+  orn: [['acanthus', 'Acanthus scrolls'], ['barvine', 'Painted bar vine'], ['whitevine', 'White vine'], ['ivy', 'Ivy spray'], ['filigree', 'Pen filigree'], ['tracery', 'White tracery'], ['leafy', 'Leafy vine'], ['vine', 'Engraved vine'], ['none', 'None']],
+  spray: [['none', 'None'], ['barvine', 'Painted bar vine'], ['ivy', 'Ivy spray'], ['acanthus', 'Acanthus'], ['filigree', 'Pen filigree'], ['leafy', 'Leafy vine']],
+  frame: [['gold', 'Gold bar'], ['band', 'Coloured band'], ['double', 'Double rule'], ['none', 'No frame']],
+};
+const PRESETS = {
+  bologna: { label: 'Bologna choir book, 1390s', body: 'paint', lc: 'p4', ground: 'goldblue', orn: 'none', spray: 'acanthus', frame: 'gold', palette: 'lapis', face: 'uncial', mirror: false, dots: false },
+  florence: { label: 'Florentine white vine, 1460s', body: 'gold', lc: 'p1', ground: 'patches', orn: 'whitevine', spray: 'none', frame: 'gold', palette: 'lapis', face: 'cinzel', mirror: false, dots: false },
+  hours: { label: 'Book of Hours, 1320s', body: 'paint', lc: 'p2', ground: 'crosses', orn: 'none', spray: 'barvine', frame: 'gold', palette: 'azure', face: 'fraktur', mirror: false, dots: false },
+  insular: { label: 'Insular gospel book, c. 800', body: 'knot', lc: 'p4', ground: 'parchment', orn: 'none', spray: 'none', frame: 'none', palette: 'insular', face: 'uncial', mirror: false, dots: true },
+  puzzle: { label: 'Gothic puzzle initial', body: 'puzzle', lc: 'p1', ground: 'parchment', orn: 'filigree', spray: 'none', frame: 'none', palette: 'lapis', face: 'uncial', mirror: true, dots: false },
+  champie: { label: 'Champie initial, 1450s', body: 'gold', lc: 'p1', ground: 'parti', orn: 'tracery', spray: 'ivy', frame: 'gold', palette: 'azure', face: 'pirata', mirror: false, dots: false },
+  flourished: { label: 'Pen-flourished, 1300s', body: 'flat', lc: 'p1', ground: 'parchment', orn: 'filigree', spray: 'none', frame: 'none', palette: 'lapis', face: 'fraktur', mirror: false, dots: false },
+  gothic: { label: 'Gothic diaper ground', body: 'gold', lc: 'p1', ground: 'diaper', orn: 'none', spray: 'ivy', frame: 'band', palette: 'lapis', face: 'grenze', mirror: false, dots: false },
+  romanesque: { label: 'Romanesque bible, 1150s', body: 'panel', lc: 'p1', ground: 'parchment', orn: 'barvine', spray: 'none', frame: 'none', palette: 'lapis', face: 'medieval', mirror: false, dots: false },
+  woodcut: { label: 'Printer’s woodcut, 1520s', body: 'hatch', lc: 'p1', ground: 'hatch', orn: 'vine', spray: 'none', frame: 'double', palette: 'rubric', face: 'cinzeldec', mirror: false, dots: false },
+  nouveau: { label: 'Arts & Crafts, 1890s', body: 'paint', lc: 'p1', ground: 'parchment', orn: 'leafy', spray: 'none', frame: 'double', palette: 'sage', face: 'almendra', mirror: false, dots: false },
+};
+const MIX_ORDER = ['bologna', 'florence', 'hours', 'insular', 'puzzle', 'champie', 'flourished', 'gothic', 'romanesque', 'woodcut', 'nouveau'];
+const ORN = {
+  acanthus: { w0: [26, 36], wMin: 3.5, gap: 3, hw: 0.36, minLen: 12, attachedOnly: true, kMax: 0.24, k0: [0.01, 0.024], curl: [1.022, 1.036], branch: [10, 16], kBranch: 0.12, maxDepth: 2, clear: [50, 30], fillIters: 22, late: true, leafKind: 'none', leafRate: 0, leaf: [0, 0], endCurl: 'none', endBlocked: 'bezant', berry: ['bezant'], berries: [2, 8], look: 'acanthus' },
+  barvine: { w0: [10, 13], wMin: 3.4, gap: 6, kMax: 0.5, k0: [0.01, 0.026], curl: [1.022, 1.04], branch: [12, 22], kBranch: 0.14, maxDepth: 3, clear: [34, 22], fillIters: 30, leafKind: 'ivy', leafRate: 0.12, leaf: [18, 28], endCurl: 'ivy', endBlocked: 'ivy', berry: ['bezant', 'flower'], berries: [4, 12], look: 'bar' },
+  whitevine: { w0: [4.6, 6], wMin: 2, gap: 3.2, kMax: 0.55, k0: [0.012, 0.032], curl: [1.03, 1.05], branch: [9, 18], kBranch: 0.18, maxDepth: 5, clear: [16, 9], fillIters: 110, leafKind: 'none', leafRate: 0, leaf: [0, 0], endCurl: 'none', endBlocked: 'none', berry: ['triad'], berries: [30, 70], look: 'whitevine' },
+  ivy: { w0: [1.4, 1.7], wMin: 1.1, gap: 9, kMax: 0.7, k0: [0.012, 0.03], curl: [1.025, 1.045], branch: [7, 13], kBranch: 0.2, maxDepth: 4, clear: [32, 18], fillIters: 50, leafKind: 'ivy', leafRate: 0.4, leaf: [15, 24], endCurl: 'ivy', endBlocked: 'bezant', berry: ['flower', 'bezant'], berries: [6, 22], look: 'ivy' },
+  filigree: { w0: [1.0, 1.25], wMin: 0.9, gap: 5.2, kMax: 1.0, k0: [0.015, 0.04], curl: [1.05, 1.085], branch: [5, 10], kBranch: 0.25, maxDepth: 5, clear: [17, 9], fillIters: 90, leafKind: 'bead', leafRate: 0.12, leaf: [4, 5], endCurl: 'bead', endBlocked: 'none', berry: ['bead'], berries: [6, 20], look: 'filigree' },
+  tracery: { w0: [1.1, 1.4], wMin: 0.9, gap: 5, kMax: 0.85, k0: [0.015, 0.035], curl: [1.04, 1.07], branch: [6, 12], kBranch: 0.22, maxDepth: 4, clear: [19, 10], fillIters: 80, leafKind: 'none', leafRate: 0, leaf: [0, 0], endCurl: 'trefoil', endBlocked: 'trefoil', berry: ['trefoil'], berries: [10, 34], look: 'tracery' },
+  leafy: { w0: [5.5, 7.5], wMin: 1.4, gap: 3.8, kMax: 0.6, k0: [0.008, 0.022], curl: [1.015, 1.03], branch: [11, 22], kBranch: 0.15, maxDepth: 4, clear: [27, 15], fillIters: 60, leafKind: 'almond', leafRate: 0.16, leaf: [14, 26], endCurl: 'none', endBlocked: 'none', berry: ['dot'], berries: [6, 24], look: 'leafy' },
+  vine: { w0: [5.8, 7.4], wMin: 1.4, gap: 3.6, kMax: 0.62, k0: [0.012, 0.034], curl: [1.026, 1.05], branch: [11, 22], kBranch: 0.16, maxDepth: 4, clear: [25, 13], fillIters: 70, leafKind: 'almond', leafRate: 0.08, leaf: [10, 19], endCurl: 'dot', endBlocked: 'none', berry: ['dot'], berries: [8, 34], look: 'vine' },
+};
+
+// ---------- utilities ----------
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hashStr(s) { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function hash2(x, y, s) { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function vnoise(x, y, s) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash2(xi, yi, s), b = hash2(xi + 1, yi, s), c = hash2(xi, yi + 1, s), d = hash2(xi + 1, yi + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const css = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+const shade = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
+const tint = (c, q) => [c[0] + (255 - c[0]) * q, c[1] + (255 - c[1]) * q, c[2] + (255 - c[2]) * q];
+function mix(out, a, b, t) { out[0] = a[0] + (b[0] - a[0]) * t; out[1] = a[1] + (b[1] - a[1]) * t; out[2] = a[2] + (b[2] - a[2]) * t; }
+function set(out, c) { out[0] = c[0]; out[1] = c[1]; out[2] = c[2]; }
+function hatch(v, spacing, hw) { const m = ((v % spacing) + spacing) % spacing; return clamp(hw + 0.5 - Math.abs(m - spacing / 2)); }
+const INK = [28, 24, 22], WHITE = [250, 246, 234], OCHRE = [198, 160, 84];
+const GOLD_D = [104, 70, 20], GOLD_M = [200, 154, 60], GOLD_L = [248, 222, 146];
+
+function edt1d(f, n, d, v, z) {
+  let k = 0; v[0] = 0; z[0] = -Infinity; z[1] = Infinity;
+  for (let q = 1; q < n; q++) {
+    let s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+    while (s <= z[k]) { k--; s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); }
+    k++; v[k] = q; z[k] = s; z[k + 1] = Infinity;
+  }
+  k = 0;
+  for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; const dq = q - v[k]; d[q] = dq * dq + f[v[k]]; }
+}
+// Exact Euclidean distance to the nearest feature cell (Felzenszwalb & Huttenlocher).
+function edt(feature, w, h) {
+  const n = Math.max(w, h), f = new Float64Array(n), d = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
+  const g = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) g[i] = feature[i] ? 0 : 1e20;
+  for (let x = 0; x < w; x++) { for (let y = 0; y < h; y++) f[y] = g[y * w + x]; edt1d(f, h, d, v, z); for (let y = 0; y < h; y++) g[y * w + x] = d[y]; }
+  for (let y = 0; y < h; y++) { const o = y * w; for (let x = 0; x < w; x++) f[x] = g[o + x]; edt1d(f, w, d, v, z); for (let x = 0; x < w; x++) g[o + x] = Math.sqrt(d[x]); }
+  return g;
+}
+
+// Parchment and gold grain, computed once.
+const PARCH = new Float32Array(N * N), STAIN = new Float32Array(N * N), FINE = new Float32Array(N * N);
+for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+  const i = y * N + x;
+  PARCH[i] = 0.5 * vnoise(x / 150, y / 150, 3) + 0.3 * vnoise(x / 46, y / 46, 5) + 0.2 * vnoise(x / 12, y / 3.5, 9);
+  STAIN[i] = clamp((vnoise(x / 95, y / 95, 17) * 0.7 + vnoise(x / 30, y / 30, 19) * 0.3 - 0.58) * 4);
+  FINE[i] = vnoise(x / 1.7, y / 1.7, 23);
+}
+// Fields for the painting pass: hand wobble, pigment mottling, brush-hair noise.
+const WX = new Float32Array(N * N), WY = new Float32Array(N * N), MOT = new Float32Array(N * N), HAIR = new Float32Array(N * N);
+for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+  const i = y * N + x;
+  WX[i] = (vnoise(x / 24, y / 24, 61) - 0.5) * 3.4 + (vnoise(x / 6, y / 6, 62) - 0.5) * 1.1;
+  WY[i] = (vnoise(x / 24, y / 24, 63) - 0.5) * 3.4 + (vnoise(x / 6, y / 6, 64) - 0.5) * 1.1;
+  MOT[i] = vnoise(x / 30, y / 30, 71) - 0.5 + (vnoise(x / 9, y / 9, 72) - 0.5) * 0.5;
+  HAIR[i] = hash2(x, y, 41);
+}
+function boxBlur(a, r) {
+  const t = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) { let acc = 0; const o = y * N; for (let x = -r; x <= r; x++) acc += a[o + clampi(x)]; for (let x = 0; x < N; x++) { t[o + x] = acc / (2 * r + 1); acc += a[o + clampi(x + r + 1)] - a[o + clampi(x - r)]; } }
+  for (let x = 0; x < N; x++) { let acc = 0; for (let y = -r; y <= r; y++) acc += t[clampi(y) * N + x]; for (let y = 0; y < N; y++) { a[y * N + x] = acc / (2 * r + 1); acc += t[clampi(y + r + 1) * N + x] - t[clampi(y - r) * N + x]; } }
+}
+function clampi(v) { return v < 0 ? 0 : v >= N ? N - 1 : v; }
+// Edge-tangent flow from the structure tensor, so brush strokes run along the forms.
+function flowField(d) {
+  const L = new Float32Array(N * N), E = new Float32Array(N * N), F = new Float32Array(N * N), G = new Float32Array(N * N), edge = new Float32Array(N * N);
+  for (let i = 0; i < N * N; i++) L[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11;
+  for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+    const i = y * N + x;
+    const gx = (L[i - N + 1] + 2 * L[i + 1] + L[i + N + 1]) - (L[i - N - 1] + 2 * L[i - 1] + L[i + N - 1]);
+    const gy = (L[i + N - 1] + 2 * L[i + N] + L[i + N + 1]) - (L[i - N - 1] + 2 * L[i - N] + L[i - N + 1]);
+    E[i] = gx * gx; F[i] = gx * gy; G[i] = gy * gy; edge[i] = Math.hypot(gx, gy);
+  }
+  for (const a of [E, F, G]) { boxBlur(a, 5); boxBlur(a, 5); }
+  // where there is no edge to follow, fall back to parallel diagonal hatching, as a tempera painter would
+  for (let i = 0; i < N * N; i++) { E[i] += 900; G[i] += 900; F[i] += 900; }
+  const tx = new Float32Array(N * N), ty = new Float32Array(N * N);
+  for (let i = 0; i < N * N; i++) {
+    const e = E[i], f = F[i], g = G[i];
+    if (e + g < 4) { tx[i] = 0.7071; ty[i] = -0.7071; continue; }
+    const th = 0.5 * Math.atan2(2 * f, e - g);
+    tx[i] = -Math.sin(th); ty[i] = Math.cos(th);
+  }
+  return { tx, ty, edge };
+}
+// Repaint a finished image: wobble it, drag colour along the flow, streak it with brush hairs,
+// pool pigment at edges and let the parchment grain through.
+function paintImage(src, flow, goldA) {
+  const sctx = src.getContext('2d'), sd = sctx.getImageData(0, 0, N, N).data;
+  const cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(N, N), d = img.data;
+  const { tx, ty, edge } = flow, STEPS = 6;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x;
+    let r = 0, g = 0, b = 0, hair = 0, wsum = 0;
+    for (let dir = -1; dir <= 1; dir += 2) {
+      let qx = x + WX[i], qy = y + WY[i];
+      for (let k = (dir < 0 ? 0 : 1); k <= STEPS; k++) {
+        const ix = clampi(qx | 0), iy = clampi(qy | 0), j = iy * N + ix, w = 1 - k / (STEPS + 1.5);
+        r += sd[j * 4] * w; g += sd[j * 4 + 1] * w; b += sd[j * 4 + 2] * w; hair += HAIR[j] * w; wsum += w;
+        qx += tx[j] * dir * 1.15; qy += ty[j] * dir * 1.15;
+      }
+    }
+    r /= wsum; g /= wsum; b /= wsum; hair = hair / wsum - 0.5;
+    const gk = goldA ? goldA[i * 4 + 3] / 255 : 0;
+    if (gk > 0) { const j = clampi((y + WY[i]) | 0) * N + clampi((x + WX[i]) | 0), q = gk * 0.85; r += (sd[j * 4] - r) * q; g += (sd[j * 4 + 1] - g) * q; b += (sd[j * 4 + 2] - b) * q; hair *= 1 - gk * 0.8; }
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), lum = r * 0.3 + g * 0.59 + b * 0.11;
+    const pig = clamp((mx - mn) / 255 * 1.7 + (1 - lum / 255) * 0.5);
+    let f = 1 + hair * 0.38 * (0.3 + pig) + MOT[i] * 0.16 * pig;
+    f *= 1 - 0.14 * clamp(edge[clampi((y + WY[i]) | 0) * N + clampi((x + WX[i]) | 0)] / 260) * pig;
+    f *= 0.965 + (FINE[i] - 0.5) * 0.07 + (PARCH[i] - 0.5) * 0.05;
+    d[i * 4] = r * f; d[i * 4 + 1] = g * f; d[i * 4 + 2] = b * f; d[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return cv;
+}
+function parch(i, x, y, age, out) {
+  const v = PARCH[i] - 0.5, st = STAIN[i], dx = x / N - 0.5, dy = y / N - 0.5, vig = clamp((dx * dx + dy * dy) * 2.2);
+  out[0] = 239 + v * 18 - age * (st * 22 + vig * 40);
+  out[1] = 228 + v * 18 - age * (st * 28 + vig * 50);
+  out[2] = 200 + v * 16 - age * (st * 38 + vig * 66);
+}
+function gold(lit, grain, pal, out) {
+  if (!pal.gold) { paint(pal.p4, lit, out); return; }
+  const t = clamp(lit * 1.25 + (grain - 0.5) * 0.2);
+  if (t < 0.5) mix(out, GOLD_D, GOLD_M, t * 2); else mix(out, GOLD_M, GOLD_L, (t - 0.5) * 2);
+  const sp = Math.pow(clamp(lit), 18) * 80; out[0] += sp; out[1] += sp * 0.92; out[2] += sp * 0.7;
+}
+function paint(c, lit, out) {
+  const t = clamp(lit * 1.4);
+  if (t < 0.62) { const f = 0.52 + 0.48 * (t / 0.62); out[0] = c[0] * f; out[1] = c[1] * f; out[2] = c[2] * f; }
+  else { const q = (t - 0.62) / 0.38 * 0.3; out[0] = c[0] + (255 - c[0]) * q; out[1] = c[1] + (255 - c[1]) * q; out[2] = c[2] + (255 - c[2]) * q; }
+}
+
+// ---------- geometry ----------
+function layoutOf(o) {
+  if (o.frame === 'none') return { framed: false, o0: 0, o1: N, i0: 22, i1: N - 22, band: 0 };
+  const m = o.spray === 'acanthus' ? 128 : o.spray !== 'none' ? 104 : 24, band = o.frame === 'double' ? 14 : 18;
+  return { framed: true, o0: m, o1: N - m, i0: m + band, i1: N - m - band, band };
+}
+const maskCanvas = document.createElement('canvas'); maskCanvas.width = maskCanvas.height = N;
+const mctx = maskCanvas.getContext('2d', { willReadFrequently: true });
+function letterFields(ch, face, Lo, size, fat = 0) {
+  mctx.clearRect(0, 0, N, N);
+  mctx.textAlign = 'left'; mctx.textBaseline = 'alphabetic';
+  mctx.font = `${face.weight} 200px "${face.fam}", Georgia, serif`;
+  let m = mctx.measureText(ch);
+  const bw = Math.max(1, m.actualBoundingBoxLeft + m.actualBoundingBoxRight), bh = Math.max(1, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent);
+  const box = (Lo.i1 - Lo.i0) * size;
+  const px = 200 * Math.min(box * 0.92 / bw, box / bh);
+  mctx.font = `${face.weight} ${px}px "${face.fam}", Georgia, serif`;
+  m = mctx.measureText(ch);
+  const x = N / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+  const y = N / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  mctx.fillStyle = '#fff'; mctx.fillText(ch, x, y);
+  const a = mctx.getImageData(0, 0, N, N).data;
+  const alpha = new Uint8Array(N * N), inside = new Uint8Array(N * N), outside = new Uint8Array(N * N);
+  let sx = 0, sy = 0, cnt = 0;
+  for (let i = 0; i < N * N; i++) { alpha[i] = a[i * 4 + 3]; inside[i] = alpha[i] > 127 ? 1 : 0; outside[i] = 1 - inside[i]; if (inside[i]) { sx += i % N; sy += (i / N) | 0; cnt++; } }
+  if (fat > 0.3) {
+    // thicken the face by growing its outline outward
+    const d0 = edt(inside, N, N);
+    for (let i = 0; i < N * N; i++) { const c = clamp(fat + 0.5 - d0[i]); alpha[i] = Math.max(alpha[i], c * 255); inside[i] = alpha[i] > 127 ? 1 : 0; outside[i] = 1 - inside[i]; }
+  }
+  const counter = new Uint8Array(N * N).fill(1), q = [];
+  for (let k = 0; k < N; k++) for (const i of [k, (N - 1) * N + k, k * N, k * N + N - 1]) if (outside[i] && counter[i]) { counter[i] = 0; q.push(i); }
+  while (q.length) { const i = q.pop(), x = i % N; for (const n of [i - N, i + N, x > 0 ? i - 1 : -1, x < N - 1 ? i + 1 : -1]) if (n >= 0 && n < N * N && counter[n] && outside[n]) { counter[n] = 0; q.push(n); } }
+  for (let i = 0; i < N * N; i++) if (inside[i]) counter[i] = 0;
+  return { alpha, counter, din: edt(outside, N, N), dout: edt(inside, N, N), cx: cnt ? sx / cnt : N / 2, cy: cnt ? sy / cnt : N / 2 };
+}
+
+// ---------- growth ----------
+function grow(region, P, rnd, seeds) {
+  const s = 3;
+  const owner = new Int32Array(GN * GN).fill(-1), ownerStep = new Int32Array(GN * GN), tried = new Uint8Array(GN * GN);
+  const vines = [], leaves = [], dots = [], gaps = [];
+  const PX = [], PY = [], PT = [], PW = [], PC = [];
+  const R = (a, b) => a + (b - a) * rnd();
+
+  function cellsAround(x, y, r, fn) {
+    const i0 = Math.max(0, Math.floor((x - r) / C)), i1 = Math.min(GN - 1, Math.floor((x + r) / C));
+    const j0 = Math.max(0, Math.floor((y - r) / C)), j1 = Math.min(GN - 1, Math.floor((y + r) / C));
+    const ci = Math.floor(x / C), cj = Math.floor(y / C), r2 = r * r;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const dx = i * C + C / 2 - x, dy = j * C + C / 2 - y;
+      if (dx * dx + dy * dy > r2 && !(i === ci && j === cj)) continue;
+      if (fn(j * GN + i) === false) return false;
+    }
+    return true;
+  }
+  function free(x, y, r, self, parent, step, grace, selfGap) {
+    if (x < 0 || y < 0 || x >= N || y >= N) return false;
+    return cellsAround(x, y, r, id => {
+      if (!region[id]) return false;
+      const o = owner[id];
+      if (o === -1) return true;
+      if (o === self) return step - ownerStep[id] < selfGap;
+      if (o === parent && step < grace) return true;
+      return false;
+    });
+  }
+  function mark(x, y, r, id, step) { cellsAround(x, y, r, c => { if (region[c] && (owner[c] === -1 || owner[c] === id)) { owner[c] = id; ownerStep[c] = step; } }); }
+  function clearArea(x, y, r) { return x > 0 && y > 0 && x < N && y < N && cellsAround(x, y, r, c => region[c] === 1 && owner[c] === -1); }
+  function claim(x, y, r) { cellsAround(x, y, r, c => { if (owner[c] === -1) owner[c] = -2; }); }
+
+  function addEnd(kind, x, y, a, k, w, t) {
+    if (kind === 'none') return;
+    if (kind === 'dot' || kind === 'bead') {
+      if (!k) return;
+      const side = k >= 0 ? 1 : -1, rad = s / Math.abs(k);
+      dots.push({ kind, x: x + Math.cos(a + side * Math.PI / 2) * rad, y: y + Math.sin(a + side * Math.PI / 2) * rad, r: kind === 'dot' ? Math.min(3.4, w * 1.1 + 0.8) : 2.1, t });
+    } else if (kind === 'bezant') {
+      const r = R(3.6, 5.2) * P.leafScale, bx = x + Math.cos(a) * (r + 2.5), by = y + Math.sin(a) * (r + 2.5);
+      if (rnd() < 0.7 && clearArea(bx, by, r + 1.5)) { claim(bx, by, r + 1.5); dots.push({ kind, x: bx, y: by, r, t, sx: x, sy: y }); }
+    } else if (kind === 'trefoil') {
+      dots.push({ kind, x: x + Math.cos(a) * 3, y: y + Math.sin(a) * 3, r: 1.4, a, t });
+    } else if (kind === 'ivy') {
+      const L = R(P.leaf[0], P.leaf[1]) * P.leafScale, bx = x + Math.cos(a) * L * 0.55, by = y + Math.sin(a) * L * 0.55;
+      if (clearArea(bx, by, L * 0.42)) { claim(bx, by, L * 0.5); leaves.push({ kind: 'ivy', x, y, sx: x, sy: y, a, L, W: L * 0.85, t, ci: Math.floor(rnd() * 3) }); }
+    }
+  }
+
+  const stack = [];
+  function tendril(sp) {
+    const id = vines.length;
+    let { x, y, a, k } = sp; const w0 = sp.w0;
+    const curlGrow = R(P.curl[0], P.curl[1]);
+    const pts = [x, y], ws = [Math.max(P.wMin, w0 * 0.55)], ts = [sp.t0], ks = [k];
+    const lag = Math.ceil((w0 + P.gap) / s) + 2, selfGap = lag + 3, grace = lag + 4;
+    let flips = 0, i = 0, since = 0, nextBranch = Math.floor(R(P.branch[0], P.branch[1])), endedCurled = false, markedTo = 0;
+    while (i < P.maxSteps) {
+      k *= curlGrow;
+      if (Math.abs(k) > P.kMax) { endedCurled = true; break; }
+      const kr = Math.abs(k) / P.kMax, prof = P.late ? 1 - 0.72 * kr * kr : 0.28 + 0.72 * (1 - kr);
+      const wi = Math.max(P.wMin, w0 * prof * (i < 4 ? 0.55 + i * 0.11 : 1));
+      let ok = false;
+      for (let tries = 0; tries < 5; tries++) {
+        const na = a + k, nx = x + Math.cos(na) * s, ny = y + Math.sin(na) * s;
+        if (free(nx, ny, wi * P.hw + P.gap, id, sp.parent, i, grace, selfGap)) { a = na; x = nx; y = ny; ok = true; break; }
+        if (tries === 0 && i < 30 && flips === 0) { k = -k * 0.7; flips++; } else k *= 1.45;
+        if (Math.abs(k) > P.kMax) break;
+      }
+      if (!ok) break;
+      i++; pts.push(x, y); ws.push(wi); ts.push(sp.t0 + i * s); ks.push(k);
+      if (i > lag) { const m = i - lag; mark(pts[m * 2], pts[m * 2 + 1], ws[m] / 2, id, m); markedTo = m; }
+      if (i > 8 && i < 40 && flips === 0 && Math.abs(k) < 0.05 && rnd() < 0.012) { k = -k; flips++; }
+      since++;
+      if (since >= nextBranch && Math.abs(k) < P.kBranch && sp.depth < P.maxDepth && wi > P.wMin * 1.2) {
+        since = 0; nextBranch = Math.floor(R(P.branch[0], P.branch[1]));
+        const side = k >= 0 ? -1 : 1;
+        stack.push({ x, y, a: a + side * R(0.5, 1.05), k: (rnd() < 0.7 ? side : -side) * R(P.k0[0], P.k0[1]) * 1.4,
+          w0: Math.max(P.wMin, wi * R(0.66, 0.82)), depth: sp.depth + 1, parent: id, t0: sp.t0 + i * s, ci: sp.ci + 1 });
+      }
+    }
+    for (let m = markedTo + 1; m <= i; m++) mark(pts[m * 2], pts[m * 2 + 1], ws[m] / 2, id, m);
+    if (i < P.minLen) { for (let m = 0; m <= i; m++) cellsAround(pts[m * 2], pts[m * 2 + 1], ws[m] + 2, c => { if (owner[c] === id) owner[c] = -1; }); return null; }
+    const n = i + 1, nx = new Float32Array(n), ny = new Float32Array(n), ang = new Float32Array(n), os = new Int8Array(n);
+    let sm = 0;
+    for (let j = 0; j < n; j++) {
+      const a0 = Math.max(0, j - 1), a1 = Math.min(n - 1, j + 1);
+      let tx = pts[a1 * 2] - pts[a0 * 2], ty = pts[a1 * 2 + 1] - pts[a0 * 2 + 1]; const l = Math.hypot(tx, ty) || 1;
+      tx /= l; ty /= l; nx[j] = -ty; ny[j] = tx; ang[j] = Math.atan2(ty, tx);
+      sm = sm * 0.8 + ks[j] * 0.2; os[j] = sm >= 0 ? -1 : 1;
+      PX.push(pts[j * 2]); PY.push(pts[j * 2 + 1]); PT.push(ts[j]); PW.push(ws[j]); PC.push(sp.ci);
+    }
+    const v = { pts, ws, ts, ks, nx, ny, ang, os, n, id, ci: sp.ci };
+    vines.push(v);
+    addEnd(endedCurled ? P.endCurl : P.endBlocked, x, y, a, k, ws[n - 1], ts[n - 1]);
+    return v;
+  }
+  function run(sp) { stack.push(sp); let first = null; while (stack.length) { const v = tendril(stack.pop()); if (!first) first = v; } return first; }
+
+  function placeLeaves(from, rate) {
+    if (P.leafKind === 'none' || rate <= 0) return;
+    for (let vi = from; vi < vines.length; vi++) {
+      const v = vines[vi];
+      for (let j = 6; j < v.n - 4; j += 3) {
+        if (v.ws[j] < P.wMin * 0.95 || Math.abs(v.ks[j]) > 0.25 || rnd() > rate) continue;
+        const kind = P.leafKind, side = rnd() < 0.5 ? -1 : 1, ang = v.ang[j] + side * R(0.55, 1.05);
+        const Ln = R(P.leaf[0], P.leaf[1]) * P.leafScale, W = kind === 'ivy' ? Ln * 0.85 : kind === 'bead' ? Ln : Ln * 0.42;
+        const stalk = kind === 'ivy' ? R(4, 8) : kind === 'bead' ? 2.5 : 0;
+        const px = v.pts[j * 2], py = v.pts[j * 2 + 1];
+        const bx = px + Math.cos(ang) * (v.ws[j] * 0.4 + stalk), by = py + Math.sin(ang) * (v.ws[j] * 0.4 + stalk);
+        const samples = kind === 'bead' ? [0.5] : [0.35, 0.65, 0.95];
+        let ok = true;
+        for (const f of samples) if (!clearArea(bx + Math.cos(ang) * Ln * f, by + Math.sin(ang) * Ln * f, W * (f === 0.95 ? 0.2 : 0.5) + 1)) { ok = false; break; }
+        if (!ok) continue;
+        for (const f of samples) claim(bx + Math.cos(ang) * Ln * f, by + Math.sin(ang) * Ln * f, W * 0.5);
+        leaves.push({ kind, x: bx, y: by, sx: px, sy: py, a: ang, L: Ln, W, t: v.ts[j], ci: Math.floor(rnd() * 3) });
+        j += 6;
+      }
+    }
+  }
+
+  for (const sp of seeds) run(sp);
+  placeLeaves(0, P.leafRate);
+  const mainCount = vines.length;
+
+  const blocked = new Uint8Array(GN * GN);
+  for (let iter = 0; iter < P.fillIters; iter++) {
+    for (let c = 0; c < GN * GN; c++) blocked[c] = (!region[c] || owner[c] !== -1 || tried[c]) ? 1 : 0;
+    const cl = edt(blocked, GN, GN);
+    let best = -1, bv = 0;
+    for (let c = 0; c < GN * GN; c++) if (cl[c] > bv) { bv = cl[c]; best = c; }
+    if (best < 0 || bv * C < P.minClear) break;
+    const ex = (best % GN) * C + C / 2, ey = Math.floor(best / GN) * C + C / 2;
+    gaps.push([ex, ey, bv * C]);
+    let nb = -1, nd = 1e9;
+    for (let p = 0; p < PX.length; p++) { const d = (PX[p] - ex) ** 2 + (PY[p] - ey) ** 2; if (d < nd && PW[p] >= P.wMin) { nd = d; nb = p; } }
+    let v = null;
+    const w0 = R(P.w0[0], P.w0[1]) * 0.8;
+    if (nb >= 0 && Math.sqrt(nd) < bv * C * 3.2 + 30) {
+      const ownerId = owner[Math.floor(PY[nb] / C) * GN + Math.floor(PX[nb] / C)];
+      v = run({ x: PX[nb], y: PY[nb], a: Math.atan2(ey - PY[nb], ex - PX[nb]), k: (rnd() < 0.5 ? -1 : 1) * R(P.k0[0], P.k0[1]),
+        w0: Math.max(P.wMin, Math.min(w0, PW[nb] * 0.85)), depth: 1, parent: ownerId, t0: PT[nb], ci: PC[nb] + 1 });
+    }
+    if (!v && !P.attachedOnly) v = run({ x: ex, y: ey, a: rnd() * Math.PI * 2, k: (rnd() < 0.5 ? -1 : 1) * R(P.k0[0], P.k0[1]) * 1.5, w0: Math.max(P.wMin, w0 * 0.8), depth: 2, parent: -9,
+      t0: PT.length ? PT[Math.floor(rnd() * PT.length)] : 0, ci: Math.floor(rnd() * 4) });
+    if (!v || v.n < 8) cellsAround(ex, ey, 10, c => { tried[c] = 1; });
+  }
+  placeLeaves(mainCount, P.leafRate * 0.6);
+
+  for (let c = 0; c < GN * GN; c++) blocked[c] = (!region[c] || owner[c] !== -1) ? 1 : 0;
+  const cl = edt(blocked, GN, GN);
+  const need = { dot: 6, triad: 7, flower: 10, bezant: 9, trefoil: 5, bead: 5 };
+  for (let it = 0; it < P.berries; it++) {
+    let best = -1, bv = 0;
+    for (let c = 0; c < GN * GN; c++) if (cl[c] > bv) { bv = cl[c]; best = c; }
+    const kind = P.berry[it % P.berry.length];
+    if (best < 0 || bv * C < need[kind]) break;
+    const x = (best % GN) * C + C / 2, y = Math.floor(best / GN) * C + C / 2, clr = bv * C;
+    gaps.push([x, y, clr]);
+    let r = 0;
+    if (kind === 'dot') r = Math.min(clr * 0.42, 4.6);
+    else if (kind === 'flower') r = Math.min(clr * 0.5, 7) * P.leafScale;
+    else if (kind === 'bezant') r = Math.min(clr * 0.48, 5.6) * P.leafScale;
+    else if (kind === 'bead') r = Math.min(clr * 0.4, 2.6);
+    else r = 1.6;
+    let nb = 0, nd = 1e9;
+    for (let p = 0; p < PX.length; p++) { const d = (PX[p] - x) ** 2 + (PY[p] - y) ** 2; if (d < nd) { nd = d; nb = p; } }
+    dots.push({ kind, x, y, r, a: rnd() * Math.PI * 2, t: (PT[nb] || 0) + 20, ci: it });
+    const rr = (kind === 'triad' ? 4 : r) + 6;
+    cellsAround(x, y, rr + 14, c => { const cx = (c % GN) * C + C / 2 - x, cy = Math.floor(c / GN) * C + C / 2 - y; const d = (Math.hypot(cx, cy) - rr) / C; if (d < cl[c]) cl[c] = Math.max(0, d); });
+  }
+
+  let maxT = 1;
+  for (const v of vines) maxT = Math.max(maxT, v.ts[v.n - 1]);
+  for (const d of dots) maxT = Math.max(maxT, d.t);
+  for (const v of vines) for (let j = 0; j < v.n; j++) v.ts[j] /= maxT;
+  for (const l of leaves) l.t /= maxT;
+  for (const d of dots) d.t = Math.min(1, d.t / maxT);
+  return { vines, leaves, dots, gaps, owner };
+}
+
+function mirrorGrowth(G) {
+  const vs = G.vines.slice();
+  for (const v of vs) {
+    const pts = v.pts.slice(); for (let j = 0; j < v.n; j++) pts[j * 2] = N - pts[j * 2];
+    const ny = v.ny.map(q => -q), ang = v.ang.map(q => Math.PI - q), os = v.os.map(q => -q), ks = v.ks.map(q => -q);
+    G.vines.push({ ...v, pts, ny, ang, os, ks, ci: v.ci + 1 });
+  }
+  for (const l of G.leaves.slice()) G.leaves.push({ ...l, x: N - l.x, sx: N - l.sx, a: Math.PI - l.a });
+  for (const d of G.dots.slice()) G.dots.push({ ...d, x: N - d.x, sx: d.sx != null ? N - d.sx : d.sx, a: Math.PI - (d.a || 0) });
+  for (const g of G.gaps.slice()) G.gaps.push([N - g[0], g[1], g[2]]);
+  const ow = G.owner.slice();
+  for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) { const m = G.owner[j * GN + (GN - 1 - i)]; if (m !== -1) ow[j * GN + i] = m; }
+  G.owner = ow;
+}
+
+function paramsFor(kind, s) {
+  const b = ORN[kind], d = s.density, w = 0.6 + s.weight * 0.9, curlShift = (s.curl - 0.5) * 0.024;
+  return {
+    w0: [b.w0[0] * w, b.w0[1] * w], wMin: b.wMin * (0.75 + s.weight * 0.5), gap: b.gap, kMax: b.kMax, k0: b.k0,
+    curl: [b.curl[0] + curlShift, b.curl[1] + curlShift], branch: b.branch, kBranch: b.kBranch, maxDepth: b.maxDepth, maxSteps: 420,
+    minClear: b.clear[0] + (b.clear[1] - b.clear[0]) * d, fillIters: b.fillIters,
+    berries: Math.round(b.berries[0] + (b.berries[1] - b.berries[0]) * d), berry: b.berry,
+    late: !!b.late, hw: b.hw || 0.5, minLen: b.minLen || 3, attachedOnly: !!b.attachedOnly, leafKind: b.leafKind, leafRate: b.leafRate, leaf: b.leaf, leafScale: 0.6 + s.leaf * 0.9, endCurl: b.endCurl, endBlocked: b.endBlocked,
+  };
+}
+
+function seedsAround(F, region, rnd, P, count, mirror) {
+  const cells = [];
+  for (let c = 0; c < GN * GN; c++) { if (!region[c]) continue; const x = (c % GN) * C + C / 2, y = Math.floor(c / GN) * C + C / 2; if (F.dout[Math.floor(y) * N + Math.floor(x)] < 40) cells.push([x, y]); }
+  const out = [];
+  for (let q = 0; q < count && cells.length; q++) {
+    const [x, y] = cells[Math.floor(rnd() * cells.length)], p = Math.floor(y) * N + Math.floor(x);
+    if (mirror && x > N / 2) continue;
+    const a = Math.atan2(F.dout[p + 2 * N] - F.dout[p - 2 * N], F.dout[p + 2] - F.dout[p - 2]);
+    out.push({ x, y, a: a + (rnd() - 0.5) * 0.7, k: (rnd() < 0.5 ? -1 : 1) * (0.008 + rnd() * 0.016), w0: P.w0[0] + rnd() * (P.w0[1] - P.w0[0]), depth: 0, parent: -9, t0: 0, ci: q });
+  }
+  return out;
+}
+
+// ---------- base layer ----------
+function buildBase(F, o, pal, Lo, G, s, seed) {
+  const body = o.body, ground = o.ground, LC = pal[o.lc];
+  const B = body === 'gold' ? 9 : 14, Lv = [-0.55, -0.66, 0.5], ll = Math.hypot(...Lv); Lv[0] /= ll; Lv[1] /= ll; Lv[2] /= ll;
+  const h = new Float32Array(N * N);
+  for (let i = 0; i < N * N; i++) { const t = 1 - Math.min(F.din[i], B) / B; h[i] = B * (1 - t * t); }
+  // white-vine patches: colour cells around the open spaces the vines left
+  let vor = null;
+  if (ground === 'patches') {
+    // flood outward from each open space; vine cells are walls, so patch edges land under the vines
+    const gs = G ? G.gaps : [], wall = G ? G.owner : null, cols = [0, 0, 2, 1];
+    vor = new Int8Array(GN * GN).fill(-1);
+    let q = [];
+    gs.forEach((g, k) => { const c = Math.floor(g[1] / C) * GN + Math.floor(g[0] / C); if (vor[c] < 0) { vor[c] = cols[hash2(k, 7, seed) * 4 | 0]; q.push(c); } });
+    const spread = pass => { while (q.length) { const nq = []; for (const c of q) { const i = c % GN, j = (c / GN) | 0; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= GN || b >= GN) continue; const n = b * GN + a; if (vor[n] >= 0 || (pass === 0 && wall && wall[n] !== -1)) continue; vor[n] = vor[c]; nq.push(n); } } q = nq; } };
+    spread(0);
+    for (let c = 0; c < GN * GN; c++) if (vor[c] >= 0) q.push(c);
+    spread(1);
+    for (let c = 0; c < GN * GN; c++) if (vor[c] < 0) vor[c] = 0;
+  }
+  const patchCols = [pal.p1, pal.p2, pal.p3];
+  const filigree = o.orn === 'filigree', filC = o.lc === 'p2' ? pal.p1 : pal.p2;
+  const age = s.age, knotOff = (seed % 97) * 0.37;
+  const cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const gm = document.createElement('canvas'); gm.width = gm.height = N;
+  const ctx = cv.getContext('2d', { willReadFrequently: true }), gctx = gm.getContext('2d', { willReadFrequently: true });
+  const img = ctx.createImageData(N, N), d = img.data, gimg = gctx.createImageData(N, N), gd = gimg.data;
+  const out = [0, 0, 0], pc = [0, 0, 0];
+  const { i0, i1, o0, o1, band, framed } = Lo;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x;
+    let gold01 = 0;
+    parch(i, x, y, age, pc);
+    const inInner = x >= i0 && x < i1 && y >= i0 && y < i1;
+    const inOuter = framed && x >= o0 && x < o1 && y >= o0 && y < o1;
+    let r = pc[0], g = pc[1], b = pc[2];
+    if (inInner) {
+      const dout = F.dout[i];
+      if (ground === 'goldblue' && F.counter[i]) { set(out, pal.p1); const n = 0.9 + PARCH[i] * 0.16 + (FINE[i] - 0.5) * 0.06; out[0] *= n; out[1] *= n; out[2] *= n; r = out[0]; g = out[1]; b = out[2]; }
+      else switch (ground) {
+        case 'goldblue':
+        case 'gold': {
+          const lx = ((x + 13) % 26) - 13, ly = ((y + 13) % 26) - 13, rr = Math.hypot(lx, ly);
+          let lit = 0.5 + (PARCH[i] - 0.5) * 0.6 + (FINE[i] - 0.5) * 0.12;
+          let punched = rr < 1.4;
+          if (!punched && Math.abs(rr - 6) < 1.3) { const an = Math.atan2(ly, lx) / (Math.PI / 3); punched = Math.abs(an - Math.round(an)) * 6.3 < 1.2; }
+          if (punched) lit *= 0.35;
+          gold(lit, FINE[i], pal, out); gold01 = punched ? 0.2 : 1; break;
+        }
+        case 'parti': { const left = x < F.cx; set(out, left ? pal.p1 : pal.p2); const n = (PARCH[i] - 0.5) * 0.12 + 1; out[0] *= n; out[1] *= n; out[2] *= n; if (Math.abs(x - F.cx) < 0.9) set(out, INK); break; }
+        case 'crosses': {
+          set(out, pal.p1); const n = 0.9 + PARCH[i] * 0.16; out[0] *= n; out[1] *= n; out[2] *= n;
+          const row = Math.floor(y / 11), lx = ((x + (row & 1) * 5.5) % 11) - 5.5, ly = (y % 11) - 5.5;
+          if (Math.abs(lx + ly) < 0.8 && Math.abs(lx) < 2.4 || Math.abs(lx - ly) < 0.8 && Math.abs(lx) < 2.4) mix(out, out, WHITE, 0.85);
+          break;
+        }
+        case 'diaper': {
+          const u = (x + y) * 0.70710678, v = (x - y) * 0.70710678, P = 30;
+          const cu = Math.floor(u / P), cv2 = Math.floor(v / P), fu = u / P - cu, fv = v / P - cv2;
+          set(out, ((cu + cv2) & 1) ? pal.p1 : pal.p2);
+          const edge = Math.min(fu, 1 - fu, fv, 1 - fv) * P;
+          if (edge < 0.9) set(out, INK);
+          const vx = Math.min(fu, 1 - fu) * P, vy = Math.min(fv, 1 - fv) * P;
+          if (Math.hypot(vx, vy) < 3.2) { gold(0.75, FINE[i], pal, out); gold01 = 1; }
+          else if (Math.hypot(fu - 0.5, fv - 0.5) * P < 2) set(out, WHITE);
+          break;
+        }
+        case 'patches': { set(out, patchCols[vor[(y >> 2) * GN + (x >> 2)]]); const n = (PARCH[i] - 0.5) * 0.12 + 1; out[0] *= n; out[1] *= n; out[2] *= n; break; }
+        case 'solid': { set(out, pal.p1); const n = (PARCH[i] - 0.5) * 0.14 + 1; out[0] *= n; out[1] *= n; out[2] *= n; break; }
+        case 'hatch': { if (dout < 5) set(out, pc); else mix(out, pc, INK, hatch(y + Math.sin(x * 0.02) * 0.6, 4.2, 0.62)); break; }
+        default: set(out, pc);
+      }
+      if (filigree && ground !== 'hatch') { const e = Math.max(clamp(0.8 - Math.abs(dout - 6)), clamp(0.8 - Math.abs(dout - 11.5))); if (e > 0) mix(out, out, filC, e); }
+      r = out[0]; g = out[1]; b = out[2];
+    } else if (inOuter) {
+      const dO = Math.min(x - o0, y - o0, o1 - 1 - x, o1 - 1 - y), t = dO / band;
+      const along = (Math.min(x - o0, o1 - 1 - x) < Math.min(y - o0, o1 - 1 - y)) ? y : x;
+      if (o.frame === 'gold') {
+        if (dO < 1.4 || dO > band - 1.4) set(out, INK);
+        else { gold(0.22 + 0.72 * Math.pow(Math.sin(Math.PI * t), 0.7) * (t < 0.5 ? 1 : 0.82), FINE[i], pal, out); gold01 = 1; }
+      } else if (o.frame === 'band') {
+        if (dO < 1.4 || dO > band - 1.4) set(out, INK);
+        else { set(out, pal.p2); if (Math.abs(t - 0.5) < 0.12 && (along % 16) < 7) set(out, WHITE); }
+      } else {
+        set(out, pc);
+        if (dO < 2.4 || (dO > band - 3.4 && dO < band - 2.2)) set(out, INK);
+      }
+      r = out[0]; g = out[1]; b = out[2];
+    }
+    const cov = F.alpha[i] / 255;
+    if (cov > 0 && inInner) {
+      const din = F.din[i];
+      const gx = (h[i + 1] - h[i - 1]) * 0.5, gy = (h[i + N] - h[i - N]) * 0.5, nl = Math.hypot(gx, gy, 1);
+      const lit = Math.max(0, (-gx * Lv[0] - gy * Lv[1] + Lv[2]) / nl);
+      const gmag = Math.hypot(F.din[i + 1] - F.din[i - 1], F.din[i + N] - F.din[i - N]) * 0.5;
+      const ridge = gmag < 0.5 && din > 4;
+      let lg = 0;
+      switch (body) {
+        case 'gold': if (din < 1.5) set(out, INK); else { gold(lit, FINE[i], pal, out); lg = 1; } break;
+        case 'paint':
+          if (din < 1.5) set(out, INK);
+          else { paint(LC, lit, out); if ((lit > 0.6 && din > 2.4 && din < 3.6) || (ridge && din > 5)) mix(out, out, WHITE, 0.9); }
+          break;
+        case 'acanthus': {
+          if (din < 1.5) { set(out, INK); break; }
+          const nA = vnoise(x / 120 + seed % 13, y / 120, 11);
+          const segC = nA < 0.56 ? LC : nA < 0.74 ? pal.p1 : pal.p3;
+          if (Math.abs(nA - 0.56) < 0.008 || Math.abs(nA - 0.74) < 0.008) { set(out, INK); break; }
+          paint(segC, lit, out);
+          if (din > 6.2 && din < 7.1 && lit < 0.75) { out[0] *= 0.6; out[1] *= 0.6; out[2] *= 0.6; }
+          if (lit > 0.58 && din > 2 && din < 9) mix(out, out, WHITE, hatch((x - y) * 0.7071, 5, 0.35) * 0.85);
+          break;
+        }
+        case 'puzzle': {
+          // stair-stepped interlock, one tooth per pen stroke, with a hairline reserved inside the contour
+          const step = (Math.floor(y / 9) & 1) ? 5 : -5, sp = x - F.cx + step;
+          const riser = Math.abs(((y % 9) + 9) % 9) < 1.4 && Math.abs(x - F.cx) < 5.5;
+          if (Math.abs(sp) < 1.5 || riser || (din > 3.2 && din < 4.4)) { set(out, pc); break; }
+          set(out, sp < 0 ? pal.p1 : pal.p2); { const n = 0.94 + PARCH[i] * 0.1; out[0] *= n; out[1] *= n; out[2] *= n; }
+          if (ridge && din > 4.5) mix(out, out, pc, 0.95);
+          break;
+        }
+        case 'knot': {
+          if (din < 2.4) { set(out, INK); break; }
+          if (din < 6) { paint(pal.p3, 0.45 + lit * 0.35, out); break; }
+          if (din < 7.4) { set(out, INK); break; }
+          const P = 24, bw = 10.5, u0 = (x + y) * 0.70710678 + knotOff, v0 = (x - y) * 0.70710678;
+          const u = u0 + 3.2 * Math.sin(v0 * 0.131), v = v0 + 3.2 * Math.sin(u0 * 0.131);
+          const ru = Math.round(u / P), rv = Math.round(v / P), dA = Math.abs(v - rv * P), dB = Math.abs(u - ru * P);
+          const aTop = ((ru + rv) & 1) === 0, inA = dA < bw / 2, inB = dB < bw / 2;
+          const strand = [239, 226, 200], cellCols = [pal.p3, pal.p4, pal.p1, [44, 30, 44]];
+          if (inA && (aTop || !inB)) { if (dA > bw / 2 - 1.3 || (!aTop && dB < bw / 2 + 1.8)) set(out, INK); else paint(strand, 0.5 + (1 - dA / (bw / 2)) * 0.25, out); }
+          else if (inB) { if (dB > bw / 2 - 1.3 || (aTop && dA < bw / 2 + 1.8)) set(out, INK); else paint(strand, 0.5 + (1 - dB / (bw / 2)) * 0.25, out); }
+          else { const cu = Math.floor(u / P), cv3 = Math.floor(v / P); set(out, cellCols[(hash2(cu, cv3, 5) * 4) | 0]); }
+          break;
+        }
+        case 'panel': {
+          // keyline, gilt border band, then a lapis field with stacked red leaf motifs
+          if (din < 2) { set(out, INK); break; }
+          if (din < 7) { gold(0.35 + lit * 0.6, FINE[i], pal, out); lg = 1; break; }
+          if (din < 8.4) { set(out, INK); break; }
+          set(out, LC); { const n = 0.9 + PARCH[i] * 0.16; out[0] *= n; out[1] *= n; out[2] *= n; }
+          const row = Math.floor(y / 26), lx = ((x + (row & 1) * 13) % 26) - 13, ly = (y % 26) - 13;
+          const heart = (lx * lx) / 75 + ((ly + 2) * (ly + 2)) / 60 - (ly < 0 ? 0 : Math.abs(lx) * 0.04);
+          if (heart < 1) { paint(pal.p2, 0.5 + (1 - heart) * 0.4, out); if (heart > 0.82) set(out, INK); else if (Math.abs(lx) < 0.7 && ly > -4) mix(out, out, WHITE, 0.7); }
+          break;
+        }
+        case 'flat': set(out, LC); if (ridge && din > 4.5) mix(out, out, pc, 0.9); break;
+        case 'hatch': {
+          if (din < 2.2) { set(out, INK); break; }
+          const dark = clamp(0.95 - lit * 1.25), xx = x + Math.sin(y * 0.045) * 1.1;
+          mix(out, pc, INK, hatch(xx, 5, 0.12 + dark * 2.1)); break;
+        }
+      }
+      r += (out[0] - r) * cov; g += (out[1] - g) * cov; b += (out[2] - b) * cov;
+      gold01 = gold01 * (1 - cov) + lg * Math.pow(clamp(lit), 2) * cov * 1.4;
+    }
+    d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b; d[i * 4 + 3] = 255;
+    if (pal.gold && gold01 > 0) { gd[i * 4] = 255; gd[i * 4 + 1] = 240; gd[i * 4 + 2] = 200; gd[i * 4 + 3] = clamp(gold01) * 255; }
+  }
+  ctx.putImageData(img, 0, 0); gctx.putImageData(gimg, 0, 0);
+  return { base: cv, goldMask: gm };
+}
+
+// ---------- build a cap ----------
+function buildCap(ch, o, s, seed) {
+  const pal = PALETTES[o.palette], face = FACES.find(f => f.id === o.face) || FACES[0];
+  const rnd = mulberry32(seed), Lo = layoutOf(o);
+  const F = letterFields(ch, face, Lo, 0.55 + s.size * 0.4, s.heft * 9);
+  let ground = null, spray = null, ring = [];
+  if (o.orn !== 'none') {
+    const P = paramsFor(o.orn, s);
+    const halo = 9 + (o.dots ? 9 : 0) + (o.orn === 'filigree' ? 8 : 0) + (o.orn === 'acanthus' ? 4 : 0);
+    const region = new Uint8Array(GN * GN);
+    for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
+      const x = i * C + C / 2, y = j * C + C / 2, p = Math.floor(y) * N + Math.floor(x);
+      region[j * GN + i] = (x > Lo.i0 + 7 && x < Lo.i1 - 7 && y > Lo.i0 + 7 && y < Lo.i1 - 7 && F.dout[p] > halo) ? 1 : 0;
+    }
+    if (o.mirror) for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) { const c = j * GN + i; region[c] = region[c] && region[j * GN + (GN - 1 - i)] && i * C + C / 2 < N / 2 - P.gap ? 1 : 0; }
+    const seeds = [];
+    if (Lo.framed) {
+      const a = Lo.i0 + 16, b = Lo.i1 - 16;
+      const cs = [[a, a, Math.PI / 4], [b, a, 3 * Math.PI / 4], [b, b, -3 * Math.PI / 4], [a, b, -Math.PI / 4]];
+      for (const [x, y, an] of cs) if (!o.mirror || x < N / 2) seeds.push({ x, y, a: an + (rnd() - 0.5) * 0.5, k: (rnd() < 0.5 ? -1 : 1) * (0.01 + rnd() * 0.018), w0: P.w0[0] + rnd() * (P.w0[1] - P.w0[0]), depth: 0, parent: -9, t0: 0, ci: seeds.length });
+    }
+    seeds.push(...seedsAround(F, region, rnd, P, 3 + Math.floor(rnd() * 3), o.mirror));
+    ground = grow(region, P, rnd, seeds);
+    if (o.mirror) mirrorGrowth(ground);
+  }
+  let counterG = null;
+  if (o.ground === 'goldblue') {
+    const P = paramsFor('tracery', s), region = new Uint8Array(GN * GN);
+    for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) { const p = Math.floor(j * C + C / 2) * N + Math.floor(i * C + C / 2); region[j * GN + i] = F.counter[p] && F.dout[p] > 7 ? 1 : 0; }
+    counterG = grow(region, { ...P, minClear: P.minClear * 0.8 }, rnd, []);
+  }
+  if (Lo.framed && o.spray !== 'none') {
+    const P = paramsFor(o.spray, s);
+    const region = new Uint8Array(GN * GN), m = 14;
+    for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
+      const x = i * C + C / 2, y = j * C + C / 2;
+      const outside = x < Lo.o0 - 7 || x > Lo.o1 + 7 || y < Lo.o0 - 7 || y > Lo.o1 + 7;
+      region[j * GN + i] = outside && x > m && y > m && x < N - m && y < N - m ? 1 : 0;
+    }
+    const seeds = [], g = 22;
+    const pts = [[Lo.o0 - g, Lo.o0 - g, -3 * Math.PI / 4], [Lo.o1 + g, Lo.o0 - g, -Math.PI / 4], [Lo.o1 + g, Lo.o1 + g, Math.PI / 4], [Lo.o0 - g, Lo.o1 + g, 3 * Math.PI / 4],
+      [Lo.o0 - g, N * (0.35 + rnd() * 0.3), Math.PI], [N * (0.35 + rnd() * 0.3), Lo.o1 + g, Math.PI / 2], [Lo.o1 + g, N * (0.35 + rnd() * 0.3), 0], [N * (0.35 + rnd() * 0.3), Lo.o0 - g, -Math.PI / 2]];
+    for (const [x, y, an] of pts) seeds.push({ x, y, a: an + (rnd() - 0.5) * 0.6, k: (rnd() < 0.5 ? -1 : 1) * (0.01 + rnd() * 0.02), w0: P.w0[0] + rnd() * (P.w0[1] - P.w0[0]), depth: 0, parent: -9, t0: 0, ci: seeds.length });
+    spray = grow(region, P, rnd, seeds);
+  }
+  if (o.dots) {
+    const cand = [];
+    for (let y = Lo.i0; y < Lo.i1; y++) for (let x = Lo.i0; x < Lo.i1; x++) { const dd = F.dout[y * N + x]; if (Math.abs(dd - 9) < 0.5) cand.push([x, y]); }
+    for (let q = cand.length - 1; q > 0; q--) { const r = Math.floor(rnd() * (q + 1)); [cand[q], cand[r]] = [cand[r], cand[q]]; }
+    for (const [x, y] of cand) {
+      let ok = true;
+      for (const q of ring) { if (Math.abs(q.x - x) < 8 && Math.abs(q.y - y) < 8 && (q.x - x) ** 2 + (q.y - y) ** 2 < 56) { ok = false; break; } }
+      if (ok) ring.push({ x, y, t: (Math.atan2(y - F.cy, x - F.cx) + Math.PI) / (2 * Math.PI) });
+    }
+  }
+  const { base, goldMask } = buildBase(F, o, pal, Lo, ground, s, seed);
+  const B = { base, goldMask, ground, spray, counterG, ring, o, pal, Lo, F, looks: { counter: counterG && makeLook('tracery', pal, { ...o, ground: 'solid' }), ground: ground && makeLook(o.orn, pal, o, F.cx), spray: spray && makeLook(o.spray, pal, { ...o, ground: 'parchment' }) } };
+  const full = document.createElement('canvas'); full.width = full.height = N;
+  const fctx = full.getContext('2d', { willReadFrequently: true });
+  fctx.drawImage(base, 0, 0);
+  drawRing(fctx, B, 1);
+  drawGrowth(fctx, counterG, 1, B.looks.counter);
+  drawGrowth(fctx, ground, 1, B.looks.ground);
+  drawGrowth(fctx, spray, 1, B.looks.spray);
+  if (s.finish === 'clean') { B.pBase = base; B.pFull = full; }
+  else { const flow = flowField(fctx.getImageData(0, 0, N, N).data), ga = goldMask.getContext('2d').getImageData(0, 0, N, N).data; B.pBase = paintImage(base, flow, ga); B.pFull = paintImage(full, flow, ga); }
+  return B;
+}
+
+function makeLook(kind, pal, o, cx = N / 2) {
+  const gc = pal.gold ? null : css(pal.p4);
+  const look = { kind: ORN[kind].look, gold: pal.gold, goldFlat: gc, ink: css(INK) };
+  const plainGround = o.ground === 'parchment' || o.ground === 'hatch';
+  switch (look.kind) {
+    case 'acanthus': {
+      const cs = [pal.p1, pal.p2, pal.p3, pal.p4];
+      look.fill = cs.map(css); look.dark = cs.map(c => css(shade(c, 0.6))); look.light = cs.map(c => css(tint(c, 0.32))); break;
+    }
+    case 'whitevine': look.fill = css(WHITE); look.shade = css(OCHRE); look.dot = css(WHITE); look.edge = css(shade(INK, 1.6)); break;
+    case 'bar': { const cs = [pal.p1, pal.p2]; look.fills = cs.map(css); look.edge = css(INK); look.stem = css(INK); look.ivy = null; look.flower = [pal.p1, pal.p2].map(css); break; }
+    case 'ivy': look.stem = css(INK); look.ivy = o.ground === 'gold' ? [pal.p3, pal.p1, pal.p2].map(css) : null; look.flower = [pal.p1, pal.p2].map(css); break;
+    case 'filigree': look.stem = css(o.lc === 'p2' ? pal.p1 : pal.p2); if (o.body === 'puzzle') { look.stem = css(pal.p2); look.stem2 = css(pal.p1); look.splitX = cx; } break;
+    case 'tracery': look.stem = css(plainGround ? INK : WHITE); break;
+    case 'leafy': look.fill = css(pal.p3); look.edge = null; look.leafFill = css(tint(pal.p3, 0.25)); look.leafEdge = css(shade(pal.p3, 0.7)); look.dot = css(pal.p2); break;
+    case 'vine': look.fill = css(plainGround || o.ground === 'gold' ? WHITE : WHITE); look.edge = css(INK); look.edgeW = 1.5; look.leafFill = css(WHITE); look.leafEdge = css(INK); look.dot = css(INK); break;
+  }
+  return look;
+}
+
+// ---------- drawing ----------
+const temp = document.createElement('canvas'); temp.width = temp.height = N; const tctx = temp.getContext('2d');
+const parchCache = new Map();
+function parchmentCanvas(age) {
+  const key = Math.round(age * 20); if (parchCache.has(key)) return parchCache.get(key);
+  const cv = document.createElement('canvas'); cv.width = cv.height = N; const ctx = cv.getContext('2d'); const img = ctx.createImageData(N, N); const out = [0, 0, 0];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; parch(i, x, y, key / 20, out); img.data[i * 4] = out[0]; img.data[i * 4 + 1] = out[1]; img.data[i * 4 + 2] = out[2]; img.data[i * 4 + 3] = 255; }
+  ctx.putImageData(img, 0, 0); parchCache.set(key, cv); return cv;
+}
+function endPoint(v, last, frac) {
+  const p = v.pts; let ex = p[last * 2], ey = p[last * 2 + 1];
+  if (frac > 0 && last < v.n - 1) { ex += (p[last * 2 + 2] - ex) * frac; ey += (p[last * 2 + 3] - ey) * frac; }
+  return [ex, ey];
+}
+function ribbon(ctx, v, last, frac, add, scale = 1, off = 0) {
+  const p = v.pts, w = v.ws, [ex, ey] = endPoint(v, last, frac);
+  ctx.beginPath();
+  for (let j = 0; j <= last; j++) {
+    const hw = w[j] / 2 * scale + add, o = off * w[j] / 2 * v.os[j];
+    const x = (j === last ? ex : p[j * 2]) + v.nx[j] * o, y = (j === last ? ey : p[j * 2 + 1]) + v.ny[j] * o;
+    j ? ctx.lineTo(x + v.nx[j] * hw, y + v.ny[j] * hw) : ctx.moveTo(x + v.nx[j] * hw, y + v.ny[j] * hw);
+  }
+  for (let j = last; j >= 0; j--) {
+    const hw = w[j] / 2 * scale + add, o = off * w[j] / 2 * v.os[j];
+    const x = (j === last ? ex : p[j * 2]) + v.nx[j] * o, y = (j === last ? ey : p[j * 2 + 1]) + v.ny[j] * o;
+    ctx.lineTo(x - v.nx[j] * hw, y - v.ny[j] * hw);
+  }
+  ctx.closePath(); ctx.fill();
+  if (off === 0) {
+    ctx.beginPath(); ctx.arc(ex, ey, w[last] / 2 * scale + add, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(p[0], p[1], w[0] / 2 * scale + add, 0, Math.PI * 2); ctx.fill();
+  }
+}
+function acanthus(ctx, v, last, frac, look) {
+  const p = v.pts, w = v.ws, [ex, ey] = endPoint(v, last, frac);
+  const lam = Math.max(5, Math.round(w[0] / 3));
+  const tailStart = Math.floor(v.n * 0.74);
+  const seg = (j0, j1, ci) => {
+    if (j1 <= j0) return;
+    const outer = [], inner = [], mid = [];
+    for (let j = j0; j <= j1; j++) {
+      const x = j === last ? ex : p[j * 2], y = j === last ? ey : p[j * 2 + 1], hw = w[j] / 2, o = v.os[j];
+      const lob = Math.pow((j % lam) / lam, 1.7);
+      const ho = hw * (1 + 1.35 * lob);
+      outer.push(x + v.nx[j] * o * ho, y + v.ny[j] * o * ho);
+      inner.push(x - v.nx[j] * o * hw, y - v.ny[j] * o * hw);
+      mid.push(x - v.nx[j] * o * hw * 0.15, y - v.ny[j] * o * hw * 0.15);
+    }
+    const poly = (a, b) => { ctx.beginPath(); ctx.moveTo(a[0], a[1]); for (let q = 2; q < a.length; q += 2) ctx.lineTo(a[q], a[q + 1]); for (let q = b.length - 2; q >= 0; q -= 2) ctx.lineTo(b[q], b[q + 1]); ctx.closePath(); };
+    const c = ((ci % 4) + 4) % 4;
+    poly(outer, inner); ctx.fillStyle = look.fill[c]; ctx.fill();
+    ctx.lineWidth = 1.25; ctx.strokeStyle = look.ink; ctx.stroke();
+    poly(mid, inner); ctx.fillStyle = look.dark[c]; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,250,236,0.85)'; ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    for (let j = j0 + 1; j <= j1; j++) {
+      if (j % lam !== lam - 1) continue;
+      const k = (j - j0) * 2, hw = w[j] / 2;
+      const k0 = Math.max(0, k - (lam >> 1) * 2);
+      ctx.moveTo(outer[k0] * 0.45 + mid[k0] * 0.55, outer[k0 + 1] * 0.45 + mid[k0 + 1] * 0.55);
+      ctx.quadraticCurveTo(outer[k] * 0.6 + mid[k] * 0.4, outer[k + 1] * 0.6 + mid[k + 1] * 0.4, outer[k] * 0.92 + mid[k] * 0.08, outer[k + 1] * 0.92 + mid[k + 1] * 0.08);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = look.light[c]; ctx.lineWidth = Math.max(1, w[j0] * 0.1);
+    ctx.beginPath();
+    for (let j = j0, q = 0; j <= j1; j++, q += 2) { const x = (outer[q] + mid[q]) / 2, y = (outer[q + 1] + mid[q + 1]) / 2; q ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+  };
+  ctx.lineJoin = 'round';
+  seg(0, Math.min(last, tailStart), v.ci);
+  if (last > tailStart && v.n > 24) seg(tailStart, last, v.ci + 1);
+}
+function ivyLeaf(ctx, L) {
+  ctx.beginPath(); ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(-0.05 * L, -0.42 * L, 0.3 * L, -0.55 * L);
+  ctx.quadraticCurveTo(0.42 * L, -0.3 * L, 0.55 * L, -0.18 * L);
+  ctx.quadraticCurveTo(0.86 * L, -0.24 * L, L, 0);
+  ctx.quadraticCurveTo(0.86 * L, 0.24 * L, 0.55 * L, 0.18 * L);
+  ctx.quadraticCurveTo(0.42 * L, 0.3 * L, 0.3 * L, 0.55 * L);
+  ctx.quadraticCurveTo(-0.05 * L, 0.42 * L, 0, 0);
+  ctx.closePath();
+}
+function goldFill(ctx, x, y, r, look) {
+  if (!look.gold) return look.goldFlat;
+  const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r * 1.1);
+  g.addColorStop(0, '#fbe7a4'); g.addColorStop(0.5, '#cf9f45'); g.addColorStop(1, '#7d531a'); return g;
+}
+function progressIndex(v, u) {
+  if (u >= v.ts[v.n - 1]) return [v.n - 1, 0];
+  let lo = 0, hi = v.n - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (v.ts[mid] <= u) lo = mid; else hi = mid; }
+  return [lo, (u - v.ts[lo]) / Math.max(1e-6, v.ts[hi] - v.ts[lo])];
+}
+function drawGrowth(ctx, G, u, look) {
+  if (!G || !look) return;
+  const vis = [];
+  for (const v of G.vines) { if (v.ts[0] > u) continue; const [j, f] = progressIndex(v, u); if (j < 1 && f === 0) continue; vis.push([v, j, f]); }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  switch (look.kind) {
+    case 'acanthus': for (const [v, j, f] of vis) acanthus(ctx, v, j, f, look); break;
+    case 'ivy': case 'filigree': case 'tracery': {
+      ctx.strokeStyle = look.stem;
+      for (const [v, j, f] of vis) {
+        if (look.stem2) ctx.strokeStyle = v.pts[0] < look.splitX ? look.stem : look.stem2;
+        ctx.lineWidth = v.ws[Math.min(3, v.n - 1)];
+        const [ex, ey] = endPoint(v, j, f);
+        ctx.beginPath(); ctx.moveTo(v.pts[0], v.pts[1]);
+        for (let q = 1; q < j; q++) ctx.lineTo(v.pts[q * 2], v.pts[q * 2 + 1]);
+        ctx.lineTo(ex, ey); ctx.stroke();
+      }
+      break;
+    }
+    case 'bar':
+      ctx.fillStyle = look.edge; for (const [v, j, f] of vis) ribbon(ctx, v, j, f, 1.3);
+      for (const [v, j, f] of vis) { ctx.fillStyle = look.fills[((v.ci % 2) + 2) % 2]; ribbon(ctx, v, j, f, 0); }
+      ctx.fillStyle = 'rgba(250,246,234,0.9)'; for (const [v, j, f] of vis) ribbon(ctx, v, j, f, 0, 0.16, -0.35);
+      break;
+    case 'whitevine':
+      ctx.fillStyle = look.edge; for (const [v, j, f] of vis) ribbon(ctx, v, j, f, 0.9);
+      ctx.fillStyle = look.fill; for (const [v, j, f] of vis) ribbon(ctx, v, j, f, 0);
+      ctx.fillStyle = look.shade; for (const [v, j, f] of vis) ribbon(ctx, v, j, f, 0, 0.22, 0.5);
+      break;
+    default:
+      if (look.edge) { ctx.fillStyle = look.edge; for (const [v, j, f] of vis) ribbon(ctx, v, j, f, look.edgeW); }
+      ctx.fillStyle = look.fill; for (const [v, j, f] of vis) ribbon(ctx, v, j, f, 0);
+  }
+  for (const l of G.leaves) {
+    const g = clamp((u - l.t) * 14); if (g <= 0) continue;
+    if (l.kind === 'bead') { ctx.strokeStyle = look.stem; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(l.x + Math.cos(l.a) * l.L / 2, l.y + Math.sin(l.a) * l.L / 2, l.L / 2 * g, 0, Math.PI * 2); ctx.stroke(); continue; }
+    if (l.kind === 'ivy') {
+      ctx.strokeStyle = look.stem || look.ink; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(l.sx, l.sy); ctx.lineTo(l.x, l.y); ctx.stroke();
+      ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(l.a); ivyLeaf(ctx, l.L * g);
+      ctx.fillStyle = look.ivy ? look.ivy[l.ci % look.ivy.length] : goldFill(ctx, l.L * 0.45, 0, l.L * 0.6, look); ctx.fill();
+      ctx.lineWidth = 0.9; ctx.strokeStyle = look.ink; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(l.L * 0.1 * g, 0); ctx.lineTo(l.L * 0.72 * g, 0); ctx.stroke();
+      ctx.restore(); continue;
+    }
+    const L = l.L * g, W = l.W * g;
+    ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(l.a);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(L * 0.45, -W, L, 0); ctx.quadraticCurveTo(L * 0.45, W, 0, 0); ctx.closePath();
+    ctx.fillStyle = look.leafFill || look.fill; ctx.fill();
+    if (look.leafEdge) { ctx.lineWidth = 1.3; ctx.strokeStyle = look.leafEdge; ctx.stroke(); ctx.beginPath(); ctx.moveTo(L * 0.12, 0); ctx.lineTo(L * 0.8, 0); ctx.lineWidth = 1; ctx.stroke(); }
+    ctx.restore();
+  }
+  for (const d of G.dots) {
+    const g = clamp((u - d.t) * 18); if (g <= 0) continue;
+    const pop = g < 1 ? 1 + Math.sin(g * Math.PI) * 0.25 : 1, r = d.r * g * pop;
+    switch (d.kind) {
+      case 'dot': ctx.fillStyle = look.dot || look.stem; ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, Math.PI * 2); ctx.fill(); break;
+      case 'bead': ctx.strokeStyle = look.stem; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, Math.PI * 2); ctx.stroke(); break;
+      case 'bezant':
+        if (d.sx != null && look.stem) { ctx.strokeStyle = look.stem; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(d.sx, d.sy); ctx.lineTo(d.x, d.y); ctx.stroke(); }
+        ctx.fillStyle = goldFill(ctx, d.x, d.y, r, look); ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 1; ctx.strokeStyle = look.ink; ctx.stroke();
+        if (look.stem) for (let q = 0; q < 3; q++) { const an = (d.a || 0) + q * 2.1; ctx.beginPath(); ctx.moveTo(d.x + Math.cos(an) * (r + 1.5), d.y + Math.sin(an) * (r + 1.5)); ctx.lineTo(d.x + Math.cos(an) * (r + 5 * g), d.y + Math.sin(an) * (r + 5 * g)); ctx.strokeStyle = look.stem; ctx.lineWidth = 0.8; ctx.stroke(); }
+        break;
+      case 'trefoil': case 'triad': {
+        ctx.fillStyle = d.kind === 'triad' ? look.dot : look.stem; const rad = d.kind === 'triad' ? 3.5 : 2.6, rr = d.kind === 'triad' ? 1.75 * g : 1.3 * g;
+        for (let q = 0; q < 3; q++) { const an = (d.a || 0) + q * 2.094; ctx.beginPath(); ctx.arc(d.x + Math.cos(an) * rad * g, d.y + Math.sin(an) * rad * g, rr, 0, Math.PI * 2); ctx.fill(); }
+        break;
+      }
+      case 'flower': {
+        ctx.lineWidth = 0.8; ctx.strokeStyle = look.ink; ctx.fillStyle = look.flower ? look.flower[d.ci % 2] : look.stem;
+        for (let q = 0; q < 4; q++) { const an = (d.a || 0) + q * Math.PI / 2; ctx.beginPath(); ctx.arc(d.x + Math.cos(an) * r * 0.55, d.y + Math.sin(an) * r * 0.55, r * 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+        ctx.fillStyle = goldFill(ctx, d.x, d.y, r * 0.35, look); ctx.beginPath(); ctx.arc(d.x, d.y, r * 0.32, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        break;
+      }
+    }
+  }
+}
+function drawGlint(ctx, B, pos, strength) {
+  if (!B.pal.gold || strength <= 0) return;
+  tctx.globalCompositeOperation = 'source-over'; tctx.clearRect(0, 0, N, N); tctx.drawImage(B.goldMask, 0, 0);
+  tctx.globalCompositeOperation = 'destination-in';
+  const c = pos * N * 2 - N * 0.3, gr = tctx.createLinearGradient(c - 90, c - 90, c + 90, c + 90);
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.5, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  tctx.fillStyle = gr; tctx.fillRect(0, 0, N, N); tctx.globalCompositeOperation = 'source-over';
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = strength * 0.6; ctx.drawImage(temp, 0, 0); ctx.restore();
+}
+const gmask = document.createElement('canvas'); gmask.width = gmask.height = N; const gmctx = gmask.getContext('2d');
+function drawRing(ctx, B, ur) {
+  if (!B.ring.length) return;
+  ctx.fillStyle = css(B.pal.p2);
+  for (const d of B.ring) { if (d.t > ur) continue; ctx.beginPath(); ctx.arc(d.x, d.y, 2.3, 0, Math.PI * 2); ctx.fill(); }
+}
+function drawCap(cap, u, glint) {
+  const ctx = cap.ctx, B = cap.built;
+  if (u >= 1) { ctx.drawImage(B.pFull, 0, 0); if (glint != null) drawGlint(ctx, B, glint, cap.shine); return; }
+  ctx.drawImage(parchmentCanvas(cap.age), 0, 0);
+  const ub = clamp(u / 0.34);
+  if (ub >= 1) ctx.drawImage(B.pBase, 0, 0);
+  else if (ub > 0) {
+    tctx.globalCompositeOperation = 'source-over'; tctx.clearRect(0, 0, N, N); tctx.drawImage(B.pBase, 0, 0);
+    tctx.globalCompositeOperation = 'destination-in';
+    const R = N * 0.95, gr = tctx.createRadialGradient(B.F.cx, B.F.cy, 0, B.F.cx, B.F.cy, R);
+    const a = clamp(ub * 1.2 - 0.2), b = clamp(ub * 1.2);
+    gr.addColorStop(0, '#000'); gr.addColorStop(Math.min(a, 0.9998), '#000'); gr.addColorStop(Math.min(Math.max(a + 1e-4, b), 0.9999), 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    tctx.fillStyle = gr; tctx.fillRect(0, 0, N, N); tctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(temp, 0, 0);
+  }
+  // the painted strokes appear wherever the growth has reached
+  gmctx.globalCompositeOperation = 'source-over'; gmctx.clearRect(0, 0, N, N);
+  drawRing(gmctx, B, clamp((u - 0.2) / 0.4));
+  drawGrowth(gmctx, B.counterG, clamp((u - 0.22) / 0.6), B.looks.counter);
+  drawGrowth(gmctx, B.ground, clamp((u - 0.18) / 0.72), B.looks.ground);
+  drawGrowth(gmctx, B.spray, clamp((u - 0.3) / 0.7), B.looks.spray);
+  gmctx.globalCompositeOperation = 'source-in'; gmctx.fillStyle = '#fff'; gmctx.fillRect(0, 0, N, N);
+  gmctx.globalCompositeOperation = 'source-over';
+  for (const [dx, dy] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) gmctx.drawImage(gmask, dx, dy);
+  tctx.globalCompositeOperation = 'source-over'; tctx.clearRect(0, 0, N, N); tctx.drawImage(B.pFull, 0, 0);
+  tctx.globalCompositeOperation = 'destination-in'; tctx.drawImage(gmask, 0, 0); tctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(temp, 0, 0);
+  if (u > 0.82 && u < 1) drawGlint(ctx, B, (u - 0.82) / 0.18, cap.shine);
+  if (glint != null) drawGlint(ctx, B, glint, cap.shine);
+}
+
+// ---------- app ----------
+const $ = id => document.getElementById(id);
+const grid = $('grid');
+function fill(sel, pairs) { for (const [v, l] of pairs) { const o = document.createElement('option'); o.value = v; o.textContent = l; sel.append(o); } }
+fill($('preset'), [['mixed', 'One of each, letter by letter'], ...Object.entries(PRESETS).map(([k, p]) => [k, p.label]), ['custom', 'Custom']]);
+fill($('face'), FACES.map(f => [f.id, f.label]));
+fill($('palette'), Object.entries(PALETTES).map(([k, p]) => [k, p.label]));
+for (const k of ['body', 'lc', 'ground', 'orn', 'spray', 'frame']) fill($(k), OPTS[k]);
+const PART_IDS = ['body', 'lc', 'ground', 'orn', 'spray', 'frame', 'palette', 'face'], CHECK_IDS = ['mirror', 'dots'];
+const SLIDERS = ['density', 'weight', 'leaf', 'curl', 'size', 'heft', 'shine', 'age', 'dur', 'finish'];
+function applyPreset(p) { for (const k of PART_IDS) $(k).value = p[k]; for (const k of CHECK_IDS) $(k).checked = !!p[k]; }
+function lockParts() { const mixed = $('preset').value === 'mixed'; for (const k of [...PART_IDS, ...CHECK_IDS]) $(k).disabled = mixed; }
+
+try {
+  const saved = JSON.parse(localStorage.getItem('ornamental-caps-2') || 'null');
+  if (saved) {
+    for (const k of ['preset', 'text', 'seed', ...PART_IDS, ...SLIDERS]) if (saved[k] != null && $(k)) $(k).value = saved[k];
+    for (const k of CHECK_IDS) if (saved[k] != null) $(k).checked = saved[k];
+  } else applyPreset(PRESETS.bologna);
+} catch (e) { applyPreset(PRESETS.bologna); }
+$('preset').value = $('preset').value || 'mixed';
+lockParts();
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let embedded = false; try { embedded = window.top !== window.self; } catch (e) { embedded = true; }
+if (embedded) { $('png').disabled = true; $('rec').disabled = true; $('note').textContent = 'Click a cap to select it; move the pointer over gold to catch the light. Saving and recording work when the page runs on its own, not inside the artifact viewer.'; }
+
+let caps = [], buildToken = 0, selected = 0, recording = null;
+function settings() {
+  const v = id => $(id).value / 100;
+  return { preset: $('preset').value, text: $('text').value, seed: Math.max(0, parseInt($('seed').value, 10) || 0),
+    finish: $('finish').value, density: v('density'), weight: v('weight'), leaf: v('leaf'), curl: v('curl'), size: v('size'), heft: v('heft'), shine: v('shine'), age: v('age'), dur: +$('dur').value };
+}
+function partsFor(i, s) {
+  if (s.preset === 'mixed') return { ...PRESETS[MIX_ORDER[i % MIX_ORDER.length]] };
+  const o = {}; for (const k of PART_IDS) o[k] = $(k).value; for (const k of CHECK_IDS) o[k] = $(k).checked; return o;
+}
+function save() {
+  try { const s = settings(); const o = { ...s }; for (const k of PART_IDS) o[k] = $(k).value; for (const k of CHECK_IDS) o[k] = $(k).checked; localStorage.setItem('ornamental-caps-2', JSON.stringify(o)); } catch (e) {}
+}
+const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+
+async function rebuild() {
+  const token = ++buildToken, s = settings();
+  save();
+  const chars = [...s.text].filter(c => c.trim());
+  if (!chars.length) chars.push('A');
+  const fams = new Set(chars.map((c, i) => partsFor(i, s).face));
+  try { await Promise.all([...fams].map(id => { const f = FACES.find(q => q.id === id) || FACES[0]; return document.fonts.load(`${f.weight} 200px "${f.fam}"`, chars.join('')); })); } catch (e) {}
+  if (token !== buildToken) return;
+  grid.textContent = ''; caps = [];
+  selected = Math.min(selected, chars.length - 1);
+  chars.forEach((ch, i) => {
+    const fig = document.createElement('figure'); fig.tabIndex = 0;
+    const cv = document.createElement('canvas'); cv.width = cv.height = N;
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b></b><span>preparing…</span>`; cap.querySelector('b').textContent = ch;
+    fig.append(cv, cap); grid.append(fig);
+    const ctx = cv.getContext('2d'); ctx.drawImage(parchmentCanvas(s.age), 0, 0);
+    const c = { ch, i, fig, cv, ctx, label: cap.querySelector('span'), seed: (hashStr(ch + ':' + i) ^ s.seed) >>> 0, built: null, start: 0, active: false, age: s.age, shine: s.shine, cache: null };
+    fig.addEventListener('click', () => select(i));
+    fig.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(i); } });
+    cv.addEventListener('pointermove', e => { if (!c.built || c.active) return; const r = cv.getBoundingClientRect(); const t = ((e.clientX - r.left) / r.width + (e.clientY - r.top) / r.height) / 2; c.glint = t; c.dirty = true; });
+    cv.addEventListener('pointerleave', () => { if (c.built && !c.active) { c.glint = null; c.dirty = true; } });
+    caps.push(c);
+  });
+  select(selected);
+  for (const c of caps) {
+    await nextFrame();
+    if (token !== buildToken) return;
+    buildOne(c, s);
+    play(c);
+  }
+}
+function buildOne(c, s = settings()) {
+  const o = partsFor(c.i, s);
+  c.age = s.age; c.shine = s.shine;
+  c.built = buildCap(c.ch, o, s, c.seed);
+  const B = c.built, n = (B.ground ? B.ground.vines.length : 0) + (B.spray ? B.spray.vines.length : 0);
+  const leaves = (B.ground ? B.ground.leaves.length : 0) + (B.spray ? B.spray.leaves.length : 0);
+  c.label.textContent = s.preset === 'mixed' ? PRESETS[MIX_ORDER[c.i % MIX_ORDER.length]].label : `seed ${c.seed % 100000} · ${n} stems · ${leaves} leaves`;
+}
+function play(c, now = performance.now()) { c.start = now; c.active = true; c.cache = null; c.glint = null; if (reduced) { drawCap(c, 1); c.active = false; } }
+function select(i) { selected = i; caps.forEach((c, k) => c.fig.classList.toggle('sel', k === i)); }
+
+function tick(now) {
+  try { step(now); } catch (e) { console.error(e); }
+  requestAnimationFrame(tick);
+}
+function step(now) {
+  const dur = +$('dur').value * 1000, loop = $('loop').checked;
+  for (const c of caps) {
+    if (!c.built) continue;
+    if (!c.active) {
+      if (c.dirty) {
+        c.dirty = false;
+        drawCap(c, 1, c.glint);
+      }
+      continue;
+    }
+    const u = (now - c.start) / dur;
+    drawCap(c, clamp(u));
+    if (u >= 1) {
+      if (recording && recording.cap === c && !recording.stopping && u > 1.25) { recording.stopping = true; recording.rec.stop(); }
+      if (loop && u > 1.4 && !recording) { c.seed = (c.seed * 1664525 + 1013904223) >>> 0; buildOne(c); play(c, now); }
+      else if (!loop && !(recording && recording.cap === c)) c.active = false;
+    }
+  }
+}
+
+let timer = 0;
+const later = () => { clearTimeout(timer); timer = setTimeout(rebuild, 280); };
+$('rail').addEventListener('submit', e => e.preventDefault());
+for (const id of ['text', 'seed', 'density', 'weight', 'leaf', 'curl', 'size', 'heft', 'age']) $(id).addEventListener('input', later);
+$('shine').addEventListener('input', () => { const v = $('shine').value / 100; caps.forEach(c => { c.shine = v; }); save(); });
+$('dur').addEventListener('input', save);
+$('finish').addEventListener('change', rebuild);
+$('preset').addEventListener('change', () => { const p = PRESETS[$('preset').value]; if (p) applyPreset(p); lockParts(); rebuild(); });
+for (const id of [...PART_IDS, ...CHECK_IDS]) $(id).addEventListener('change', () => { $('preset').value = 'custom'; lockParts(); rebuild(); });
+$('reroll').addEventListener('click', () => { $('seed').value = Math.floor(Math.random() * 1000000); rebuild(); });
+$('random').addEventListener('click', () => {
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const base = PRESETS[pick(Object.keys(PRESETS))];
+  applyPreset(base);
+  for (const k of ['orn', 'spray', 'frame', 'ground', 'body', 'lc']) if (Math.random() < 0.35) $(k).value = pick(OPTS[k])[0];
+  if (Math.random() < 0.4) $('palette').value = pick(Object.keys(PALETTES));
+  if (Math.random() < 0.4) $('face').value = pick(FACES).id;
+  $('mirror').checked = Math.random() < 0.3;
+  for (const k of ['density', 'weight', 'leaf', 'curl', 'size']) $(k).value = 25 + Math.floor(Math.random() * 50);
+  $('preset').value = 'custom'; $('seed').value = Math.floor(Math.random() * 1000000); lockParts(); rebuild();
+});
+$('replay').addEventListener('click', () => { const now = performance.now(); caps.forEach((c, i) => c.built && play(c, now + i * 140)); });
+
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+$('png').addEventListener('click', () => { const c = caps[selected]; if (!c || !c.built) return; drawCap(c, 1); c.active = false; c.cv.toBlob(b => b && download(b, `cap-${c.ch}-${c.seed}.png`), 'image/png'); });
+$('rec').addEventListener('click', () => {
+  const c = caps[selected]; if (!c || !c.built || recording || !window.MediaRecorder) return;
+  const types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+  const type = types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const rec = new MediaRecorder(c.cv.captureStream(60), { mimeType: type, videoBitsPerSecond: 12e6 });
+  const chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => { const t = rec.mimeType || type || 'video/webm'; download(new Blob(chunks, { type: t }), `cap-${c.ch}-${c.seed}.${t.includes('mp4') ? 'mp4' : 'webm'}`); recording = null; $('rec').textContent = 'Record video'; $('rec').disabled = false; };
+  recording = { cap: c, rec, stopping: false };
+  $('rec').textContent = 'Recording…'; $('rec').disabled = true;
+  rec.start(); play(c);
+});
+
+rebuild();
+requestAnimationFrame(tick);
+})();
+</script>

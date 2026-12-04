@@ -1,0 +1,1145 @@
+{
+ "card": {
+  "id": "g_3ffdcbc745",
+  "name": "Oparvane",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "race",
+   "capture",
+   "square-grid",
+   "classic",
+   "movement",
+   "crossover"
+  ],
+  "players": 2,
+  "summary": "Played on a 6 by 6 grid of squares; a player wins as soon as they have at least 25 coin.",
+  "generation": 4,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_8fd09722af",
+   "ref-breakthrough-6"
+  ],
+  "avg_length": 12.9,
+  "metrics": {
+   "balance": {
+    "value": 0.75,
+    "lo": 0.5538835740306237,
+    "hi": 0.96902549073714,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.5928571428571427,
+    "lo": 0.3592525344076593,
+    "hi": 0.8345597815509525,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.9166666666666666,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.3240353782263576,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.3743788809706832
+   },
+   "replayability": {
+    "value": 0.5383401387967102,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 529,
+  "thumb_ply": 5
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "advance",
+    "label": "Step straight ahead",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "set": [
+        {
+         "offset": [
+          "$from",
+          0,
+          {
+           "by_player": [
+            "me",
+            [
+             1,
+             -1
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "diagonal",
+    "label": "Step diagonally ahead (may capture)",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "set": [
+        {
+         "offset": [
+          "$from",
+          -1,
+          {
+           "by_player": [
+            "me",
+            [
+             1,
+             -1
+            ]
+           ]
+          }
+         ]
+        },
+        {
+         "offset": [
+          "$from",
+          1,
+          {
+           "by_player": [
+            "me",
+            [
+             1,
+             -1
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "not": [
+        {
+         "friendly": [
+          "$to"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": "#work_gain"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   },
+   {
+    "cost": {
+     "coin": "#persuade_cost"
+    },
+    "effects": [
+     {
+      "transform": {
+       "at": "$to",
+       "owner": "me"
+      }
+     }
+    ],
+    "id": "persuade",
+    "label": "Pay to turn an adjacent enemy piece",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 200
+  },
+  "meta": {
+   "description": "Crossover: board and movement from Breakthrough 6x6, economy and goals from The Omen Vane.",
+   "family": [
+    "race",
+    "capture",
+    "square-grid",
+    "classic",
+    "movement",
+    "crossover"
+   ],
+   "id": "g_3ffdcbc745",
+   "name": "Oparvane",
+   "players": 2,
+   "rules_text": "The board is a 6 by 6 square grid. On your turn in the 'move' step you take one action: Step straight ahead; Step diagonally ahead (may capture), then in the 'economy' step you take one action (or pass): Work for coin; Pay to turn an adjacent enemy piece. Automatic effects: stipend, piece income, surround. Game-ending rules: coin goal (resource threshold, result win). At the turn limit the game is drawn."
+  },
+  "objectives": [
+   {
+    "id": "coin_goal",
+    "kind": "resource_threshold",
+    "resource": "coin",
+    "result": "win",
+    "threshold": "#coin_goal"
+   }
+  ],
+  "params": {
+   "coin_goal": 25,
+   "persuade_cost": 2,
+   "surround_at": 3,
+   "work_gain": 2
+  },
+  "pieces": {
+   "pawn": {
+    "glyphs": [
+     "S",
+     "n"
+    ],
+    "label": "Pawn"
+   }
+  },
+  "players": {
+   "colors": [
+    "#d9b26a",
+    "#5b7f95"
+   ],
+   "names": [
+    "South",
+    "North"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    }
+   },
+   "zones": {
+    "captured": {
+     "display": {
+      "kind": "number",
+      "label": "Captured"
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "south_home"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "gt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "north_home"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        5
+       ]
+      }
+     ]
+    },
+    "id": "north_edge"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "south_edge"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "pawn"
+         }
+        }
+       ],
+       "in": "@south_home",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "south_pawns"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "pawn"
+         }
+        }
+       ],
+       "in": "@north_home",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "north_pawns"
+   }
+  ],
+  "topology": {
+   "adjacency": 8,
+   "height": 6,
+   "kind": "square",
+   "width": 6
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": 1
+      }
+     }
+    ],
+    "id": "stipend",
+    "on": "turn_start"
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "div": [
+         {
+          "count": [
+           {
+            "pieces": [
+             "me"
+            ]
+           }
+          ]
+         },
+         3
+        ]
+       }
+      }
+     }
+    ],
+    "id": "piece_income",
+    "on": "turn_start",
+    "when": {
+     "gt": [
+      "turn",
+      0
+     ]
+    }
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "remove": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#surround_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "surround",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "advance",
+      "diagonal"
+     ],
+     "id": "move",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "work",
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "1466431b8e7cee19661e1149bd4ba20ef5d493eac98716c190010cfcb6582e18",
+ "rules_text": "Oparvane is a game for two players. The board is a 6 by 6 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their eight surrounding squares, diagonals included.\nThe players are South and North, in turn order. South moves first. The game uses one kind of piece, the pawn. Each player starts with 12 pawns. South's pawns fill the bottom two rows. North's pawns fill the top two rows. Each player starts with 4 coin. Each player has a captured pile, empty at the start.\nA turn has two steps, played in order. First, in the move step, take one action (Advance or Diagonal). Last, in the economy step, take one action (Work or Persuade) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nAdvance (step straight ahead): Choose a starting cell: one of your pieces. Choose a destination: the cell straight ahead of the starting cell, provided it is empty. Then move the piece on the starting cell to the destination, destroying any piece already there.\nDiagonal (step diagonally ahead, may capture): Choose a starting cell: one of your pieces. Choose a destination: one of the two cells diagonally ahead of the starting cell, provided it does not hold one of your pieces. Then move the piece on the starting cell to the destination, capturing any piece already there (it goes to your captured pile).\nWork (work for coin): Gain 2 coin.\nPersuade (pay to turn an adjacent enemy piece): Choose a starting cell: one of your pieces. Choose a destination: one of the cells next to the starting cell, provided it holds an enemy piece. It costs 2 coin. Then give the piece on the destination to you.\n\nAutomatic effects:\nStipend: At the start of your turn, gain 1 coin.\nPiece income: At the start of your turn, if the number of turns completed so far is more than 0, gain coin equal to the number of your pieces divided by 3, rounded down.\nSurround: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 3: remove the piece on that cell.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCoin goal: a player wins as soon as they have at least 25 coin.\nIf the game is still going when turn 200 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "crossover",
+  "operator": "crossover",
+  "model_id": null,
+  "prompt": null,
+  "seed": 844002021,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    30,
+    50
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": -0.125,
+   "lo": 0.27694178701531186,
+   "hi": 0.48451274536857,
+   "score": 0.375
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.475,
+    "b": "random",
+    "hi": 0.6250263789330752,
+    "lo": 0.3293547011267891,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.95,
+    "b": "random",
+    "hi": 0.9861793326138516,
+    "lo": 0.8349612263085903,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "greedy",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.778654711268237,
+    "lo": 0.495058808372577,
+    "n": 40,
+    "score_vs_ref": 0.65
+   },
+   {
+    "budget": 64,
+    "hi": 0.8389198375233266,
+    "lo": 0.5716504419378944,
+    "n": 40,
+    "score_vs_ref": 0.725
+   },
+   {
+    "budget": 160,
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40,
+    "score_vs_ref": 0.875
+   }
+  ],
+  "length_hist": [
+   [
+    12,
+    24
+   ],
+   [
+    14,
+    14
+   ],
+   [
+    16,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 19,
+   "mean": 9.806201550387597
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 3.6219280948873624,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.38 (95% interval 0.28–0.48) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 88% of 40 games against 8 playouts (95% interval 74%–95%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.60 against 64 playouts over 40 games (95% interval 0.45–0.74); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.95 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "17% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.53."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 9.8 legal actions (maximum 19); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 12.9 plies on average (range 12–16)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "13 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 49.6 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.47 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "13744572358497873827",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "diagonal:c2,b3",
+    "work",
+    "diagonal:b5,a4",
+    "work",
+    "advance:e2,e3",
+    "persuade:b3,a4",
+    "diagonal:a6,b5",
+    "work",
+    "advance:a2,a3",
+    "work",
+    "advance:b5,b4",
+    "work",
+    "advance:f2,f3",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 13
+     },
+     {
+      "result": "win",
+      "score": 10
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "13744572358497873827",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "diagonal:c2,b3",
+    "work",
+    "diagonal:b5,a4",
+    "work",
+    "advance:e2,e3",
+    "persuade:b3,a4",
+    "diagonal:a6,b5",
+    "work",
+    "advance:a2,a3",
+    "work",
+    "advance:b5,b4",
+    "work",
+    "advance:f2,f3",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 13
+     },
+     {
+      "result": "win",
+      "score": 10
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6844847956879544353",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "diagonal:b2,a3",
+    "work",
+    "diagonal:f5,e4",
+    "work",
+    "diagonal:a1,b2",
+    "work",
+    "advance:f6,f5",
+    "work",
+    "diagonal:c2,b3",
+    "work",
+    "diagonal:e5,f4",
+    "work"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 12
+     },
+     {
+      "result": "win",
+      "score": 12
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_8fd09722af",
+   "ref-breakthrough-6"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "add",
+    "path": "/actions/2",
+    "after": {
+     "effects": [
+      {
+       "add_res": {
+        "res": "coin",
+        "value": "#work_gain"
+       }
+      }
+     ],
+     "id": "work",
+     "label": "Work for coin",
+     "params": []
+    }
+   },
+   {
+    "op": "add",
+    "path": "/actions/3",
+    "after": {
+     "cost": {
+      "coin": "#persuade_cost"
+     },
+     "effects": [
+      {
+       "transform": {
+        "at": "$to",
+        "owner": "me"
+       }
+      }
+     ],
+     "id": "persuade",
+     "label": "Pay to turn an adjacent enemy piece",
+     "params": [
+      {
+       "in": {
+        "pieces": [
+         "me"
+        ]
+       },
+       "name": "from",
+       "type": "cell"
+      },
+      {
+       "in": {
+        "neighbors": [
+         "$from"
+        ]
+       },
+       "name": "to",
+       "type": "cell",
+       "where": {
+        "enemy": [
+         "$to"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "op": "replace",
+    "path": "/meta/description",
+    "before": "Dan Troyka's Breakthrough on a 6x6 board: two rows of pawns race to the far edge, capturing diagonally.",
+    "after": "Crossover: board and movement from Breakthrough 6x6, economy and goals from The Omen Vane."
+   },
+   {
+    "op": "add",
+    "path": "/meta/family/4",
+    "after": "movement"
+   },
+   {
+    "op": "add",
+    "path": "/meta/family/5",
+    "after": "crossover"
+   },
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "Each player starts with 12 pawns filling their two nearest rows. South moves first. On your turn move one pawn one step forward: straight ahead onto an empty square, or diagonally ahead onto an empty square or onto an enemy pawn, which is captured and removed. Pawns never move sideways or backwards, and a straight move cannot capture. You win at once when one of your pawns reaches the far row. You also win if your opponent has no pawns left or cannot move.",
+    "after": "The board is a 6 by 6 square grid. On your turn in the 'move' step you take one action: Step straight ahead; Step diagonally ahead (may capture), then in the 'economy' step you take one action (or pass): Work for coin; Pay to turn an adjacent enemy piece. Automatic effects: stipend, piece income, surround. Game-ending rules: coin goal (resource threshold, result win). At the turn limit the game is drawn."
+   },
+   {
+    "op": "replace",
+    "path": "/objectives",
+    "before": [
+     {
+      "id": "breakthrough",
+      "kind": "reach",
+      "piece": "pawn",
+      "regions": [
+       "north_edge",
+       "south_edge"
+      ],
+      "result": "win"
+     },
+     {
+      "id": "wiped_out",
+      "kind": "eliminate",
+      "result": "lose"
+     }
+    ],
+    "after": [
+     {
+      "id": "coin_goal",
+      "kind": "resource_threshold",
+      "resource": "coin",
+      "result": "win",
+      "threshold": "#coin_goal"
+     }
+    ]
+   },
+   {
+    "op": "add",
+    "path": "/params",
+    "after": {
+     "coin_goal": 25,
+     "persuade_cost": 2,
+     "surround_at": 3,
+     "work_gain": 2
+    }
+   },
+   {
+    "op": "add",
+    "path": "/players/resources",
+    "after": {
+     "coin": {
+      "display": {
+       "kind": "number",
+       "label": "Coin"
+      },
+      "initial": 4,
+      "max": 999
+     }
+    }
+   },
+   {
+    "op": "add",
+    "path": "/triggers",
+    "after": [
+     {
+      "effects": [
+       {
+        "add_res": {
+         "res": "coin",
+         "value": 1
+        }
+       }
+      ],
+      "id": "stipend",
+      "on": "turn_start"
+     },
+     {
+      "effects": [
+       {
+        "add_res": {
+         "res": "coin",
+         "value": {
+          "div": [
+           {
+            "count": [
+             {
+              "pieces": [
+               "me"
+              ]
+             }
+            ]
+           },
+           3
+          ]
+         }
+        }
+       }
+      ],
+      "id": "piece_income",
+      "on": "turn_start",
+      "when": {
+       "gt": [
+        "turn",
+        0
+       ]
+      }
+     },
+     {
+      "effects": [
+       {
+        "for_each": {
+         "do": [
+          {
+           "remove": {
+            "at": "$c"
+           }
+          }
+         ],
+         "in": {
+          "filter": [
+           "$e",
+           {
+            "pieces": [
+             "opponent"
+            ]
+           },
+           {
+            "ge": [
+             {
+              "count": [
+               "$n",
+               {
+                "neighbors": [
+                 "$e"
+                ]
+               },
+               {
+                "friendly": [
+                 "$n"
+                ]
+               }
+              ]
+             },
+             "#surround_at"
+            ]
+           }
+          ]
+         },
+         "var": "$c"
+        }
+       }
+      ],
+      "id": "surround",
+      "on": "after_action"
+     }
+    ]
+   },
+   {
+    "op": "add",
+    "path": "/turn/phases/1",
+    "after": {
+     "actions": [
+      "work",
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   }
+  ]
+ }
+}

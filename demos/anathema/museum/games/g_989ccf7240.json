@@ -1,0 +1,660 @@
+{
+ "card": {
+  "id": "g_989ccf7240",
+  "name": "Bounty March",
+  "status": "EVALUATED",
+  "origin": "model",
+  "families": [
+   "race",
+   "capture",
+   "square-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a 5 by 5 grid of squares; a player wins as soon as one of their pieces stands on the top row for Red and the bottom row for Blue.",
+  "generation": null,
+  "experiment_id": null,
+  "parents": [],
+  "avg_length": 19.25,
+  "metrics": {
+   "balance": {
+    "value": 1.0,
+    "lo": 0.7859483017223945,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.7226190476190475,
+    "lo": 0.45675030337792566,
+    "hi": 0.9136642629804512,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 1.0,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.5317423312883436,
+    "n": 279
+   },
+   "elegance": {
+    "value": 0.5831596217332118
+   },
+   "replayability": {
+    "value": 0.49671828836344806,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.6332742086579153
+   }
+  },
+  "thumb_seed": 681,
+  "thumb_ply": 8
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "if": {
+       "cond": {
+        "enemy": [
+         "$to"
+        ]
+       },
+       "then": [
+        {
+         "capture": {
+          "at": "$to"
+         }
+        },
+        {
+         "add_res": {
+          "player": "opponent",
+          "res": "bounty",
+          "value": 1
+         }
+        }
+       ]
+      }
+     },
+     {
+      "move": {
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "step",
+    "label": "Step a marcher",
+    "params": [
+     {
+      "name": "from",
+      "type": "cell",
+      "where": {
+       "friendly": [
+        "$from"
+       ]
+      }
+     },
+     {
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "adjacent": [
+          "$from",
+          "$to"
+         ]
+        },
+        {
+         "not": [
+          {
+           "friendly": [
+            "$to"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 80
+  },
+  "meta": {
+   "description": "Race across a small board, but every capture hands the victim a bounty point, and three bounty points win the game for the captured side.",
+   "family": [
+    "race",
+    "capture",
+    "square-grid"
+   ],
+   "id": "g_989ccf7240",
+   "name": "Bounty March",
+   "players": 2,
+   "rules_text": "Bounty March is a game for two players. The board is a 5 by 5 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their four neighbours that share a side. The top region is the top row. The bottom region is the bottom row.\nThe players are Red and Blue, in turn order. Red moves first. The game uses one kind of piece, the marcher. Each player starts with 5 marchers. Red's marchers fill the bottom row. Blue's marchers fill the top row. Each player starts with 0 bounty.\nOn your turn you take one action (Step). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nStep (step a marcher): Choose a starting cell, provided it holds one of your pieces. Choose a destination, provided it is such that the starting cell is next to it and does not hold one of your pieces. Then if the destination holds an enemy piece, capture the piece on the destination if it is not yours, then your opponent gains 1 bounty, then move the piece on the starting cell to the destination, destroying any piece already there.\nEach player's score is their bounty.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCross: a player wins as soon as one of their pieces stands on the top row for Red and the bottom row for Blue.\nBounty win: a player wins as soon as they have at least 3 bounty.\nIf the game is still going when turn 80 is reached, the player with the highest score wins (tied leaders draw)."
+  },
+  "objectives": [
+   {
+    "id": "cross",
+    "kind": "reach",
+    "regions": [
+     "top",
+     "bottom"
+    ],
+    "result": "win"
+   },
+   {
+    "id": "bounty_win",
+    "kind": "resource_threshold",
+    "resource": "bounty",
+    "result": "win",
+    "threshold": 3
+   }
+  ],
+  "pieces": {
+   "marcher": {
+    "glyphs": [
+     "R",
+     "b"
+    ],
+    "label": "Marcher"
+   }
+  },
+  "players": {
+   "colors": [
+    "#c8442c",
+    "#2f6f8f"
+   ],
+   "names": [
+    "Red",
+    "Blue"
+   ],
+   "resources": {
+    "bounty": {
+     "initial": 0,
+     "max": 9,
+     "min": 0
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "bottom"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "top"
+   }
+  ],
+  "score": {
+   "res": [
+    "$p",
+    "bounty"
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each_player": {
+       "do": [
+        {
+         "for_each": {
+          "do": [
+           {
+            "place": {
+             "at": "$c",
+             "owner": "$p",
+             "piece": "marcher"
+            }
+           }
+          ],
+          "in": {
+           "filter": [
+            "$d",
+            "cells",
+            {
+             "eq": [
+              {
+               "y": [
+                "$d"
+               ]
+              },
+              {
+               "by_player": [
+                "$p",
+                [
+                 0,
+                 4
+                ]
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          "var": "$c"
+         }
+        }
+       ],
+       "var": "$p"
+      }
+     }
+    ],
+    "id": "deploy"
+   }
+  ],
+  "topology": {
+   "adjacency": 4,
+   "height": 5,
+   "kind": "square",
+   "width": 5
+  },
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "step"
+     ],
+     "allow_pass": false,
+     "id": "move",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "24fd076509f35a5ec26dcd7cc9eb0d5804e60b04e1141faedcee98b6004ed16c",
+ "rules_text": "Bounty March is a game for two players. The board is a 5 by 5 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their four neighbours that share a side. The top region is the top row. The bottom region is the bottom row.\nThe players are Red and Blue, in turn order. Red moves first. The game uses one kind of piece, the marcher. Each player starts with 5 marchers. Red's marchers fill the bottom row. Blue's marchers fill the top row. Each player starts with 0 bounty.\nOn your turn you take one action (Step). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nStep (step a marcher): Choose a starting cell, provided it holds one of your pieces. Choose a destination, provided it is such that the starting cell is next to it and does not hold one of your pieces. Then if the destination holds an enemy piece, capture the piece on the destination if it is not yours, then your opponent gains 1 bounty, then move the piece on the starting cell to the destination, destroying any piece already there.\nEach player's score is their bounty.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCross: a player wins as soon as one of their pieces stands on the top row for Red and the bottom row for Blue.\nBounty win: a player wins as soon as they have at least 3 bounty.\nIf the game is still going when turn 80 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "language-model proposal revised against a critic",
+  "operator": null,
+  "model_id": "claude-cli:sonnet",
+  "prompt": "Reference example (a valid, finished game):\n{\"agdl\":\"0.1\",\"meta\":{\"name\":\"Span\",\"id\":\"ref-span-hex\",\"family\":[\"connection\",\"placement\",\"hex-grid\",\"classic\"],\"description\":\"A Hex-style connection game on a hexagon-shaped board: each player tries to join their own pair of opposite edges with an unbroken chain of stones.\",\"rules_text\":\"The board is a hexagon of 37 cells. Players take turns placing one stone of their colour on any empty cell; stones never move and are never removed. Red wins by building a chain of adjacent red stones that touches both the west edge and the east edge. Blue wins by building a chain of adjacent blue stones that touches both the north edge and the south edge. Corner cells count for both edges they sit on. If the board fills up and neither chain exists, the game is a draw.\",\"players\":2},\"topology\":{\"kind\":\"hex\",\"radius\":3},\"regions\":[{\"id\":\"west\",\"cells\":{\"filter\":[\"$c\",\"cells\",{\"eq\":[{\"x\":[\"$c\"]},-3]}]}},{\"id\":\"east\",\"cells\":{\"filter\":[\"$c\",\"cells\",{\"eq\":[{\"x\":[\"$c\"]},3]}]}},{\"id\":\"north\",\"cells\":{\"filter\":[\"$c\",\"cells\",{\"eq\":[{\"y\":[\"$c\"]},-3]}]}},{\"id\":\"south\",\"cells\":{\"filter\":[\"$c\",\"cells\",{\"eq\":[{\"y\":[\"$c\"]},3]}]}}],\"players\":{\"names\":[\"Red\",\"Blue\"],\"colors\":[\"#c8442c\",\"#2f6f8f\"]},\"pieces\":{\"stone\":{\"glyphs\":[\"R\",\"b\"],\"label\":\"Stone\"}},\"turn\":{\"phases\":[{\"id\":\"place\",\"actions\":[\"place\"],\"max_actions\":1}]},\"actions\":[{\"id\":\"place\",\"label\":\"Place a stone\",\"params\":[{\"name\":\"at\",\"type\":\"cell\",\"where\":{\"empty\":[\"$at\"]}}],\"effects\":[{\"place\":{\"piece\":\"stone\",\"at\":\"$at\"}}]}],\"objectives\":[{\"id\":\"chain\",\"kind\":\"connect\",\"sides\":[[\"west\",\"east\"],[\"north\",\"south\"]],\"result\":\"win\"},{\"id\":\"board_full\",\"kind\":\"condition\",\"scope\":\"game\",\"when\":{\"eq\":[{\"count\":[\"$c\",\"cells\",{\"empty\":[\"$c\"]}]},0]},\"result\":\"draw\"}],\"limits\":{\"max_turns\":40,\"at_cap\":\"draw\"}}\n\nInvent a NEW game, mechanically different from the example.\nDesign constraint: Capturing an enemy piece benefits the opponent.\nRequirements: compile cleanly, include meta.rules_text written for players, players=2, limits.max_turns, at least one objective or a score decided at the turn cap. Reply with the JSON object only.",
+  "seed": 130,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    40,
+    40
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.0,
+   "lo": 0.39297415086119725,
+   "hi": 0.6070258491388028,
+   "score": 0.5
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.35,
+    "b": "greedy",
+    "hi": 0.504941191627423,
+    "lo": 0.22134528873176296,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.9125458625396408,
+    "lo": 0.6805000966821229,
+    "n": 40,
+    "score_vs_ref": 0.825
+   },
+   {
+    "budget": 64,
+    "hi": 0.9293881228267964,
+    "lo": 0.709276756335103,
+    "n": 40,
+    "score_vs_ref": 0.85
+   },
+   {
+    "budget": 160,
+    "hi": 0.9604204713173936,
+    "lo": 0.7694822477247771,
+    "n": 40,
+    "score_vs_ref": 0.9
+   }
+  ],
+  "length_hist": [
+   [
+    8,
+    2
+   ],
+   [
+    10,
+    4
+   ],
+   [
+    12,
+    4
+   ],
+   [
+    14,
+    10
+   ],
+   [
+    16,
+    2
+   ],
+   [
+    20,
+    6
+   ],
+   [
+    22,
+    2
+   ],
+   [
+    26,
+    4
+   ],
+   [
+    30,
+    2
+   ],
+   [
+    36,
+    4
+   ]
+  ],
+  "branching": {
+   "max": 17,
+   "mean": 10.493506493506494
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 3.341446071165522,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.50 (95% interval 0.39–0.61) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 90% of 40 games against 8 playouts (95% interval 77%–96%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.60 against 64 playouts over 40 games (95% interval 0.45–0.74); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.35 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "33% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.59."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 10.5 legal actions (maximum 17); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 19.2 plies on average (range 9–37)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "12 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 94% of 400 games by a rule, with a draw rate of 4%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 20.8 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.97 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "18243922209288905355",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:d1,d2",
+    "step:b5,b4",
+    "step:d2,e2",
+    "step:b4,b3",
+    "step:e2,d2",
+    "step:c5,b5",
+    "step:e1,e2",
+    "step:b5,c5",
+    "step:e2,e1",
+    "step:b3,b2",
+    "step:d2,d3",
+    "step:b2,b1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 1
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "cross",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "18243922209288905355",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:d1,d2",
+    "step:b5,b4",
+    "step:d2,e2",
+    "step:b4,b3",
+    "step:e2,d2",
+    "step:c5,b5",
+    "step:e1,e2",
+    "step:b5,c5",
+    "step:e2,e1",
+    "step:b3,b2",
+    "step:d2,d3",
+    "step:b2,b1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 1
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "cross",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "2588511135719003492",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:a1,a2",
+    "step:d5,d4",
+    "step:a2,b2",
+    "step:a5,a4",
+    "step:d1,d2",
+    "step:d4,d3",
+    "step:b2,b3",
+    "step:a4,a3",
+    "step:e1,d1",
+    "step:a3,a4",
+    "step:b3,c3",
+    "step:d3,d2",
+    "step:b1,a1",
+    "step:d2,d1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 2
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "cross",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

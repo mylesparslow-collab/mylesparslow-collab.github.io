@@ -1,0 +1,841 @@
+{
+ "card": {
+  "id": "g_25470be73c",
+  "name": "Squall Thorn",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "placement",
+   "hex-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 37 cells; a player wins as soon as their score reaches 12.",
+  "generation": 14,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_89bd3a01dd"
+  ],
+  "avg_length": 20.55,
+  "metrics": {
+   "balance": {
+    "value": 0.5,
+    "lo": 0.3361246371508475,
+    "hi": 0.7096934923846794,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.6698412698412698,
+    "lo": 0.3903055358570978,
+    "hi": 0.8864088719164456,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.4975669099756691,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.4502583979328165,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.49560394096486193
+   },
+   "replayability": {
+    "value": 0.6872589051745355,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 424,
+  "thumb_ply": 8
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place_near",
+    "label": "Place a stone next to your own",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "empty": [
+          "$at"
+         ]
+        },
+        {
+         "or": [
+          {
+           "eq": [
+            {
+             "count": [
+              {
+               "pieces": [
+                "me"
+               ]
+              }
+             ]
+            },
+            0
+           ]
+          },
+          {
+           "any": [
+            "$n",
+            {
+             "neighbors": [
+              "$at"
+             ]
+            },
+            {
+             "friendly": [
+              "$n"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 43
+  },
+  "meta": {
+   "description": "Synthesised placement game from primitive fragments: topo_hex_r3, piece_stone, act_place_near, trig_surround, cap_pieces, obj_score_goal, obj_board_full.",
+   "family": [
+    "placement",
+    "hex-grid"
+   ],
+   "id": "g_25470be73c",
+   "name": "Squall Thorn",
+   "players": 2,
+   "rules_text": "The board is a hexagon of 37 cells, 3 steps from centre to edge; every cell touches up to six others. On your turn, place one of your stones on an empty cell next to one of your own stones (your first stone may go anywhere). After each action, every enemy piece with at least 3 of your pieces around it is removed. The first player whose score reaches 12 wins. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the player with more pieces on the board wins (score: pieces on the board). Rule change: at the start of your turn you gain 1 tribute per 4 pieces you have; the first player with 10 tribute wins."
+  },
+  "objectives": [
+   {
+    "id": "score_goal",
+    "kind": "score_threshold",
+    "result": "win",
+    "threshold": 12
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   },
+   {
+    "id": "tribute_goal",
+    "kind": "resource_threshold",
+    "resource": "tribute",
+    "result": "win",
+    "threshold": 10
+   }
+  ],
+  "params": {
+   "surround_at": 3
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "X",
+     "o"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#e0632b",
+    "#7d8ea3"
+   ],
+   "names": [
+    "Ember",
+    "Slate"
+   ],
+   "resources": {
+    "tribute": {
+     "display": {
+      "kind": "number",
+      "label": "Tribute"
+     },
+     "initial": 0,
+     "max": 999
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "le": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "topology": {
+   "kind": "hex",
+   "radius": 3
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "remove": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#surround_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "surround",
+    "on": "after_action"
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "tribute",
+       "value": {
+        "div": [
+         {
+          "count": [
+           {
+            "pieces": [
+             "me"
+            ]
+           }
+          ]
+         },
+         4
+        ]
+       }
+      }
+     }
+    ],
+    "id": "tribute_flow",
+    "on": "turn_start",
+    "when": {
+     "gt": [
+      "turn",
+      0
+     ]
+    }
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place_near"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "46284fdc38df934614ef97ad4b76b41a24dd8dfb33372ffa39d502c0009d3135",
+ "rules_text": "Squall Thorn is a game for two players. The board is a hexagon of 37 cells, 7 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so d4 is the centre.\nThe players are Ember and Slate, in turn order. Ember moves first. The game uses one kind of piece, the stone. Each player starts with 0 tribute.\nOn your turn you take one action (Place near). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace near (place a stone next to your own): Choose a cell, provided it is empty and is such that the number of your pieces is 0 or at least one cell next to it holds one of your pieces. Then place a stone on the chosen cell.\n\nAutomatic effects:\nSurround: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 3: remove the piece on that cell.\nTribute flow: At the start of your turn, if the number of turns completed so far is more than 0, gain tribute equal to the number of your pieces divided by 4, rounded down.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nScore goal: a player wins as soon as their score reaches 12.\nBoard full: the game is drawn as soon as the number of cells that are empty is 0.\nTribute goal: a player wins as soon as they have at least 10 tribute.\nIf the game is still going when turn 43 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "mutation",
+  "operator": "change_resource_flow",
+  "model_id": null,
+  "prompt": null,
+  "seed": 620382343,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    60,
+    20
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.25,
+   "lo": 0.6451532538076603,
+   "hi": 0.8319376814245762,
+   "score": 0.75
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.7,
+    "b": "random",
+    "hi": 0.8192515477025346,
+    "lo": 0.5456998118185508,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.925,
+    "b": "random",
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.8,
+    "b": "greedy",
+    "hi": 0.8950001027456229,
+    "lo": 0.6524269365360051,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.7577702083276672,
+    "lo": 0.4703243913730111,
+    "n": 40,
+    "score_vs_ref": 0.625
+   },
+   {
+    "budget": 64,
+    "hi": 0.8389198375233266,
+    "lo": 0.5716504419378944,
+    "n": 40,
+    "score_vs_ref": 0.725
+   },
+   {
+    "budget": 160,
+    "hi": 0.9604204713173936,
+    "lo": 0.7694822477247771,
+    "n": 40,
+    "score_vs_ref": 0.9
+   }
+  ],
+  "length_hist": [
+   [
+    20,
+    32
+   ],
+   [
+    22,
+    8
+   ]
+  ],
+  "branching": {
+   "max": 37,
+   "mean": 9.715328467153284
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.321928094887363,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.75 (95% interval 0.65–0.83) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 90% of 40 games against 8 playouts (95% interval 77%–96%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.62 against 64 playouts over 40 games (95% interval 0.47–0.76); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.93 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.80 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "33% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.31."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 9.7 legal actions (maximum 37); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 20.6 plies on average (range 20–23)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "20 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 29.0 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.70 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8903662917651439405",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:e3",
+    "place_near:a4",
+    "place_near:f2",
+    "place_near:b4",
+    "place_near:e4",
+    "place_near:c4",
+    "place_near:f1",
+    "place_near:a5",
+    "place_near:f3",
+    "place_near:c5",
+    "place_near:e5",
+    "place_near:c3",
+    "place_near:g3",
+    "place_near:c6",
+    "place_near:d6",
+    "place_near:c7",
+    "place_near:f4",
+    "place_near:b7",
+    "place_near:g1",
+    "place_near:d4"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 10
+     },
+     {
+      "result": "loss",
+      "score": 10
+     }
+    ],
+    "reason": "tribute_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8903662917651439405",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:e3",
+    "place_near:a4",
+    "place_near:f2",
+    "place_near:b4",
+    "place_near:e4",
+    "place_near:c4",
+    "place_near:f1",
+    "place_near:a5",
+    "place_near:f3",
+    "place_near:c5",
+    "place_near:e5",
+    "place_near:c3",
+    "place_near:g3",
+    "place_near:c6",
+    "place_near:d6",
+    "place_near:c7",
+    "place_near:f4",
+    "place_near:b7",
+    "place_near:g1",
+    "place_near:d4"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 10
+     },
+     {
+      "result": "loss",
+      "score": 10
+     }
+    ],
+    "reason": "tribute_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "13263012138584539754",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:a5",
+    "place_near:c6",
+    "place_near:a6",
+    "place_near:d6",
+    "place_near:a4",
+    "place_near:c5",
+    "place_near:b4",
+    "place_near:b7",
+    "place_near:c3",
+    "place_near:a7",
+    "place_near:b3",
+    "place_near:c4",
+    "place_near:b5",
+    "place_near:d4",
+    "place_near:d3",
+    "place_near:e6",
+    "place_near:c2",
+    "place_near:c4",
+    "place_near:e3",
+    "place_near:e4"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 10
+     },
+     {
+      "result": "loss",
+      "score": 8
+     }
+    ],
+    "reason": "tribute_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_89bd3a01dd"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a hexagon of 37 cells, 3 steps from centre to edge; every cell touches up to six others. On your turn, place one of your stones on an empty cell next to one of your own stones (your first stone may go anywhere). After each action, every enemy piece with at least 3 of your pieces around it is removed. The first player whose score reaches 12 wins. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the player with more pieces on the board wins (score: pieces on the board).",
+    "after": "The board is a hexagon of 37 cells, 3 steps from centre to edge; every cell touches up to six others. On your turn, place one of your stones on an empty cell next to one of your own stones (your first stone may go anywhere). After each action, every enemy piece with at least 3 of your pieces around it is removed. The first player whose score reaches 12 wins. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the player with more pieces on the board wins (score: pieces on the board). Rule change: at the start of your turn you gain 1 tribute per 4 pieces you have; the first player with 10 tribute wins."
+   },
+   {
+    "op": "add",
+    "path": "/objectives/2",
+    "after": {
+     "id": "tribute_goal",
+     "kind": "resource_threshold",
+     "resource": "tribute",
+     "result": "win",
+     "threshold": 10
+    }
+   },
+   {
+    "op": "add",
+    "path": "/players/resources",
+    "after": {
+     "tribute": {
+      "display": {
+       "kind": "number",
+       "label": "Tribute"
+      },
+      "initial": 0,
+      "max": 999
+     }
+    }
+   },
+   {
+    "op": "add",
+    "path": "/triggers/1",
+    "after": {
+     "effects": [
+      {
+       "add_res": {
+        "res": "tribute",
+        "value": {
+         "div": [
+          {
+           "count": [
+            {
+             "pieces": [
+              "me"
+             ]
+            }
+           ]
+          },
+          4
+         ]
+        }
+       }
+      }
+     ],
+     "id": "tribute_flow",
+     "on": "turn_start",
+     "when": {
+      "gt": [
+       "turn",
+       0
+      ]
+     }
+    }
+   }
+  ]
+ }
+}

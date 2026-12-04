@@ -1,0 +1,1353 @@
+{
+ "card": {
+  "id": "g_e395355c49",
+  "name": "Omen-Dra",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "square-grid",
+   "graph",
+   "crossover"
+  ],
+  "players": 2,
+  "summary": "Played on a 6 by 5 grid of squares; a player wins as soon as they have no runners left on the board.",
+  "generation": 14,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_fd779dc3a9"
+  ],
+  "avg_length": 121.55,
+  "metrics": {
+   "balance": {
+    "value": 0.8,
+    "lo": 0.5992365519174188,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.9791666666666667,
+    "lo": 0.872426602755114,
+    "hi": 1.0,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.5,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.2603867848509267,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.6310903129772741
+   },
+   "replayability": {
+    "value": 0.4872812354852204,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 619,
+  "thumb_ply": 49
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "slide",
+    "label": "Slide a runner in a straight line",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "runner"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "union": [
+        {
+         "union": [
+          {
+           "ray": [
+            "$from",
+            1,
+            0,
+            8
+           ]
+          },
+          {
+           "ray": [
+            "$from",
+            -1,
+            0,
+            8
+           ]
+          }
+         ]
+        },
+        {
+         "union": [
+          {
+           "ray": [
+            "$from",
+            0,
+            1,
+            8
+           ]
+          },
+          {
+           "ray": [
+            "$from",
+            0,
+            -1,
+            8
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "not": [
+        {
+         "friendly": [
+          "$to"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin_b",
+       "value": "#work_gain_b"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Crossover: board and movement from Galiawake, economy and goals from Ularilgate.",
+   "family": [
+    "movement",
+    "square-grid",
+    "graph",
+    "crossover"
+   ],
+   "id": "g_e395355c49",
+   "name": "Omen-Dra",
+   "players": 2,
+   "rules_text": "The board is a 6 by 5 square grid. On your turn in the 'main' step you take one action: Slide a runner in a straight line, then in the 'economy' step you take one action (or pass): Work for coin. Automatic effects: flip adjacent, surround. Game-ending rules: wiped out (eliminate, result win); coin goal (resource threshold, result win). At the turn limit the game is drawn. Rule change: a player with no legal action loses."
+  },
+  "objectives": [
+   {
+    "id": "wiped_out",
+    "kind": "eliminate",
+    "piece": "runner",
+    "result": "win"
+   },
+   {
+    "id": "coin_goal",
+    "kind": "resource_threshold",
+    "resource": "coin_b",
+    "result": "win",
+    "threshold": "#coin_goal_b"
+   }
+  ],
+  "params": {
+   "coin_goal": 25,
+   "coin_goal_b": 30,
+   "flip_at": 2,
+   "persuade_cost": 2,
+   "surround_at": 3,
+   "work_gain": 2,
+   "work_gain_b": 1
+  },
+  "pieces": {
+   "runner": {
+    "glyphs": [
+     "R",
+     "r"
+    ],
+    "label": "Runner"
+   }
+  },
+  "players": {
+   "colors": [
+    "#b84a62",
+    "#5b6770"
+   ],
+   "names": [
+    "Rose",
+    "Iron"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    },
+    "coin_b": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 3,
+     "max": 999
+    },
+    "solace": {
+     "display": {
+      "kind": "number",
+      "label": "Solace"
+     },
+     "initial": 0,
+     "max": 99
+    }
+   },
+   "zones": {
+    "captured": {
+     "display": {
+      "kind": "number",
+      "label": "Captured"
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        5
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@edge_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@edge_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "edge_runner"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "adjacency": 8,
+   "height": 5,
+   "kind": "square",
+   "width": 6
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "transform": {
+          "at": "$c",
+          "owner": "me"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#flip_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "flip_adjacent",
+    "on": "after_action"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "remove": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#surround_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "surround",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "slide"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "work"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "647ff75cfd705ebb55fedf2197104300b7ffd42fec4a848d15c67fc113c9b728",
+ "rules_text": "Omen-Dra is a game for two players. The board is a 6 by 5 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their eight surrounding squares, diagonals included.\nThe players are Rose and Iron, in turn order. Rose moves first. The game uses one kind of piece, the runner. Each player starts with 12 runners. Rose's runners fill the bottom two rows. Iron's runners fill the top two rows. Each player starts with 4 coin, 3 coin, and 0 solace. Each player has a captured pile, empty at the start.\nA turn has two steps, played in order. First, in the main step, take one action (Slide). Last, in the economy step, take one action (Work) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nSlide (slide a runner in a straight line): Choose a starting cell: one of your runners. Choose a destination: one of the cells to the right from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells to the left from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells up from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells down from the starting cell, up to 8 steps away, stopping at the first piece (which is included), provided it does not hold one of your pieces. Then move the piece on the starting cell to the destination, capturing any piece already there (it goes to your captured pile).\nWork (work for coin): Gain 1 coin.\n\nAutomatic effects:\nFlip adjacent: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 2: give the piece on that cell to you.\nSurround: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 3: remove the piece on that cell.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nWiped out: a player wins as soon as they have no runners left on the board.\nCoin goal: a player wins as soon as they have at least 30 coin.\nIf the game is still going when turn 100 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "mutation",
+  "operator": "change_turn_structure",
+  "model_id": null,
+  "prompt": null,
+  "seed": 157687876,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    48,
+    32
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.09999999999999998,
+   "lo": 0.49045465005160405,
+   "hi": 0.7003817240412906,
+   "score": 0.6
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.15,
+    "b": "random",
+    "hi": 0.290723243664897,
+    "lo": 0.07061187717320358,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "greedy",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8675491449012278,
+    "lo": 0.6114495144701966,
+    "n": 40,
+    "score_vs_ref": 0.7625
+   },
+   {
+    "budget": 64,
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40,
+    "score_vs_ref": 0.925
+   },
+   {
+    "budget": 160,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   }
+  ],
+  "length_hist": [
+   [
+    50,
+    4
+   ],
+   [
+    60,
+    2
+   ],
+   [
+    70,
+    4
+   ],
+   [
+    80,
+    6
+   ],
+   [
+    90,
+    2
+   ],
+   [
+    100,
+    2
+   ],
+   [
+    120,
+    2
+   ],
+   [
+    130,
+    2
+   ],
+   [
+    150,
+    4
+   ],
+   [
+    160,
+    2
+   ],
+   [
+    170,
+    4
+   ],
+   [
+    180,
+    2
+   ],
+   [
+    190,
+    4
+   ]
+  ],
+  "branching": {
+   "max": 44,
+   "mean": 12.213492389962978
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 3.3464393446710154,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.60 (95% interval 0.49–0.70) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 100% of 40 games against 8 playouts (95% interval 91%–100%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.97 against 64 playouts over 40 games (95% interval 0.87–1.00); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "8% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.20."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 12.2 legal actions (maximum 44); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 121.5 plies on average (range 53–199)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "11 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 99% of 400 games by a rule, with a draw rate of 1%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 46.5 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.15 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "12589395031026954346",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "slide:d2,d4",
+    "work",
+    "slide:b4,b2",
+    "pass",
+    "slide:e2,e3",
+    "work",
+    "slide:a4,a3",
+    "work",
+    "slide:b2,b4",
+    "work",
+    "slide:e3,c3",
+    "pass",
+    "slide:f2,f3",
+    "work",
+    "slide:c3,f3",
+    "work",
+    "slide:a2,b2",
+    "work",
+    "slide:b4,b2",
+    "work",
+    "slide:a3,f3",
+    "work",
+    "slide:c4,c2",
+    "work",
+    "slide:b2,c2",
+    "pass",
+    "slide:e4,e1",
+    "pass",
+    "slide:b1,b2",
+    "work",
+    "slide:e5,e2",
+    "pass",
+    "slide:b2,b4",
+    "pass",
+    "slide:d4,d2",
+    "pass",
+    "slide:c1,b1",
+    "pass",
+    "slide:b4,b3",
+    "work",
+    "slide:c2,c4",
+    "work",
+    "slide:b3,b1",
+    "pass",
+    "slide:e2,e4",
+    "work",
+    "slide:c4,e4",
+    "pass",
+    "slide:a1,a4",
+    "pass",
+    "slide:b5,b2",
+    "pass",
+    "slide:e1,e3",
+    "work",
+    "slide:c5,c2",
+    "pass",
+    "slide:d2,c2",
+    "pass",
+    "slide:b1,a1",
+    "work",
+    "slide:a4,b4",
+    "work",
+    "slide:d5,c5",
+    "work",
+    "slide:c2,b2",
+    "pass",
+    "slide:e3,e2",
+    "pass",
+    "slide:d1,d3",
+    "work",
+    "slide:e4,e2",
+    "work",
+    "slide:f1,e1",
+    "work",
+    "slide:f5,e5",
+    "pass",
+    "slide:e2,f2",
+    "work",
+    "slide:a1,c1",
+    "work",
+    "slide:e1,c1",
+    "work",
+    "slide:b4,e4",
+    "work",
+    "slide:c1,c5",
+    "pass",
+    "slide:a5,b5",
+    "work",
+    "slide:d3,b3",
+    "pass",
+    "slide:f3,f2",
+    "pass",
+    "slide:b3,f3",
+    "work",
+    "slide:f2,f3",
+    "work",
+    "slide:b2,b5",
+    "pass",
+    "slide:e4,e1",
+    "work",
+    "slide:b5,a5",
+    "work",
+    "slide:f4,b4",
+    "pass",
+    "slide:a5,a2",
+    "work",
+    "slide:f3,b3",
+    "work",
+    "slide:a2,c2",
+    "pass",
+    "slide:e1,e3",
+    "work",
+    "slide:c2,e2",
+    "pass",
+    "slide:b4,c4",
+    "work",
+    "slide:e2,c2",
+    "pass",
+    "slide:c4,d4",
+    "work",
+    "slide:c2,d2",
+    "work",
+    "slide:e3,e2",
+    "work",
+    "slide:c5,d5",
+    "pass",
+    "slide:d4,b4",
+    "work",
+    "slide:d2,c2",
+    "work",
+    "slide:e5,e3",
+    "work",
+    "slide:c2,e2",
+    "work",
+    "slide:e3,c3",
+    "work",
+    "slide:d5,c5",
+    "work",
+    "slide:b4,a4",
+    "work",
+    "slide:e2,c2",
+    "work",
+    "slide:a4,c4",
+    "work",
+    "slide:c5,b5",
+    "work",
+    "slide:b3,b1",
+    "work",
+    "slide:b5,b3",
+    "work",
+    "slide:c2,e2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "wiped_out",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "12589395031026954346",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "slide:d2,d4",
+    "work",
+    "slide:b4,b2",
+    "pass",
+    "slide:e2,e3",
+    "work",
+    "slide:a4,a3",
+    "work",
+    "slide:b2,b4",
+    "work",
+    "slide:e3,c3",
+    "pass",
+    "slide:f2,f3",
+    "work",
+    "slide:c3,f3",
+    "work",
+    "slide:a2,b2",
+    "work",
+    "slide:b4,b2",
+    "work",
+    "slide:a3,f3",
+    "work",
+    "slide:c4,c2",
+    "work",
+    "slide:b2,c2",
+    "pass",
+    "slide:e4,e1",
+    "pass",
+    "slide:b1,b2",
+    "work",
+    "slide:e5,e2",
+    "pass",
+    "slide:b2,b4",
+    "pass",
+    "slide:d4,d2",
+    "pass",
+    "slide:c1,b1",
+    "pass",
+    "slide:b4,b3",
+    "work",
+    "slide:c2,c4",
+    "work",
+    "slide:b3,b1",
+    "pass",
+    "slide:e2,e4",
+    "work",
+    "slide:c4,e4",
+    "pass",
+    "slide:a1,a4",
+    "pass",
+    "slide:b5,b2",
+    "pass",
+    "slide:e1,e3",
+    "work",
+    "slide:c5,c2",
+    "pass",
+    "slide:d2,c2",
+    "pass",
+    "slide:b1,a1",
+    "work",
+    "slide:a4,b4",
+    "work",
+    "slide:d5,c5",
+    "work",
+    "slide:c2,b2",
+    "pass",
+    "slide:e3,e2",
+    "pass",
+    "slide:d1,d3",
+    "work",
+    "slide:e4,e2",
+    "work",
+    "slide:f1,e1",
+    "work",
+    "slide:f5,e5",
+    "pass",
+    "slide:e2,f2",
+    "work",
+    "slide:a1,c1",
+    "work",
+    "slide:e1,c1",
+    "work",
+    "slide:b4,e4",
+    "work",
+    "slide:c1,c5",
+    "pass",
+    "slide:a5,b5",
+    "work",
+    "slide:d3,b3",
+    "pass",
+    "slide:f3,f2",
+    "pass",
+    "slide:b3,f3",
+    "work",
+    "slide:f2,f3",
+    "work",
+    "slide:b2,b5",
+    "pass",
+    "slide:e4,e1",
+    "work",
+    "slide:b5,a5",
+    "work",
+    "slide:f4,b4",
+    "pass",
+    "slide:a5,a2",
+    "work",
+    "slide:f3,b3",
+    "work",
+    "slide:a2,c2",
+    "pass",
+    "slide:e1,e3",
+    "work",
+    "slide:c2,e2",
+    "pass",
+    "slide:b4,c4",
+    "work",
+    "slide:e2,c2",
+    "pass",
+    "slide:c4,d4",
+    "work",
+    "slide:c2,d2",
+    "work",
+    "slide:e3,e2",
+    "work",
+    "slide:c5,d5",
+    "pass",
+    "slide:d4,b4",
+    "work",
+    "slide:d2,c2",
+    "work",
+    "slide:e5,e3",
+    "work",
+    "slide:c2,e2",
+    "work",
+    "slide:e3,c3",
+    "work",
+    "slide:d5,c5",
+    "work",
+    "slide:b4,a4",
+    "work",
+    "slide:e2,c2",
+    "work",
+    "slide:a4,c4",
+    "work",
+    "slide:c5,b5",
+    "work",
+    "slide:b3,b1",
+    "work",
+    "slide:b5,b3",
+    "work",
+    "slide:c2,e2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "wiped_out",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "13025945710525008573",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "slide:f2,f3",
+    "pass",
+    "slide:c4,c2",
+    "pass",
+    "slide:b2,b4",
+    "work",
+    "slide:c5,c3",
+    "pass",
+    "slide:f1,f3",
+    "pass",
+    "slide:d4,d2",
+    "pass",
+    "slide:a2,b2",
+    "work",
+    "slide:f3,f1",
+    "work",
+    "slide:c3,c5",
+    "work",
+    "slide:a4,a2",
+    "work",
+    "slide:d2,d4",
+    "work",
+    "slide:b4,c4",
+    "pass",
+    "slide:a2,a3",
+    "work",
+    "slide:c4,c3",
+    "pass",
+    "slide:e2,e3",
+    "pass",
+    "slide:b5,b2",
+    "work",
+    "slide:e1,e3",
+    "pass",
+    "slide:f4,f2",
+    "work",
+    "slide:d1,d3",
+    "work",
+    "slide:f2,f3",
+    "pass",
+    "slide:c3,c5",
+    "pass",
+    "slide:e3,e1",
+    "work",
+    "slide:c2,c4",
+    "work",
+    "slide:c5,c4",
+    "work",
+    "slide:f1,f2",
+    "work",
+    "slide:d3,d2",
+    "pass",
+    "slide:b2,d2",
+    "work",
+    "slide:e1,d1",
+    "pass",
+    "slide:d2,f2",
+    "work",
+    "slide:f3,d3",
+    "work",
+    "slide:f2,f1",
+    "work",
+    "slide:d3,b3",
+    "work",
+    "slide:f1,d1",
+    "work",
+    "slide:d4,d2",
+    "pass",
+    "slide:c1,c3",
+    "pass",
+    "slide:e4,e3",
+    "pass",
+    "slide:c3,c4",
+    "pass",
+    "slide:a5,a4",
+    "work",
+    "slide:a3,a2",
+    "pass",
+    "slide:a4,a3",
+    "work",
+    "slide:d1,e1",
+    "work",
+    "slide:d5,a5",
+    "pass",
+    "slide:d2,d5",
+    "pass",
+    "slide:e3,e2",
+    "pass",
+    "slide:d5,b5",
+    "pass",
+    "slide:a5,a4",
+    "work",
+    "slide:a2,b2",
+    "work",
+    "slide:e5,d5",
+    "pass",
+    "slide:c4,d4",
+    "work",
+    "slide:e2,d2",
+    "pass",
+    "slide:a4,b4",
+    "work",
+    "slide:d5,d4",
+    "work",
+    "slide:e1,e5",
+    "pass",
+    "slide:f5,f1",
+    "pass",
+    "slide:b4,d4",
+    "pass",
+    "slide:d2,c2",
+    "pass",
+    "slide:a3,a5",
+    "pass",
+    "slide:f1,f3",
+    "work",
+    "slide:d4,d3",
+    "work",
+    "slide:f3,e3",
+    "pass",
+    "slide:d3,c3",
+    "pass",
+    "slide:e3,c3",
+    "work",
+    "slide:b5,c5"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "wiped_out",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_fd779dc3a9",
+   "g_66fbd741f2",
+   "g_d88c6af87e",
+   "g_83bea90c43",
+   "g_b9509ab909",
+   "g_64733b44a9",
+   "g_c4c7e3aae8",
+   "g_1aa3aea79a",
+   "g_0ce4f25d88",
+   "g_8fd09722af"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a 6 by 5 square grid. On your turn in the 'main' step you take one action: Slide a runner in a straight line, then in the 'economy' step you take one action (or pass): Work for coin. Automatic effects: flip adjacent, surround. Game-ending rules: wiped out (eliminate, result win); coin goal (resource threshold, result win). At the turn limit the game is drawn.",
+    "after": "The board is a 6 by 5 square grid. On your turn in the 'main' step you take one action: Slide a runner in a straight line, then in the 'economy' step you take one action (or pass): Work for coin. Automatic effects: flip adjacent, surround. Game-ending rules: wiped out (eliminate, result win); coin goal (resource threshold, result win). At the turn limit the game is drawn. Rule change: a player with no legal action loses."
+   },
+   {
+    "op": "replace",
+    "path": "/turn/on_no_moves",
+    "before": "pass",
+    "after": "lose"
+   }
+  ]
+ }
+}

@@ -1,0 +1,1073 @@
+{
+ "card": {
+  "id": "g_4537b86382",
+  "name": "Ularspire",
+  "status": "CURATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "square-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a 5 by 5 grid of squares; a player wins as soon as one of their walkers stands on the top row for Rose and the bottom row for Iron.",
+  "generation": 13,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_98364a7b50"
+  ],
+  "avg_length": 35.45,
+  "metrics": {
+   "balance": {
+    "value": 0.85,
+    "lo": 0.6451312357920356,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.8630952380952381,
+    "lo": 0.5699193090792158,
+    "hi": 0.9973618660769825,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.7616361071932299,
+    "n": 20
+   },
+   "novelty": {
+    "value": 0.3117733061710944,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5540452402325832
+   },
+   "replayability": {
+    "value": 0.39623683583961417,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 815,
+  "thumb_ply": 14
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "strike",
+    "label": "Step to an adjacent cell, capturing an enemy there",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "not": [
+        {
+         "friendly": [
+          "$to"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "let": {
+       "do": [
+        {
+         "transform": {
+          "at": "$b",
+          "owner": "me"
+         }
+        },
+        {
+         "transform": {
+          "at": "$a",
+          "owner": "$o"
+         }
+        }
+       ],
+       "value": {
+        "owner": [
+         "$b"
+        ]
+       },
+       "var": "$o"
+      }
+     }
+    ],
+    "id": "swap",
+    "label": "Trade places with an adjacent enemy walker",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "a",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$a"
+       ]
+      },
+      "name": "b",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$b"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "cost": {
+     "coin": "#persuade_cost"
+    },
+    "effects": [
+     {
+      "transform": {
+       "at": "$to",
+       "owner": "me"
+      }
+     }
+    ],
+    "id": "persuade",
+    "label": "Pay to turn an adjacent enemy piece",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Synthesised movement game from primitive fragments: topo_square_5x5_a4, piece_walker, setup_rows_walker, act_strike, act_swap, trig_flip_adjacent, cap_draw, obj_reach_walker, obj_eliminate_walker.",
+   "family": [
+    "movement",
+    "square-grid"
+   ],
+   "id": "g_4537b86382",
+   "name": "Ularspire",
+   "players": 2,
+   "rules_text": "The board is a 5 by 5 grid of squares; cells touch orthogonally. Each player starts with walkers filling the cells nearest their own side. On your turn, move one of your walkers to an adjacent cell that is empty or holds an enemy walker, which is captured. Instead of stepping you may trade places between one of your walkers and an adjacent enemy walker. After each action, every enemy piece with at least 2 of your pieces around it changes sides and becomes yours. You win at once when one of your walkers reaches the far edge of the board (player 1 the bottom row, player 2 the top). A player with no walkers left on the board loses. If nobody has won when the turn limit is reached, the game is drawn. Rule change: inverted goal: a player who has no walkers left on the board wins the game. Rule change: New rule: Once per turn you may pay 4 coin to convert an enemy piece next to one of yours so it becomes yours."
+  },
+  "objectives": [
+   {
+    "id": "crossing",
+    "kind": "reach",
+    "piece": "walker",
+    "regions": [
+     "edge_b",
+     "edge_a"
+    ],
+    "result": "win"
+   },
+   {
+    "id": "wiped_out",
+    "kind": "eliminate",
+    "piece": "walker",
+    "result": "win"
+   }
+  ],
+  "params": {
+   "flip_at": 2,
+   "persuade_cost": 4
+  },
+  "pieces": {
+   "walker": {
+    "glyphs": [
+     "W",
+     "w"
+    ],
+    "label": "Walker"
+   }
+  },
+  "players": {
+   "colors": [
+    "#b84a62",
+    "#5b6770"
+   ],
+   "names": [
+    "Rose",
+    "Iron"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 3,
+     "max": 999
+    }
+   },
+   "zones": {
+    "captured": {
+     "display": {
+      "kind": "number",
+      "label": "Captured"
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "adjacency": 4,
+   "height": 5,
+   "kind": "square",
+   "width": 5
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "transform": {
+          "at": "$c",
+          "owner": "me"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#flip_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "flip_adjacent",
+    "on": "after_action"
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": 1
+      }
+     }
+    ],
+    "id": "stipend",
+    "on": "turn_start"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "strike",
+      "swap"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "165cabe89091fd92041131d2f90f03bd5a18281f333eb6caee4c2d82b6408053",
+ "rules_text": "Ularspire is a game for two players. The board is a 5 by 5 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their four neighbours that share a side. The edge b region is the top row. The edge a region is the bottom row.\nThe players are Rose and Iron, in turn order. Rose moves first. The game uses one kind of piece, the walker. Each player starts with 10 walkers. Rose's walkers fill the bottom two rows. Iron's walkers fill the top two rows. Each player starts with 3 coin. Each player has a captured pile, empty at the start.\nA turn has two steps, played in order. First, in the main step, take one action (Strike or Swap). Last, in the economy step, take one action (Persuade) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nStrike (step to an adjacent cell, capturing an enemy there): Choose a starting cell: one of your walkers. Choose a destination: one of the cells next to the starting cell, provided it does not hold one of your pieces. Then move the piece on the starting cell to the destination, capturing any piece already there (it goes to your captured pile).\nSwap (trade places with an adjacent enemy walker): Choose a a: one of your walkers. Choose a b: one of the cells next to the chosen a, provided it holds an enemy piece. Then give the piece on the chosen b to you, then give the piece on the chosen a to (the owner of the piece on the chosen b).\nPersuade (pay to turn an adjacent enemy piece): Choose a starting cell: one of your pieces. Choose a destination: one of the cells next to the starting cell, provided it holds an enemy piece. It costs 4 coin. Then give the piece on the destination to you.\n\nAutomatic effects:\nFlip adjacent: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 2: give the piece on that cell to you.\nStipend: At the start of your turn, gain 1 coin.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCrossing: a player wins as soon as one of their walkers stands on the top row for Rose and the bottom row for Iron.\nWiped out: a player wins as soon as they have no walkers left on the board.\nIf the game is still going when turn 100 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "mutation",
+  "operator": "add_rule",
+  "model_id": null,
+  "prompt": null,
+  "seed": 81730160,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    34,
+    46
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": -0.07500000000000001,
+   "lo": 0.3225656178960178,
+   "hi": 0.5343071015343114,
+   "score": 0.425
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.95,
+    "b": "random",
+    "hi": 0.9861793326138516,
+    "lo": 0.8349612263085903,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.2,
+    "b": "greedy",
+    "hi": 0.34757306346399497,
+    "lo": 0.10499989725437706,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8389198375233266,
+    "lo": 0.5716504419378944,
+    "n": 40,
+    "score_vs_ref": 0.725
+   },
+   {
+    "budget": 64,
+    "hi": 0.9125458625396408,
+    "lo": 0.6805000966821229,
+    "n": 40,
+    "score_vs_ref": 0.825
+   },
+   {
+    "budget": 160,
+    "hi": 0.9861793326138516,
+    "lo": 0.8349612263085903,
+    "n": 40,
+    "score_vs_ref": 0.95
+   }
+  ],
+  "length_hist": [
+   [
+    8,
+    4
+   ],
+   [
+    16,
+    10
+   ],
+   [
+    20,
+    2
+   ],
+   [
+    24,
+    2
+   ],
+   [
+    28,
+    2
+   ],
+   [
+    32,
+    2
+   ],
+   [
+    36,
+    2
+   ],
+   [
+    44,
+    4
+   ],
+   [
+    52,
+    4
+   ],
+   [
+    56,
+    4
+   ],
+   [
+    68,
+    2
+   ],
+   [
+    72,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 18,
+   "mean": 5.9365303244005645
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 2.708694969562842,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.42 (95% interval 0.32–0.53) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 95% of 40 games against 8 playouts (95% interval 83%–99%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.75 against 64 playouts over 40 games (95% interval 0.60–0.86); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.20 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "40% of 20 sampled positions have one clearly best move; mean value spread between best and worst move is 0.52."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 5.9 legal actions (maximum 18); 24% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 35.5 plies on average (range 8–75)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "8 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 47.1 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.95 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "3163156361656199246",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike:e2,e3",
+    "persuade:e3,e4",
+    "swap:d4,e4",
+    "persuade:e4,e3",
+    "strike:d2,e2",
+    "pass",
+    "strike:d4,d3",
+    "pass",
+    "strike:c2,d2",
+    "pass",
+    "strike:d3,d4",
+    "pass",
+    "swap:e2,e3",
+    "pass",
+    "strike:e4,e3",
+    "pass",
+    "strike:e2,e3",
+    "pass",
+    "strike:e5,e4",
+    "persuade:e4,e3",
+    "strike:b2,c2",
+    "pass",
+    "strike:a4,a3",
+    "pass",
+    "swap:a2,a3",
+    "pass",
+    "strike:d4,d3",
+    "pass",
+    "strike:d2,d3",
+    "persuade:d3,e3",
+    "strike:e4,d4",
+    "pass",
+    "strike:d3,c3",
+    "pass",
+    "strike:b4,a4",
+    "persuade:a4,a3",
+    "strike:b1,b2",
+    "pass",
+    "swap:c4,c3",
+    "pass",
+    "strike:b2,b3",
+    "pass",
+    "swap:c4,c3",
+    "pass",
+    "strike:a3,a4",
+    "persuade:a4,a5"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "3163156361656199246",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike:e2,e3",
+    "persuade:e3,e4",
+    "swap:d4,e4",
+    "persuade:e4,e3",
+    "strike:d2,e2",
+    "pass",
+    "strike:d4,d3",
+    "pass",
+    "strike:c2,d2",
+    "pass",
+    "strike:d3,d4",
+    "pass",
+    "swap:e2,e3",
+    "pass",
+    "strike:e4,e3",
+    "pass",
+    "strike:e2,e3",
+    "pass",
+    "strike:e5,e4",
+    "persuade:e4,e3",
+    "strike:b2,c2",
+    "pass",
+    "strike:a4,a3",
+    "pass",
+    "swap:a2,a3",
+    "pass",
+    "strike:d4,d3",
+    "pass",
+    "strike:d2,d3",
+    "persuade:d3,e3",
+    "strike:e4,d4",
+    "pass",
+    "strike:d3,c3",
+    "pass",
+    "strike:b4,a4",
+    "persuade:a4,a3",
+    "strike:b1,b2",
+    "pass",
+    "swap:c4,c3",
+    "pass",
+    "strike:b2,b3",
+    "pass",
+    "swap:c4,c3",
+    "pass",
+    "strike:a3,a4",
+    "persuade:a4,a5"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "15366274998704648215",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike:a2,a3",
+    "persuade:a3,a4",
+    "swap:a5,a4",
+    "pass",
+    "strike:a3,b3",
+    "pass",
+    "strike:a4,a3",
+    "persuade:b3,b2",
+    "swap:b1,b2",
+    "pass",
+    "swap:b3,b2",
+    "pass",
+    "strike:e2,e3",
+    "pass",
+    "strike:c4,c3",
+    "pass",
+    "swap:c2,c3",
+    "persuade:b3,a3",
+    "swap:e4,e3",
+    "pass",
+    "strike:a3,a2",
+    "pass",
+    "swap:b4,b3",
+    "pass",
+    "swap:c3,b3",
+    "pass",
+    "swap:b4,b3",
+    "pass",
+    "strike:a2,a3",
+    "pass",
+    "swap:b4,b3",
+    "pass",
+    "strike:c3,c4",
+    "persuade:c4,c5"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_98364a7b50",
+   "g_1bcec6eb34"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "add",
+    "path": "/actions/2",
+    "after": {
+     "cost": {
+      "coin": "#persuade_cost"
+     },
+     "effects": [
+      {
+       "transform": {
+        "at": "$to",
+        "owner": "me"
+       }
+      }
+     ],
+     "id": "persuade",
+     "label": "Pay to turn an adjacent enemy piece",
+     "params": [
+      {
+       "in": {
+        "pieces": [
+         "me"
+        ]
+       },
+       "name": "from",
+       "type": "cell"
+      },
+      {
+       "in": {
+        "neighbors": [
+         "$from"
+        ]
+       },
+       "name": "to",
+       "type": "cell",
+       "where": {
+        "enemy": [
+         "$to"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a 5 by 5 grid of squares; cells touch orthogonally. Each player starts with walkers filling the cells nearest their own side. On your turn, move one of your walkers to an adjacent cell that is empty or holds an enemy walker, which is captured. Instead of stepping you may trade places between one of your walkers and an adjacent enemy walker. After each action, every enemy piece with at least 2 of your pieces around it changes sides and becomes yours. You win at once when one of your walkers reaches the far edge of the board (player 1 the bottom row, player 2 the top). A player with no walkers left on the board loses. If nobody has won when the turn limit is reached, the game is drawn. Rule change: inverted goal: a player who has no walkers left on the board wins the game.",
+    "after": "The board is a 5 by 5 grid of squares; cells touch orthogonally. Each player starts with walkers filling the cells nearest their own side. On your turn, move one of your walkers to an adjacent cell that is empty or holds an enemy walker, which is captured. Instead of stepping you may trade places between one of your walkers and an adjacent enemy walker. After each action, every enemy piece with at least 2 of your pieces around it changes sides and becomes yours. You win at once when one of your walkers reaches the far edge of the board (player 1 the bottom row, player 2 the top). A player with no walkers left on the board loses. If nobody has won when the turn limit is reached, the game is drawn. Rule change: inverted goal: a player who has no walkers left on the board wins the game. Rule change: New rule: Once per turn you may pay 4 coin to convert an enemy piece next to one of yours so it becomes yours."
+   },
+   {
+    "op": "add",
+    "path": "/params/persuade_cost",
+    "after": 4
+   },
+   {
+    "op": "add",
+    "path": "/players/resources",
+    "after": {
+     "coin": {
+      "display": {
+       "kind": "number",
+       "label": "Coin"
+      },
+      "initial": 3,
+      "max": 999
+     }
+    }
+   },
+   {
+    "op": "add",
+    "path": "/triggers/1",
+    "after": {
+     "effects": [
+      {
+       "add_res": {
+        "res": "coin",
+        "value": 1
+       }
+      }
+     ],
+     "id": "stipend",
+     "on": "turn_start"
+    }
+   },
+   {
+    "op": "add",
+    "path": "/turn/phases/1",
+    "after": {
+     "actions": [
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   }
+  ]
+ }
+}

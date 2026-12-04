@@ -1,0 +1,861 @@
+{
+ "card": {
+  "id": "g_8675548ba2",
+  "name": "The Pumice Gate",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "placement",
+   "hex-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 61 cells; the game ends and the highest score wins (tied leaders draw) as soon as every player is such that the number of stones in that player's reserve pile is 0.",
+  "generation": 0,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 38.9,
+  "metrics": {
+   "balance": {
+    "value": 0.5,
+    "lo": 0.3361246371508475,
+    "hi": 0.7096934923846794,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.5281746031746032,
+    "lo": 0.3529455808914951,
+    "hi": 0.7753976148331512,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.9166666666666666,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.40805984555984554,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.36111395427199
+   },
+   "replayability": {
+    "value": 0.6872589051745355,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 74,
+  "thumb_ply": 16
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "from_zone": "reserve",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place_reserve",
+    "label": "Place a stone from your reserve",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$at"
+       ]
+      }
+     }
+    ],
+    "when": {
+     "gt": [
+      {
+       "zone": [
+        "me",
+        "reserve",
+        "stone"
+       ]
+      },
+      0
+     ]
+    }
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": "#work_gain"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   },
+   {
+    "cost": {
+     "coin": "#persuade_cost"
+    },
+    "effects": [
+     {
+      "transform": {
+       "at": "$to",
+       "owner": "me"
+      }
+     }
+    ],
+    "id": "persuade",
+    "label": "Pay to turn an adjacent enemy piece",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 67
+  },
+  "meta": {
+   "description": "Synthesised placement game from primitive fragments: topo_hex_r4, piece_stone, act_place_reserve, act_work, act_persuade, trig_piece_income, cap_pieces, obj_coin_goal, obj_score_goal, obj_board_full.",
+   "family": [
+    "placement",
+    "hex-grid"
+   ],
+   "id": "g_8675548ba2",
+   "name": "The Pumice Gate",
+   "players": 2,
+   "rules_text": "The board is a hexagon of 61 cells, 4 steps from centre to edge; every cell touches up to six others. Your turn has 2 steps in order: a main action, then an optional economy action. Each player has a reserve of 10 stones. On your turn, place a stone from your reserve on any empty cell. When both reserves are empty the game ends and the higher score wins. Once per turn you may work to gain 1 coin. Once per turn you may pay 3 coin to convert an enemy piece next to one of yours so it becomes yours. At the start of your turn you collect 1 coin for every 3 pieces you have on the board. The first player to hold 30 coin wins. The first player whose score reaches 12 wins. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the player with more pieces on the board wins (score: pieces on the board)."
+  },
+  "objectives": [
+   {
+    "id": "reserves_spent",
+    "kind": "condition",
+    "result": "highest_score",
+    "scope": "game",
+    "when": {
+     "all_players": [
+      "$q",
+      {
+       "eq": [
+        {
+         "zone": [
+          "$q",
+          "reserve",
+          "stone"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "coin_goal",
+    "kind": "resource_threshold",
+    "resource": "coin",
+    "result": "win",
+    "threshold": "#coin_goal"
+   },
+   {
+    "id": "score_goal",
+    "kind": "score_threshold",
+    "result": "win",
+    "threshold": 12
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "params": {
+   "coin_goal": 30,
+   "persuade_cost": 3,
+   "work_gain": 1
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "X",
+     "o"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#c9a227",
+    "#4f8a4b"
+   ],
+   "names": [
+    "Amber",
+    "Moss"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    }
+   },
+   "zones": {
+    "reserve": {
+     "initial": {
+      "stone": 10
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -4
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -4
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "le": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "topology": {
+   "kind": "hex",
+   "radius": 4
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": 1
+      }
+     }
+    ],
+    "id": "stipend",
+    "on": "turn_start"
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "div": [
+         {
+          "count": [
+           {
+            "pieces": [
+             "me"
+            ]
+           }
+          ]
+         },
+         3
+        ]
+       }
+      }
+     }
+    ],
+    "id": "piece_income",
+    "on": "turn_start",
+    "when": {
+     "gt": [
+      "turn",
+      0
+     ]
+    }
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place_reserve"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "work",
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "7ae9cffa9e270a25068d1fc6770d8ac7c2a35eef0312a2ff9a12c352fa2c3df1",
+ "rules_text": "The Pumice Gate is a game for two players. The board is a hexagon of 61 cells, 9 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so e5 is the centre.\nThe players are Amber and Moss, in turn order. Amber moves first. The game uses one kind of piece, the stone. Each player starts with 4 coin. Each player starts with 10 stones in their reserve pile.\nA turn has two steps, played in order. First, in the main step, take one action (Place reserve). Last, in the economy step, take one action (Work or Persuade) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace reserve (place a stone from your reserve): Choose a cell, provided it is empty. You may only do this when the number of stones in your reserve pile is more than 0. Then place a stone on the chosen cell, taking it from your reserve pile.\nWork (work for coin): Gain 1 coin.\nPersuade (pay to turn an adjacent enemy piece): Choose a starting cell: one of your pieces. Choose a destination: one of the cells next to the starting cell, provided it holds an enemy piece. It costs 3 coin. Then give the piece on the destination to you.\n\nAutomatic effects:\nStipend: At the start of your turn, gain 1 coin.\nPiece income: At the start of your turn, if the number of turns completed so far is more than 0, gain coin equal to the number of your pieces divided by 3, rounded down.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nReserves spent: the game ends and the highest score wins (tied leaders draw) as soon as every player is such that the number of stones in that player's reserve pile is 0.\nCoin goal: a player wins as soon as they have at least 30 coin.\nScore goal: a player wins as soon as their score reaches 12.\nBoard full: the game is drawn as soon as the number of cells that are empty is 0.\nIf the game is still going when turn 67 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 154672420,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    50,
+    10
+   ],
+   "draws": 20,
+   "n": 80,
+   "diff": 0.25,
+   "lo": 0.6451532538076603,
+   "hi": 0.8319376814245762,
+   "score": 0.75
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.925,
+    "b": "random",
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.1625,
+    "b": "greedy",
+    "hi": 0.3052061608748089,
+    "lo": 0.07893841993335951,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.799154977682173,
+    "lo": 0.5201774618987768,
+    "n": 40,
+    "score_vs_ref": 0.675
+   },
+   {
+    "budget": 64,
+    "hi": 0.8950001027456229,
+    "lo": 0.6524269365360051,
+    "n": 40,
+    "score_vs_ref": 0.8
+   },
+   {
+    "budget": 160,
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40,
+    "score_vs_ref": 0.875
+   }
+  ],
+  "length_hist": [
+   [
+    36,
+    2
+   ],
+   [
+    38,
+    38
+   ]
+  ],
+  "branching": {
+   "max": 61,
+   "mean": 28.09254498714653
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.35,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.321928094887363,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.75 (95% interval 0.65–0.83) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 88% of 40 games against 8 playouts (95% interval 74%–95%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.50 against 64 playouts over 40 games (95% interval 0.35–0.65); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.93 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.16 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "33% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.47."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 28.1 legal actions (maximum 61); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 38.9 plies on average (range 37–39)."
+   },
+   {
+    "kind": "ok",
+    "text": "35% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "20 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 18%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 38.3 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 1.00 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "10899151926047649028",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:d4",
+    "pass",
+    "place_reserve:h5",
+    "pass",
+    "place_reserve:h6",
+    "persuade:h6,h5",
+    "place_reserve:c9",
+    "work",
+    "place_reserve:i5",
+    "work",
+    "place_reserve:i2",
+    "pass",
+    "place_reserve:f5",
+    "work",
+    "place_reserve:b5",
+    "pass",
+    "place_reserve:c6",
+    "work",
+    "place_reserve:b9",
+    "work",
+    "place_reserve:f6",
+    "work",
+    "place_reserve:f4",
+    "persuade:f4,f5",
+    "place_reserve:d7",
+    "persuade:f6,f5",
+    "place_reserve:i3",
+    "persuade:f4,f5",
+    "place_reserve:b8",
+    "persuade:b8,b9",
+    "place_reserve:e1",
+    "persuade:f5,f6",
+    "place_reserve:g4",
+    "persuade:g4,f5",
+    "place_reserve:c5",
+    "persuade:f4,f5",
+    "place_reserve:f2",
+    "persuade:b9,c9",
+    "place_reserve:c7"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 11
+     },
+     {
+      "result": "loss",
+      "score": 9
+     }
+    ],
+    "reason": "reserves_spent",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "10899151926047649028",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:d4",
+    "pass",
+    "place_reserve:h5",
+    "pass",
+    "place_reserve:h6",
+    "persuade:h6,h5",
+    "place_reserve:c9",
+    "work",
+    "place_reserve:i5",
+    "work",
+    "place_reserve:i2",
+    "pass",
+    "place_reserve:f5",
+    "work",
+    "place_reserve:b5",
+    "pass",
+    "place_reserve:c6",
+    "work",
+    "place_reserve:b9",
+    "work",
+    "place_reserve:f6",
+    "work",
+    "place_reserve:f4",
+    "persuade:f4,f5",
+    "place_reserve:d7",
+    "persuade:f6,f5",
+    "place_reserve:i3",
+    "persuade:f4,f5",
+    "place_reserve:b8",
+    "persuade:b8,b9",
+    "place_reserve:e1",
+    "persuade:f5,f6",
+    "place_reserve:g4",
+    "persuade:g4,f5",
+    "place_reserve:c5",
+    "persuade:f4,f5",
+    "place_reserve:f2",
+    "persuade:b9,c9",
+    "place_reserve:c7"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 11
+     },
+     {
+      "result": "loss",
+      "score": 9
+     }
+    ],
+    "reason": "reserves_spent",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "15253481253963624489",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:d8",
+    "work",
+    "place_reserve:d9",
+    "persuade:d9,d8",
+    "place_reserve:e9",
+    "persuade:e9,d9",
+    "place_reserve:c6",
+    "persuade:d8,d9",
+    "place_reserve:f8",
+    "persuade:e9,d9",
+    "place_reserve:i5",
+    "work",
+    "place_reserve:d7",
+    "persuade:d7,d8",
+    "place_reserve:i4",
+    "pass",
+    "place_reserve:g5",
+    "work",
+    "place_reserve:h4",
+    "persuade:h4,g5",
+    "place_reserve:e4",
+    "work",
+    "place_reserve:a8",
+    "work",
+    "place_reserve:d4",
+    "work",
+    "place_reserve:f4",
+    "persuade:f4,e4",
+    "place_reserve:g3",
+    "persuade:g3,f4",
+    "place_reserve:f1",
+    "persuade:e4,d4",
+    "place_reserve:d6",
+    "persuade:d6,c6",
+    "place_reserve:f7",
+    "persuade:f7,f8",
+    "place_reserve:a9",
+    "persuade:e9,f8",
+    "place_reserve:b6"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "draw",
+      "score": 10
+     },
+     {
+      "result": "draw",
+      "score": 10
+     }
+    ],
+    "reason": "reserves_spent",
+    "terminal": true,
+    "winner": null
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

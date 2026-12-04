@@ -1,0 +1,944 @@
+{
+ "card": {
+  "id": "g_a33faee9f8",
+  "name": "Calaywick",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "territory",
+   "hex-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 61 cells; a player wins as soon as they build an unbroken chain of adjacent cells made of cells that is owned by them that connects their two sides (Amber must join the lower-left edge to the upper-right edge; Moss must join the top edge to the bottom edge).",
+  "generation": 14,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 11.9,
+  "metrics": {
+   "balance": {
+    "value": 0.7,
+    "lo": 0.5090910106974695,
+    "hi": 0.9183998670238467,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.33373015873015877,
+    "lo": 0.1777777777777778,
+    "hi": 0.6265281822116462,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.8333333333333334,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.33809126825908875,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.21142768142802626
+   },
+   "replayability": {
+    "value": 0.4228006831364438,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.6332742086579153
+   }
+  },
+  "thumb_seed": 18,
+  "thumb_ply": 5
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "claim": {
+       "at": "$at"
+      }
+     }
+    ],
+    "id": "claim",
+    "label": "Claim an unclaimed cell next to your territory",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "eq": [
+          {
+           "attr": [
+            "$at",
+            "owner"
+           ]
+          },
+          "none"
+         ]
+        },
+        {
+         "or": [
+          {
+           "eq": [
+            {
+             "count": [
+              "$o",
+              "cells",
+              {
+               "eq": [
+                {
+                 "attr": [
+                  "$o",
+                  "owner"
+                 ]
+                },
+                "me"
+               ]
+              }
+             ]
+            },
+            0
+           ]
+          },
+          {
+           "any": [
+            "$n",
+            {
+             "neighbors": [
+              "$at"
+             ]
+            },
+            {
+             "eq": [
+              {
+               "attr": [
+                "$n",
+                "owner"
+               ]
+              },
+              "me"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": "#harvest_gain"
+      }
+     },
+     {
+      "add_attr": {
+       "at": "$at",
+       "attr": "stock",
+       "value": -1
+      }
+     }
+    ],
+    "id": "harvest",
+    "label": "Harvest one of your cells",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "eq": [
+          {
+           "attr": [
+            "$at",
+            "owner"
+           ]
+          },
+          "me"
+         ]
+        },
+        {
+         "gt": [
+          {
+           "attr": [
+            "$at",
+            "stock"
+           ]
+          },
+          0
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "cost": {
+     "coin": "#fortify_cost"
+    },
+    "effects": [
+     {
+      "add_attr": {
+       "at": "$at",
+       "attr": "wall",
+       "value": 1
+      }
+     }
+    ],
+    "id": "fortify",
+    "label": "Raise a wall on one of your cells",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "eq": [
+          {
+           "attr": [
+            "$at",
+            "owner"
+           ]
+          },
+          "me"
+         ]
+        },
+        {
+         "lt": [
+          {
+           "attr": [
+            "$at",
+            "wall"
+           ]
+          },
+          2
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "cell_attrs": {
+   "owner": {
+    "display": {
+     "kind": "owner"
+    },
+    "type": "player"
+   },
+   "stock": {
+    "display": {
+     "kind": "bar",
+     "label": "Stock"
+    },
+    "initial": 2,
+    "max": 3,
+    "min": 0
+   },
+   "wall": {
+    "display": {
+     "kind": "badge",
+     "label": "Wall"
+    },
+    "initial": 0,
+    "max": 2,
+    "min": 0
+   }
+  },
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 70
+  },
+  "meta": {
+   "description": "Synthesised territory game from primitive fragments: topo_hex_r4, act_claim, act_harvest, act_fortify, trig_windfall, trig_income_cells, cap_coin, obj_connect_land, obj_coin_goal.",
+   "family": [
+    "territory",
+    "hex-grid"
+   ],
+   "id": "g_a33faee9f8",
+   "name": "Calaywick",
+   "players": 2,
+   "rules_text": "The board is a hexagon of 61 cells, 4 steps from centre to edge; every cell touches up to six others. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, claim an unclaimed cell next to a cell you already hold. Each cell holds a stock of up to 3. Once per turn you may harvest one of your cells that has stock, gaining 3 coin and lowering its stock by 1. Every 3 turns every cell regrows 1 stock. Also once per turn you may pay 1 coin to raise the wall of one of your cells by one level (maximum 2). Walls make a cell costlier to seize. Every third turn the player to move receives a random windfall of 0 to 3 coin. At the start of your turn you collect 1 coin for every cell you hold. You win by holding an unbroken chain of cells that joins two opposite edges of the board (the left and right edges for player 1, the top and bottom for player 2). The first player to hold 20 coin wins. If nobody has won when the turn limit is reached, the player with more coin wins (score: coin)."
+  },
+  "objectives": [
+   {
+    "id": "land_bridge",
+    "kind": "connect",
+    "result": "win",
+    "sides": [
+     [
+      "edge_c",
+      "edge_d"
+     ],
+     [
+      "edge_a",
+      "edge_b"
+     ]
+    ],
+    "through": {
+     "eq": [
+      {
+       "attr": [
+        "$c",
+        "owner"
+       ]
+      },
+      "$p"
+     ]
+    }
+   },
+   {
+    "id": "coin_goal",
+    "kind": "resource_threshold",
+    "resource": "coin",
+    "result": "win",
+    "threshold": "#coin_goal"
+   }
+  ],
+  "params": {
+   "coin_goal": 20,
+   "fortify_cost": 1,
+   "harvest_gain": 3,
+   "regrow_every": 3
+  },
+  "players": {
+   "colors": [
+    "#c9a227",
+    "#4f8a4b"
+   ],
+   "names": [
+    "Amber",
+    "Moss"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 3,
+     "max": 999
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -4
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -4
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "le": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "res": [
+    "$p",
+    "coin"
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "claim": {
+       "at": {
+        "nth": [
+         "cells",
+         0
+        ]
+       },
+       "owner": {
+        "player": 0
+       }
+      }
+     },
+     {
+      "claim": {
+       "at": {
+        "nth": [
+         "cells",
+         {
+          "sub": [
+           {
+            "count": [
+             "cells"
+            ]
+           },
+           1
+          ]
+         }
+        ]
+       },
+       "owner": {
+        "player": 1
+       }
+      }
+     }
+    ],
+    "id": "claim_starts"
+   }
+  ],
+  "topology": {
+   "kind": "hex",
+   "radius": 4
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "add_attr": {
+          "at": "$c",
+          "attr": "stock",
+          "value": 1
+         }
+        }
+       ],
+       "in": "cells",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "regrow",
+    "on": "turn_start",
+    "when": {
+     "eq": [
+      {
+       "mod": [
+        "turn",
+        "#regrow_every"
+       ]
+      },
+      0
+     ]
+    }
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "rand": [
+         4
+        ]
+       }
+      }
+     }
+    ],
+    "id": "windfall",
+    "on": "turn_start",
+    "when": {
+     "eq": [
+      {
+       "mod": [
+        "turn",
+        3
+       ]
+      },
+      0
+     ]
+    }
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "count": [
+         "$o",
+         "cells",
+         {
+          "eq": [
+           {
+            "attr": [
+             "$o",
+             "owner"
+            ]
+           },
+           "me"
+          ]
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "id": "income_cells",
+    "on": "turn_start",
+    "when": {
+     "gt": [
+      "turn",
+      0
+     ]
+    }
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "claim"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "harvest",
+      "fortify"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "e8cf6a9b2e21735281d80aaef0e9c2a12db44467cca826e29bf6ee5dfeb968ef",
+ "rules_text": "Calaywick is a game for two players. The board is a hexagon of 61 cells, 9 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so e5 is the centre. Each cell also tracks which player holds it, its stock (from 0 to 3), and its wall (from 0 to 2). The edge c region is the lower-left edge. The edge d region is the upper-right edge. The edge a region is the top edge. The edge b region is the bottom edge.\nThe players are Amber and Moss, in turn order. Amber moves first. Amber holds e1 at the start. Moss holds e9 at the start. Each player starts with 3 coin.\nA turn has two steps, played in order. First, in the main step, take one action (Claim). Last, in the economy step, take one action (Harvest or Fortify) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nClaim (claim an unclaimed cell next to your territory): Choose a cell, provided it is unowned and is such that the number of cells that are owned by you is 0 or at least one cell next to it is owned by you. Then claim the chosen cell for yourself.\nHarvest (harvest one of your cells): Choose a cell, provided it is owned by you and has a stock of more than 0. Then gain 3 coin, then decrease the stock of the chosen cell by 1.\nFortify (raise a wall on one of your cells): Choose a cell, provided it is owned by you and has a wall of less than 2. It costs 1 coin. Then increase the wall of the chosen cell by 1.\n\nAutomatic effects:\nRegrow: At the start of your turn, if the remainder of the number of turns completed so far divided by 3 is 0, for each cell: increase the stock of that cell by 1.\nWindfall: At the start of your turn, if the remainder of the number of turns completed so far divided by 3 is 0, gain coin equal to a random whole number from 0 up to 4 minus 1.\nIncome cells: At the start of your turn, if the number of turns completed so far is more than 0, gain coin equal to the number of cells that are owned by you.\nEach player's score is their coin.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nLand bridge: a player wins as soon as they build an unbroken chain of adjacent cells made of cells that is owned by them that connects their two sides (Amber must join the lower-left edge to the upper-right edge; Moss must join the top edge to the bottom edge).\nCoin goal: a player wins as soon as they have at least 20 coin.\nIf the game is still going when turn 70 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 140372531,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    52,
+    28
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.15000000000000002,
+   "lo": 0.5408000664880767,
+   "hi": 0.7454544946512652,
+   "score": 0.65
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.875,
+    "b": "random",
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.9,
+    "b": "random",
+    "hi": 0.9604204713173936,
+    "lo": 0.7694822477247771,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "greedy",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.7577702083276672,
+    "lo": 0.4703243913730111,
+    "n": 40,
+    "score_vs_ref": 0.625
+   },
+   {
+    "budget": 64,
+    "hi": 0.799154977682173,
+    "lo": 0.5201774618987768,
+    "n": 40,
+    "score_vs_ref": 0.675
+   },
+   {
+    "budget": 160,
+    "hi": 0.7365167431570807,
+    "lo": 0.445958936603462,
+    "n": 40,
+    "score_vs_ref": 0.6
+   }
+  ],
+  "length_hist": [
+   [
+    10,
+    2
+   ],
+   [
+    12,
+    38
+   ]
+  ],
+  "branching": {
+   "max": 9,
+   "mean": 5.621848739495798
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 2.8464393446710154,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.65 (95% interval 0.54–0.75) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 160 playouts wins 60% of 40 games against 8 playouts (95% interval 45%–74%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.55 against 64 playouts over 40 games (95% interval 0.40–0.69); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.90 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.50 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "17% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.35."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 5.6 legal actions (maximum 9); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 11.9 plies on average (range 10–12)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "8 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 49.1 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.88 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "849807169977013280",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim:d2",
+    "harvest:d2",
+    "claim:f8",
+    "harvest:e9",
+    "claim:e2",
+    "harvest:e2",
+    "claim:e8",
+    "harvest:e9",
+    "claim:e3",
+    "harvest:e1",
+    "claim:g7",
+    "fortify:e9"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 23
+     },
+     {
+      "result": "loss",
+      "score": 14
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "849807169977013280",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim:d2",
+    "harvest:d2",
+    "claim:f8",
+    "harvest:e9",
+    "claim:e2",
+    "harvest:e2",
+    "claim:e8",
+    "harvest:e9",
+    "claim:e3",
+    "harvest:e1",
+    "claim:g7",
+    "fortify:e9"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 23
+     },
+     {
+      "result": "loss",
+      "score": 14
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "9393121501386184574",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim:f1",
+    "pass",
+    "claim:d9",
+    "harvest:e9",
+    "claim:e2",
+    "harvest:e2",
+    "claim:f8",
+    "pass",
+    "claim:d2",
+    "harvest:f1",
+    "claim:e8",
+    "fortify:e9"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 21
+     },
+     {
+      "result": "loss",
+      "score": 12
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

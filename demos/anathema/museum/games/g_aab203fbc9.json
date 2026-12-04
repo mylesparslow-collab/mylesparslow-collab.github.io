@@ -1,0 +1,1125 @@
+{
+ "card": {
+  "id": "g_aab203fbc9",
+  "name": "Uleystead",
+  "status": "CURATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "square-grid",
+   "crossover",
+   "connection",
+   "placement",
+   "hex-grid",
+   "classic"
+  ],
+  "players": 2,
+  "summary": "Played on a 6 by 5 grid of squares; a player wins as soon as one of their runners stands on the top row for Rose and the bottom row for Iron.",
+  "generation": 8,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_9115bb6e1d",
+   "g_e4a23cbfd4"
+  ],
+  "avg_length": 6.25,
+  "metrics": {
+   "balance": {
+    "value": 0.875,
+    "lo": 0.6682772183228765,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.8672619047619048,
+    "lo": 0.586502194952462,
+    "hi": 0.9854652339832819,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 1.0,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.2797240087661683,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5574653349549035
+   },
+   "replayability": {
+    "value": 0.6659847956919891,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 785,
+  "thumb_ply": 2
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "slide",
+    "label": "Slide a runner in a straight line",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "runner"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "union": [
+        {
+         "union": [
+          {
+           "ray": [
+            "$from",
+            1,
+            0,
+            8
+           ]
+          },
+          {
+           "ray": [
+            "$from",
+            -1,
+            0,
+            8
+           ]
+          }
+         ]
+        },
+        {
+         "union": [
+          {
+           "ray": [
+            "$from",
+            0,
+            1,
+            8
+           ]
+          },
+          {
+           "ray": [
+            "$from",
+            0,
+            -1,
+            8
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "not": [
+        {
+         "friendly": [
+          "$to"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "runner"
+      }
+     },
+     {
+      "set_attr": {
+       "at": "$at",
+       "attr": "ripe",
+       "value": 0
+      }
+     }
+    ],
+    "id": "place_b",
+    "label": "Place a stone",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "empty": [
+          "$at"
+         ]
+        },
+        {
+         "ge": [
+          {
+           "attr": [
+            "$at",
+            "ripe"
+           ]
+          },
+          5
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "cell_attrs": {
+   "ripe": {
+    "display": {
+     "kind": "bar",
+     "label": "Rest"
+    },
+    "initial": 5,
+    "max": 5,
+    "min": 0
+   }
+  },
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Crossover: board and movement from Calulom, economy and goals from Sevenhold.",
+   "family": [
+    "movement",
+    "square-grid",
+    "crossover",
+    "connection",
+    "placement",
+    "hex-grid",
+    "classic"
+   ],
+   "id": "g_aab203fbc9",
+   "name": "Uleystead",
+   "players": 2,
+   "rules_text": "The board is a 6 by 5 square grid. On your turn in the 'main' step you take one action: Slide a runner in a straight line, then in the 'place' step you take one action: Place a stone. Automatic effects: tick ripe. Game-ending rules: board full (condition, result draw); crossing (reach, result win); wiped out (eliminate, result win). At the turn limit the game is drawn."
+  },
+  "objectives": [
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   },
+   {
+    "id": "crossing",
+    "kind": "reach",
+    "piece": "runner",
+    "regions": [
+     "edge_b",
+     "edge_a"
+    ],
+    "result": "win"
+   },
+   {
+    "id": "wiped_out",
+    "kind": "eliminate",
+    "piece": "runner",
+    "result": "win"
+   }
+  ],
+  "params": {
+   "coin_goal": 25,
+   "flip_at": 2,
+   "persuade_cost": 2,
+   "surround_at": 3,
+   "work_gain": 2
+  },
+  "pieces": {
+   "runner": {
+    "glyphs": [
+     "R",
+     "r"
+    ],
+    "label": "Runner"
+   }
+  },
+  "players": {
+   "colors": [
+    "#b84a62",
+    "#5b6770"
+   ],
+   "names": [
+    "Rose",
+    "Iron"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    }
+   },
+   "zones": {
+    "captured": {
+     "display": {
+      "kind": "number",
+      "label": "Captured"
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        5
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@edge_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@edge_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "edge_runner"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "adjacency": 8,
+   "height": 5,
+   "kind": "square",
+   "width": 6
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "add_attr": {
+          "at": "$tk",
+          "attr": "ripe",
+          "value": 1
+         }
+        }
+       ],
+       "in": "cells",
+       "var": "$tk"
+      }
+     }
+    ],
+    "id": "tick_ripe",
+    "on": "turn_start"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "slide"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "place_b"
+     ],
+     "allow_pass": false,
+     "id": "place",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "6280f503578cedebc74bb69c8d1884fae7a36c45f4a788b8e3d6a6470dd02cd8",
+ "rules_text": "Uleystead is a game for two players. The board is a 6 by 5 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their eight surrounding squares, diagonals included. Each cell also tracks its rest (from 0 to 5). The edge b region is the top row. The edge a region is the bottom row.\nThe players are Rose and Iron, in turn order. Rose moves first. The game uses one kind of piece, the runner. Each player starts with 12 runners. Rose's runners fill the bottom two rows. Iron's runners fill the top two rows. Each player starts with 4 coin. Each player has a captured pile, empty at the start.\nA turn has two steps, played in order. First, in the main step, take one action (Slide). Last, in the place step, take one action (Place b). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nSlide (slide a runner in a straight line): Choose a starting cell: one of your runners. Choose a destination: one of the cells to the right from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells to the left from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells up from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells down from the starting cell, up to 8 steps away, stopping at the first piece (which is included), provided it does not hold one of your pieces. Then move the piece on the starting cell to the destination, capturing any piece already there (it goes to your captured pile).\nPlace b (place a stone): Choose a cell, provided it is empty and has a rest of at least 5. Then place a runner on the chosen cell, then set the rest of the chosen cell to 0.\n\nAutomatic effects:\nTick ripe: At the start of your turn, for each cell: increase the rest of that cell by 1.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nBoard full: the game is drawn as soon as the number of cells that are empty is 0.\nCrossing: a player wins as soon as one of their runners stands on the top row for Rose and the bottom row for Iron.\nWiped out: a player wins as soon as they have no runners left on the board.\nIf the game is still going when turn 100 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "crossover",
+  "operator": "crossover",
+  "model_id": null,
+  "prompt": null,
+  "seed": 494933491,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    42,
+    32
+   ],
+   "draws": 6,
+   "n": 80,
+   "diff": 0.0625,
+   "lo": 0.45341134296949726,
+   "hi": 0.6658613908385618,
+   "score": 0.5625
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.35,
+    "b": "greedy",
+    "hi": 0.504941191627423,
+    "lo": 0.22134528873176296,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.7889539827297841,
+    "lo": 0.5075689968810978,
+    "n": 40,
+    "score_vs_ref": 0.6625
+   },
+   {
+    "budget": 64,
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40,
+    "score_vs_ref": 0.925
+   },
+   {
+    "budget": 160,
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40,
+    "score_vs_ref": 0.925
+   }
+  ],
+  "length_hist": [
+   [
+    5,
+    18
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    7,
+    16
+   ],
+   [
+    9,
+    4
+   ]
+  ],
+  "branching": {
+   "max": 23,
+   "mean": 10.808
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.221928094887363,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.56 (95% interval 0.45–0.67) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 92% of 40 games against 8 playouts (95% interval 80%–97%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.75 against 64 playouts over 40 games (95% interval 0.60–0.86); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.35 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "33% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.60."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 10.8 legal actions (maximum 23); 0% of decisions are forced."
+   },
+   {
+    "kind": "warning",
+    "text": "Strong self-play games last 6.2 plies on average (range 5–9)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "19 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 14%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 46.9 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 1.00 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "11824688418500739357",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "slide:e2,e4",
+    "place_b:e2",
+    "slide:d4,e4",
+    "place_b:d3",
+    "slide:a2,a4",
+    "place_b:e3",
+    "slide:d3,d2",
+    "place_b:d4",
+    "slide:a4,a5"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "11824688418500739357",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "slide:e2,e4",
+    "place_b:e2",
+    "slide:d4,e4",
+    "place_b:d3",
+    "slide:a2,a4",
+    "place_b:e3",
+    "slide:d3,d2",
+    "place_b:d4",
+    "slide:a4,a5"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "5129734662108184397",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "slide:b2,b3",
+    "place_b:d3",
+    "slide:c4,c3",
+    "place_b:b2",
+    "slide:a2,a4",
+    "place_b:a3",
+    "slide:b2,b1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_9115bb6e1d",
+   "g_e4a23cbfd4",
+   "g_1aa3aea79a",
+   "g_98364a7b50",
+   "g_12ac9f951e",
+   "g_9a9dccc814",
+   "g_8fd09722af",
+   "g_1bcec6eb34",
+   "ref-span-hex"
+  ],
+  "children": [
+   "g_6bbbec3f8d"
+  ],
+  "diff_from_parent": [
+   {
+    "op": "add",
+    "path": "/actions/1",
+    "after": {
+     "effects": [
+      {
+       "place": {
+        "at": "$at",
+        "piece": "runner"
+       }
+      },
+      {
+       "set_attr": {
+        "at": "$at",
+        "attr": "ripe",
+        "value": 0
+       }
+      }
+     ],
+     "id": "place_b",
+     "label": "Place a stone",
+     "params": [
+      {
+       "name": "at",
+       "type": "cell",
+       "where": {
+        "and": [
+         {
+          "empty": [
+           "$at"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "attr": [
+             "$at",
+             "ripe"
+            ]
+           },
+           5
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "op": "add",
+    "path": "/cell_attrs",
+    "after": {
+     "ripe": {
+      "display": {
+       "kind": "bar",
+       "label": "Rest"
+      },
+      "initial": 5,
+      "max": 5,
+      "min": 0
+     }
+    }
+   },
+   {
+    "op": "replace",
+    "path": "/meta/description",
+    "before": "Crossover: board and movement from Litany Hold, economy and goals from Marl Wick.",
+    "after": "Crossover: board and movement from Calulom, economy and goals from Sevenhold."
+   },
+   {
+    "op": "add",
+    "path": "/meta/family/3",
+    "after": "connection"
+   },
+   {
+    "op": "add",
+    "path": "/meta/family/4",
+    "after": "placement"
+   },
+   {
+    "op": "add",
+    "path": "/meta/family/5",
+    "after": "hex-grid"
+   },
+   {
+    "op": "add",
+    "path": "/meta/family/6",
+    "after": "classic"
+   },
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a 6 by 5 square grid. On your turn in the 'main' step you take one action: Slide a runner in a straight line. Automatic effects: flip adjacent. Game-ending rules: crossing (reach, result win); wiped out (eliminate, result win). At the turn limit the game is drawn.",
+    "after": "The board is a 6 by 5 square grid. On your turn in the 'main' step you take one action: Slide a runner in a straight line, then in the 'place' step you take one action: Place a stone. Automatic effects: tick ripe. Game-ending rules: board full (condition, result draw); crossing (reach, result win); wiped out (eliminate, result win). At the turn limit the game is drawn."
+   },
+   {
+    "op": "replace",
+    "path": "/objectives",
+    "before": [
+     {
+      "id": "crossing",
+      "kind": "reach",
+      "piece": "runner",
+      "regions": [
+       "edge_b",
+       "edge_a"
+      ],
+      "result": "win"
+     },
+     {
+      "id": "wiped_out",
+      "kind": "eliminate",
+      "piece": "runner",
+      "result": "win"
+     }
+    ],
+    "after": [
+     {
+      "id": "board_full",
+      "kind": "condition",
+      "result": "draw",
+      "scope": "game",
+      "when": {
+       "eq": [
+        {
+         "count": [
+          "$c",
+          "cells",
+          {
+           "empty": [
+            "$c"
+           ]
+          }
+         ]
+        },
+        0
+       ]
+      }
+     },
+     {
+      "id": "crossing",
+      "kind": "reach",
+      "piece": "runner",
+      "regions": [
+       "edge_b",
+       "edge_a"
+      ],
+      "result": "win"
+     },
+     {
+      "id": "wiped_out",
+      "kind": "eliminate",
+      "piece": "runner",
+      "result": "win"
+     }
+    ]
+   },
+   {
+    "op": "add",
+    "path": "/triggers/0/effects/0/for_each/do/0/add_attr",
+    "after": {
+     "at": "$tk",
+     "attr": "ripe",
+     "value": 1
+    }
+   },
+   {
+    "op": "remove",
+    "path": "/triggers/0/effects/0/for_each/do/0/transform",
+    "before": {
+     "at": "$c",
+     "owner": "me"
+    }
+   },
+   {
+    "op": "replace",
+    "path": "/triggers/0/effects/0/for_each/in",
+    "before": {
+     "filter": [
+      "$e",
+      {
+       "pieces": [
+        "opponent"
+       ]
+      },
+      {
+       "ge": [
+        {
+         "count": [
+          "$n",
+          {
+           "neighbors": [
+            "$e"
+           ]
+          },
+          {
+           "friendly": [
+            "$n"
+           ]
+          }
+         ]
+        },
+        "#flip_at"
+       ]
+      }
+     ]
+    },
+    "after": "cells"
+   },
+   {
+    "op": "replace",
+    "path": "/triggers/0/effects/0/for_each/var",
+    "before": "$c",
+    "after": "$tk"
+   },
+   {
+    "op": "replace",
+    "path": "/triggers/0/id",
+    "before": "flip_adjacent",
+    "after": "tick_ripe"
+   },
+   {
+    "op": "replace",
+    "path": "/triggers/0/on",
+    "before": "after_action",
+    "after": "turn_start"
+   },
+   {
+    "op": "add",
+    "path": "/turn/phases/1",
+    "after": {
+     "actions": [
+      "place_b"
+     ],
+     "allow_pass": false,
+     "id": "place",
+     "max_actions": 1
+    }
+   }
+  ]
+ }
+}

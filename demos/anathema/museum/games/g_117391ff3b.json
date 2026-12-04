@@ -1,0 +1,942 @@
+{
+ "card": {
+  "id": "g_117391ff3b",
+  "name": "Pyre Wake",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "placement",
+   "hex-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 61 cells; a player wins as soon as they build an unbroken chain of adjacent cells of their own pieces that connects their two sides (Rose must join the lower-left edge to the upper-right edge; Iron must join the top edge to the bottom edge).",
+  "generation": 0,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 87.9,
+  "metrics": {
+   "balance": {
+    "value": 0.825,
+    "lo": 0.6221171522552377,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.8095238095238095,
+    "lo": 0.5650286242312756,
+    "hi": 0.9727605519414897,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.46706484641638224,
+    "n": 20
+   },
+   "novelty": {
+    "value": 0.31319648093841645,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5705577044222837
+   },
+   "replayability": {
+    "value": 0.6447106862094425,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 461,
+  "thumb_ply": 35
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place_near",
+    "label": "Place a stone next to your own",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "empty": [
+          "$at"
+         ]
+        },
+        {
+         "or": [
+          {
+           "eq": [
+            {
+             "count": [
+              {
+               "pieces": [
+                "me"
+               ]
+              }
+             ]
+            },
+            0
+           ]
+          },
+          {
+           "any": [
+            "$n",
+            {
+             "neighbors": [
+              "$at"
+             ]
+            },
+            {
+             "friendly": [
+              "$n"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "cost": {
+     "coin": "#persuade_cost"
+    },
+    "effects": [
+     {
+      "transform": {
+       "at": "$to",
+       "owner": "me"
+      }
+     }
+    ],
+    "id": "persuade",
+    "label": "Pay to turn an adjacent enemy piece",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 67
+  },
+  "meta": {
+   "description": "Synthesised placement game from primitive fragments: topo_hex_r4, piece_stone, act_place_near, act_persuade, trig_flip_adjacent, cap_draw, obj_connect, obj_board_full.",
+   "family": [
+    "placement",
+    "hex-grid"
+   ],
+   "id": "g_117391ff3b",
+   "name": "Pyre Wake",
+   "players": 2,
+   "rules_text": "The board is a hexagon of 61 cells, 4 steps from centre to edge; every cell touches up to six others. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, place one of your stones on an empty cell next to one of your own stones (your first stone may go anywhere). Once per turn you may pay 4 coin to convert an enemy piece next to one of yours so it becomes yours. After each action, every enemy piece with at least 2 of your pieces around it changes sides and becomes yours. Player 1 wins by joining the left and right edges with an unbroken chain of their stones; player 2 wins by joining the top and bottom edges. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the game is drawn."
+  },
+  "objectives": [
+   {
+    "id": "chain",
+    "kind": "connect",
+    "result": "win",
+    "sides": [
+     [
+      "edge_c",
+      "edge_d"
+     ],
+     [
+      "edge_a",
+      "edge_b"
+     ]
+    ]
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "params": {
+   "flip_at": 2,
+   "persuade_cost": 4
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "X",
+     "o"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#b84a62",
+    "#5b6770"
+   ],
+   "names": [
+    "Rose",
+    "Iron"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 3,
+     "max": 999
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -4
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -4
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "le": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "topology": {
+   "kind": "hex",
+   "radius": 4
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": 1
+      }
+     }
+    ],
+    "id": "stipend",
+    "on": "turn_start"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "transform": {
+          "at": "$c",
+          "owner": "me"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#flip_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "flip_adjacent",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place_near"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "28ef20962ded972fd9756c83e09e6b9e8a10fa2ee9e8ca0796fed3c90cd7d108",
+ "rules_text": "Pyre Wake is a game for two players. The board is a hexagon of 61 cells, 9 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so e5 is the centre. The edge c region is the lower-left edge. The edge d region is the upper-right edge. The edge a region is the top edge. The edge b region is the bottom edge.\nThe players are Rose and Iron, in turn order. Rose moves first. The game uses one kind of piece, the stone. Each player starts with 3 coin.\nA turn has two steps, played in order. First, in the main step, take one action (Place near). Last, in the economy step, take one action (Persuade) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace near (place a stone next to your own): Choose a cell, provided it is empty and is such that the number of your pieces is 0 or at least one cell next to it holds one of your pieces. Then place a stone on the chosen cell.\nPersuade (pay to turn an adjacent enemy piece): Choose a starting cell: one of your pieces. Choose a destination: one of the cells next to the starting cell, provided it holds an enemy piece. It costs 4 coin. Then give the piece on the destination to you.\n\nAutomatic effects:\nStipend: At the start of your turn, gain 1 coin.\nFlip adjacent: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 2: give the piece on that cell to you.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nChain: a player wins as soon as they build an unbroken chain of adjacent cells of their own pieces that connects their two sides (Rose must join the lower-left edge to the upper-right edge; Iron must join the top edge to the bottom edge).\nBoard full: the game is drawn as soon as the number of cells that are empty is 0.\nIf the game is still going when turn 67 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 798388685,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    32,
+    46
+   ],
+   "draws": 2,
+   "n": 80,
+   "diff": -0.08750000000000002,
+   "lo": 0.31105857612761884,
+   "hi": 0.5219595965410985,
+   "score": 0.4125
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.8375,
+    "b": "random",
+    "hi": 0.9210615800666404,
+    "lo": 0.6947938391251911,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5375,
+    "b": "greedy",
+    "hi": 0.681838642436014,
+    "lo": 0.38658973747418945,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8581288136090369,
+    "lo": 0.5980603857923198,
+    "n": 40,
+    "score_vs_ref": 0.75
+   },
+   {
+    "budget": 64,
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40,
+    "score_vs_ref": 0.925
+   },
+   {
+    "budget": 160,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   }
+  ],
+  "length_hist": [
+   [
+    49,
+    4
+   ],
+   [
+    56,
+    2
+   ],
+   [
+    63,
+    4
+   ],
+   [
+    70,
+    4
+   ],
+   [
+    77,
+    4
+   ],
+   [
+    84,
+    2
+   ],
+   [
+    91,
+    6
+   ],
+   [
+    98,
+    6
+   ],
+   [
+    112,
+    2
+   ],
+   [
+    119,
+    4
+   ],
+   [
+    126,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 61,
+   "mean": 6.862343572241183
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.1219280948873624,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.41 (95% interval 0.31–0.52) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 100% of 40 games against 8 playouts (95% interval 91%–100%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.70 against 64 playouts over 40 games (95% interval 0.55–0.82); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.54 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "10% of 20 sampled positions have one clearly best move; mean value spread between best and worst move is 0.25."
+   },
+   {
+    "kind": "warning",
+    "text": "Mean branching is 6.9 legal actions (maximum 61); 33% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 87.9 plies on average (range 51–127)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "18 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 19%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 34.5 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.84 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "7852125030023814023",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:h1",
+    "pass",
+    "place_near:d4",
+    "pass",
+    "place_near:i1",
+    "pass",
+    "place_near:e3",
+    "pass",
+    "place_near:g1",
+    "pass",
+    "place_near:d3",
+    "pass",
+    "place_near:g2",
+    "pass",
+    "place_near:f2",
+    "persuade:f2,g1",
+    "place_near:h2",
+    "persuade:h1,g1",
+    "place_near:f3",
+    "persuade:f2,g1",
+    "place_near:i2",
+    "persuade:g2,f2",
+    "place_near:e2",
+    "pass",
+    "place_near:e4",
+    "pass",
+    "place_near:d2",
+    "pass",
+    "place_near:f1",
+    "pass",
+    "place_near:c4",
+    "pass",
+    "place_near:d5",
+    "persuade:e3,d3",
+    "place_near:b4",
+    "pass",
+    "place_near:c6",
+    "pass",
+    "place_near:b5",
+    "pass",
+    "place_near:g3",
+    "pass",
+    "place_near:a5",
+    "pass",
+    "place_near:c7",
+    "pass",
+    "place_near:b6",
+    "pass",
+    "place_near:b8",
+    "persuade:c4,b5",
+    "place_near:a6",
+    "persuade:b5,b6",
+    "place_near:a9"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "7852125030023814023",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:h1",
+    "pass",
+    "place_near:d4",
+    "pass",
+    "place_near:i1",
+    "pass",
+    "place_near:e3",
+    "pass",
+    "place_near:g1",
+    "pass",
+    "place_near:d3",
+    "pass",
+    "place_near:g2",
+    "pass",
+    "place_near:f2",
+    "persuade:f2,g1",
+    "place_near:h2",
+    "persuade:h1,g1",
+    "place_near:f3",
+    "persuade:f2,g1",
+    "place_near:i2",
+    "persuade:g2,f2",
+    "place_near:e2",
+    "pass",
+    "place_near:e4",
+    "pass",
+    "place_near:d2",
+    "pass",
+    "place_near:f1",
+    "pass",
+    "place_near:c4",
+    "pass",
+    "place_near:d5",
+    "persuade:e3,d3",
+    "place_near:b4",
+    "pass",
+    "place_near:c6",
+    "pass",
+    "place_near:b5",
+    "pass",
+    "place_near:g3",
+    "pass",
+    "place_near:a5",
+    "pass",
+    "place_near:c7",
+    "pass",
+    "place_near:b6",
+    "pass",
+    "place_near:b8",
+    "persuade:c4,b5",
+    "place_near:a6",
+    "persuade:b5,b6",
+    "place_near:a9"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "16086295884902592731",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:i4",
+    "pass",
+    "place_near:g1",
+    "pass",
+    "place_near:h5",
+    "pass",
+    "place_near:f1",
+    "pass",
+    "place_near:i3",
+    "pass",
+    "place_near:e2",
+    "pass",
+    "place_near:h4",
+    "pass",
+    "place_near:h1",
+    "pass",
+    "place_near:g6",
+    "pass",
+    "place_near:h2",
+    "pass",
+    "place_near:h6",
+    "pass",
+    "place_near:e3",
+    "pass",
+    "place_near:g5",
+    "pass",
+    "place_near:f3",
+    "pass",
+    "place_near:i5",
+    "pass",
+    "place_near:e1",
+    "pass",
+    "place_near:f6",
+    "pass",
+    "place_near:e4",
+    "pass",
+    "place_near:f7",
+    "pass",
+    "place_near:d4",
+    "pass",
+    "place_near:g7",
+    "pass",
+    "place_near:g3",
+    "pass",
+    "place_near:i2",
+    "persuade:i2,h2",
+    "place_near:e5",
+    "persuade:h2,i2",
+    "place_near:e8",
+    "pass",
+    "place_near:e6",
+    "persuade:e6,f6",
+    "place_near:f8",
+    "persuade:f6,e6",
+    "place_near:d2",
+    "persuade:e5,e6",
+    "place_near:d9",
+    "pass",
+    "place_near:d7",
+    "pass",
+    "place_near:d8",
+    "persuade:i3,i2",
+    "place_near:e7",
+    "persuade:d8,d9"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [
+   "g_daae13f91d"
+  ],
+  "diff_from_parent": []
+ }
+}

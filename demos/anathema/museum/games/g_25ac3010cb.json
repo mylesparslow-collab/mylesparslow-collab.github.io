@@ -1,0 +1,809 @@
+{
+ "card": {
+  "id": "g_25ac3010cb",
+  "name": "Brine-Hold",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "placement",
+   "graph"
+  ],
+  "players": 2,
+  "summary": "Played on a map of 10 sites joined by roads; the game ends and the highest score wins (tied leaders draw) as soon as every player is such that the number of stones in that player's reserve pile is 0.",
+  "generation": 0,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 11.3,
+  "metrics": {
+   "balance": {
+    "value": 0.9,
+    "lo": 0.6915537836942247,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.7857142857142856,
+    "lo": 0.5558523511995668,
+    "hi": 0.948166649815551,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.654867256637168,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.3725756093014585,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5998913780553374
+   },
+   "replayability": {
+    "value": 0.3711691265421677,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 823,
+  "thumb_ply": 5
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "from_zone": "reserve",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place_reserve",
+    "label": "Place a stone from your reserve",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$at"
+       ]
+      }
+     }
+    ],
+    "when": {
+     "gt": [
+      {
+       "zone": [
+        "me",
+        "reserve",
+        "stone"
+       ]
+      },
+      0
+     ]
+    }
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": "#work_gain"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 16
+  },
+  "meta": {
+   "description": "Synthesised placement game from primitive fragments: topo_graph_wheel10, piece_stone, act_place_reserve, act_work, cap_coin, obj_coin_goal, obj_connect, obj_board_full.",
+   "family": [
+    "placement",
+    "graph"
+   ],
+   "id": "g_25ac3010cb",
+   "name": "Brine-Hold",
+   "players": 2,
+   "rules_text": "The board is a wheel: a ring of nine junctions and a hub joined to all of them. Your turn has 2 steps in order: a main action, then an optional economy action. Each player has a reserve of 8 stones. On your turn, place a stone from your reserve on any empty cell. When both reserves are empty the game ends and the higher score wins. Once per turn you may work to gain 1 coin. The first player to hold 30 coin wins. Player 1 wins by joining the left and right edges with an unbroken chain of their stones; player 2 wins by joining the top and bottom edges. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the player with more coin wins (score: coin)."
+  },
+  "objectives": [
+   {
+    "id": "reserves_spent",
+    "kind": "condition",
+    "result": "highest_score",
+    "scope": "game",
+    "when": {
+     "all_players": [
+      "$q",
+      {
+       "eq": [
+        {
+         "zone": [
+          "$q",
+          "reserve",
+          "stone"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "coin_goal",
+    "kind": "resource_threshold",
+    "resource": "coin",
+    "result": "win",
+    "threshold": "#coin_goal"
+   },
+   {
+    "id": "chain",
+    "kind": "connect",
+    "result": "win",
+    "sides": [
+     [
+      "edge_c",
+      "edge_d"
+     ],
+     [
+      "edge_a",
+      "edge_b"
+     ]
+    ]
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "params": {
+   "coin_goal": 30,
+   "work_gain": 1
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "X",
+     "o"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#d8d2c4",
+    "#2d3142"
+   ],
+   "names": [
+    "Salt",
+    "Ink"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    }
+   },
+   "zones": {
+    "reserve": {
+     "initial": {
+      "stone": 8
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n2"
+      },
+      {
+       "cell": "n3"
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n6"
+      },
+      {
+       "cell": "n7"
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "topology": {
+   "directed": false,
+   "edges": [
+    [
+     "n0",
+     "n1"
+    ],
+    [
+     "n1",
+     "n2"
+    ],
+    [
+     "n2",
+     "n3"
+    ],
+    [
+     "n3",
+     "n4"
+    ],
+    [
+     "n4",
+     "n5"
+    ],
+    [
+     "n5",
+     "n6"
+    ],
+    [
+     "n6",
+     "n7"
+    ],
+    [
+     "n7",
+     "n8"
+    ],
+    [
+     "n8",
+     "n0"
+    ],
+    [
+     "n0",
+     "n9"
+    ],
+    [
+     "n1",
+     "n9"
+    ],
+    [
+     "n2",
+     "n9"
+    ],
+    [
+     "n3",
+     "n9"
+    ],
+    [
+     "n4",
+     "n9"
+    ],
+    [
+     "n5",
+     "n9"
+    ],
+    [
+     "n6",
+     "n9"
+    ],
+    [
+     "n7",
+     "n9"
+    ],
+    [
+     "n8",
+     "n9"
+    ]
+   ],
+   "kind": "graph",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "N0",
+     "x": 7.5,
+     "y": 4.0
+    },
+    {
+     "id": "n1",
+     "label": "N1",
+     "x": 6.83,
+     "y": 6.06
+    },
+    {
+     "id": "n2",
+     "label": "N2",
+     "x": 5.08,
+     "y": 7.33
+    },
+    {
+     "id": "n3",
+     "label": "N3",
+     "x": 2.92,
+     "y": 7.33
+    },
+    {
+     "id": "n4",
+     "label": "N4",
+     "x": 1.17,
+     "y": 6.06
+    },
+    {
+     "id": "n5",
+     "label": "N5",
+     "x": 0.5,
+     "y": 4.0
+    },
+    {
+     "id": "n6",
+     "label": "N6",
+     "x": 1.17,
+     "y": 1.94
+    },
+    {
+     "id": "n7",
+     "label": "N7",
+     "x": 2.92,
+     "y": 0.67
+    },
+    {
+     "id": "n8",
+     "label": "N8",
+     "x": 5.08,
+     "y": 0.67
+    },
+    {
+     "id": "n9",
+     "label": "N9",
+     "x": 6.83,
+     "y": 1.94
+    }
+   ]
+  },
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place_reserve"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "work"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "aff6e9b114c70525e552def9bfd3afe01f49a9d9f553a23a0a8ce916705c575c",
+ "rules_text": "Brine-Hold is a game for two players. The board is a map of 10 sites joined by roads. N0 is joined to N1, N8, and N9. N1 is joined to N0, N2, and N9. N2 is joined to N1, N3, and N9. N3 is joined to N2, N4, and N9. N4 is joined to N3, N5, and N9. N5 is joined to N4, N6, and N9. N6 is joined to N5, N7, and N9. N7 is joined to N6, N8, and N9. N8 is joined to N7, N0, and N9. N9 is joined to N0, N1, N2, N3, N4, N5, N6, N7, and N8. The edge c region is the sites N2 and N3. The edge d region is the sites N6 and N7. The edge a region is the sites N0 and N1. The edge b region is the sites N8 and N9.\nThe players are Salt and Ink, in turn order. Salt moves first. The game uses one kind of piece, the stone. Each player starts with 4 coin. Each player starts with 8 stones in their reserve pile.\nA turn has two steps, played in order. First, in the main step, take one action (Place reserve). Last, in the economy step, take one action (Work) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace reserve (place a stone from your reserve): Choose a site, provided it is empty. You may only do this when the number of stones in your reserve pile is more than 0. Then place a stone on the chosen site, taking it from your reserve pile.\nWork (work for coin): Gain 1 coin.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nReserves spent: the game ends and the highest score wins (tied leaders draw) as soon as every player is such that the number of stones in that player's reserve pile is 0.\nCoin goal: a player wins as soon as they have at least 30 coin.\nChain: a player wins as soon as they build an unbroken chain of adjacent sites of their own pieces that connects their two sides (Salt must join the sites N2 and N3 to the sites N6 and N7; Ink must join the sites N0 and N1 to the sites N8 and N9).\nBoard full: the game is drawn as soon as the number of sites that are empty is 0.\nIf the game is still going when turn 16 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 650007637,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    28,
+    36
+   ],
+   "draws": 16,
+   "n": 80,
+   "diff": -0.04999999999999999,
+   "lo": 0.34577689184711236,
+   "hi": 0.5588049211064404,
+   "score": 0.45
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.65,
+    "b": "random",
+    "hi": 0.778654711268237,
+    "lo": 0.495058808372577,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.875,
+    "b": "greedy",
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8768390867645925,
+    "lo": 0.6249690325769,
+    "n": 40,
+    "score_vs_ref": 0.775
+   },
+   {
+    "budget": 64,
+    "hi": 0.8950001027456229,
+    "lo": 0.6524269365360051,
+    "n": 40,
+    "score_vs_ref": 0.8
+   },
+   {
+    "budget": 160,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   }
+  ],
+  "length_hist": [
+   [
+    7,
+    18
+   ],
+   [
+    9,
+    2
+   ],
+   [
+    13,
+    12
+   ],
+   [
+    19,
+    8
+   ]
+  ],
+  "branching": {
+   "max": 10,
+   "mean": 4.716814159292035
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.2,
+  "cycle_rate": 0.0,
+  "opening_entropy": 2.321127473337187,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.45 (95% interval 0.35–0.56) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 100% of 40 games against 8 playouts (95% interval 91%–100%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.72 against 64 playouts over 40 games (95% interval 0.57–0.84); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.88 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "17% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.31."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 4.7 legal actions (maximum 10); 2% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 11.3 plies on average (range 7–19)."
+   },
+   {
+    "kind": "ok",
+    "text": "20% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "6 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 34%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 25.8 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.65 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "9413647561631246157",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:n1",
+    "work",
+    "place_reserve:n8",
+    "work",
+    "place_reserve:n6",
+    "work",
+    "place_reserve:n0"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 2
+     },
+     {
+      "result": "win",
+      "score": 2
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "9413647561631246157",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:n1",
+    "work",
+    "place_reserve:n8",
+    "work",
+    "place_reserve:n6",
+    "work",
+    "place_reserve:n0"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 2
+     },
+     {
+      "result": "win",
+      "score": 2
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "3456280949049561532",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:n9",
+    "pass",
+    "place_reserve:n0",
+    "pass",
+    "place_reserve:n8",
+    "pass",
+    "place_reserve:n6",
+    "pass",
+    "place_reserve:n3",
+    "work",
+    "place_reserve:n7",
+    "work",
+    "place_reserve:n4",
+    "pass",
+    "place_reserve:n5",
+    "pass",
+    "place_reserve:n1",
+    "pass",
+    "place_reserve:n2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "draw",
+      "score": 5
+     },
+     {
+      "result": "draw",
+      "score": 5
+     }
+    ],
+    "reason": "board_full",
+    "terminal": true,
+    "winner": null
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [
+   "g_9124a91ad0"
+  ],
+  "diff_from_parent": []
+ }
+}

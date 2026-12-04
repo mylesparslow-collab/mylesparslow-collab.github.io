@@ -1,0 +1,775 @@
+{
+ "card": {
+  "id": "g_89e263a0cd",
+  "name": "Sevaycrest",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "placement",
+   "square-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a 5 by 5 grid of squares; the game ends and the highest score wins (tied leaders draw) as soon as every player is such that the number of stones in that player's reserve pile is 0.",
+  "generation": 1,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 17.75,
+  "metrics": {
+   "balance": {
+    "value": 0.6499999999999999,
+    "lo": 0.4648832368871634,
+    "hi": 0.8671894537877052,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.5972222222222222,
+    "lo": 0.35001590971141616,
+    "hi": 0.8287068065189634,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.75,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.49118889437762747,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.4385918421949959
+   },
+   "replayability": {
+    "value": 0.5766330155886048,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 311,
+  "thumb_ply": 7
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "from_zone": "reserve",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place_reserve",
+    "label": "Place a stone from your reserve",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$at"
+       ]
+      }
+     }
+    ],
+    "when": {
+     "gt": [
+      {
+       "zone": [
+        "me",
+        "reserve",
+        "stone"
+       ]
+      },
+      0
+     ]
+    }
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": "#work_gain"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 31
+  },
+  "meta": {
+   "description": "Synthesised placement game from primitive fragments: topo_square_5x5_a8, piece_stone, act_place_reserve, act_work, trig_flip_adjacent, cap_pieces, obj_score_goal, obj_board_full.",
+   "family": [
+    "placement",
+    "square-grid"
+   ],
+   "id": "g_89e263a0cd",
+   "name": "Sevaycrest",
+   "players": 2,
+   "rules_text": "The board is a 5 by 5 grid of squares; cells touch orthogonally and diagonally. Your turn has 2 steps in order: a main action, then an optional economy action. Each player has a reserve of 6 stones. On your turn, place a stone from your reserve on any empty cell. When both reserves are empty the game ends and the higher score wins. Once per turn you may work to gain 2 coin. After each action, every enemy piece with at least 2 of your pieces around it changes sides and becomes yours. The first player whose score reaches 6 wins. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the player with more pieces on the board wins (score: pieces on the board)."
+  },
+  "objectives": [
+   {
+    "id": "reserves_spent",
+    "kind": "condition",
+    "result": "highest_score",
+    "scope": "game",
+    "when": {
+     "all_players": [
+      "$q",
+      {
+       "eq": [
+        {
+         "zone": [
+          "$q",
+          "reserve",
+          "stone"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "score_goal",
+    "kind": "score_threshold",
+    "result": "win",
+    "threshold": 6
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "params": {
+   "flip_at": 2,
+   "work_gain": 2
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "X",
+     "o"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#c8442c",
+    "#2f6f8f"
+   ],
+   "names": [
+    "Red",
+    "Blue"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    }
+   },
+   "zones": {
+    "reserve": {
+     "initial": {
+      "stone": 6
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "topology": {
+   "adjacency": 8,
+   "height": 5,
+   "kind": "square",
+   "width": 5
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "transform": {
+          "at": "$c",
+          "owner": "me"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#flip_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "flip_adjacent",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place_reserve"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "work"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "f2d1fc458ecbfbc74e0e77528611d586bcab23e564dc41224ca51e765790ce2a",
+ "rules_text": "Sevaycrest is a game for two players. The board is a 5 by 5 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their eight surrounding squares, diagonals included.\nThe players are Red and Blue, in turn order. Red moves first. The game uses one kind of piece, the stone. Each player starts with 4 coin. Each player starts with 6 stones in their reserve pile.\nA turn has two steps, played in order. First, in the main step, take one action (Place reserve). Last, in the economy step, take one action (Work) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace reserve (place a stone from your reserve): Choose a cell, provided it is empty. You may only do this when the number of stones in your reserve pile is more than 0. Then place a stone on the chosen cell, taking it from your reserve pile.\nWork (work for coin): Gain 2 coin.\n\nAutomatic effects:\nFlip adjacent: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 2: give the piece on that cell to you.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nReserves spent: the game ends and the highest score wins (tied leaders draw) as soon as every player is such that the number of stones in that player's reserve pile is 0.\nScore goal: a player wins as soon as their score reaches 6.\nBoard full: the game is drawn as soon as the number of cells that are empty is 0.\nIf the game is still going when turn 31 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 213258051,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    54,
+    26
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.17500000000000004,
+   "lo": 0.5664052731061474,
+   "hi": 0.7675583815564183,
+   "score": 0.675
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.725,
+    "b": "random",
+    "hi": 0.8389198375233266,
+    "lo": 0.5716504419378944,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.925,
+    "b": "random",
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.55,
+    "b": "greedy",
+    "hi": 0.6929469218909508,
+    "lo": 0.3982909179893206,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.7365167431570807,
+    "lo": 0.445958936603462,
+    "n": 40,
+    "score_vs_ref": 0.6
+   },
+   {
+    "budget": 64,
+    "hi": 0.9293881228267964,
+    "lo": 0.709276756335103,
+    "n": 40,
+    "score_vs_ref": 0.85
+   },
+   {
+    "budget": 160,
+    "hi": 0.8950001027456229,
+    "lo": 0.6524269365360051,
+    "n": 40,
+    "score_vs_ref": 0.8
+   }
+  ],
+  "length_hist": [
+   [
+    10,
+    2
+   ],
+   [
+    14,
+    2
+   ],
+   [
+    16,
+    10
+   ],
+   [
+    18,
+    20
+   ],
+   [
+    20,
+    6
+   ]
+  ],
+  "branching": {
+   "max": 25,
+   "mean": 11.712676056338028
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 3.784183719779189,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.68 (95% interval 0.57–0.77) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 80% of 40 games against 8 playouts (95% interval 65%–90%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.57 against 64 playouts over 40 games (95% interval 0.42–0.71); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.93 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.55 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "42% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.52."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 11.7 legal actions (maximum 25); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 17.8 plies on average (range 11–21)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "15 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 29.8 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.72 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "12283935793114347638",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:a2",
+    "pass",
+    "place_reserve:c4",
+    "work",
+    "place_reserve:c1",
+    "work",
+    "place_reserve:d4",
+    "work",
+    "place_reserve:e1",
+    "work",
+    "place_reserve:a5",
+    "pass",
+    "place_reserve:a1",
+    "work",
+    "place_reserve:e5",
+    "work",
+    "place_reserve:e2",
+    "work",
+    "place_reserve:c5",
+    "work",
+    "place_reserve:c2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 6
+     },
+     {
+      "result": "loss",
+      "score": 5
+     }
+    ],
+    "reason": "score_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "12283935793114347638",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:a2",
+    "pass",
+    "place_reserve:c4",
+    "work",
+    "place_reserve:c1",
+    "work",
+    "place_reserve:d4",
+    "work",
+    "place_reserve:e1",
+    "work",
+    "place_reserve:a5",
+    "pass",
+    "place_reserve:a1",
+    "work",
+    "place_reserve:e5",
+    "work",
+    "place_reserve:e2",
+    "work",
+    "place_reserve:c5",
+    "work",
+    "place_reserve:c2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 6
+     },
+     {
+      "result": "loss",
+      "score": 5
+     }
+    ],
+    "reason": "score_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6377008615169121021",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:e3",
+    "pass",
+    "place_reserve:c3",
+    "pass",
+    "place_reserve:e2",
+    "pass",
+    "place_reserve:a3",
+    "work",
+    "place_reserve:c5",
+    "pass",
+    "place_reserve:b1",
+    "pass",
+    "place_reserve:c4",
+    "pass",
+    "place_reserve:b3",
+    "pass",
+    "place_reserve:d4",
+    "work"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 6
+     },
+     {
+      "result": "loss",
+      "score": 3
+     }
+    ],
+    "reason": "score_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

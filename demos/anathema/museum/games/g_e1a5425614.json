@@ -1,0 +1,797 @@
+{
+ "card": {
+  "id": "g_e1a5425614",
+  "name": "Rynenweave",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "placement",
+   "hex-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 61 cells; a player wins as soon as they have at least 5 prestige.",
+  "generation": 1,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 41.9,
+  "metrics": {
+   "balance": {
+    "value": 0.6000000000000001,
+    "lo": 0.4212914252016269,
+    "hi": 0.8153630784267949,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.5773809523809523,
+    "lo": 0.3532894238809089,
+    "hi": 0.8227081588321363,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.8333333333333334,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.4503139325208022,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.42679271649926115
+   },
+   "replayability": {
+    "value": 0.6659847956919891,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 21,
+  "thumb_ply": 17
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place",
+    "label": "Place a stone",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$at"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": "#work_gain"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   },
+   {
+    "cost": {
+     "coin": "#invest_cost"
+    },
+    "effects": [
+     {
+      "add_res": {
+       "res": "prestige",
+       "value": 1
+      }
+     }
+    ],
+    "id": "invest",
+    "label": "Buy prestige",
+    "params": []
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 67
+  },
+  "meta": {
+   "description": "Synthesised placement game from primitive fragments: topo_hex_r4, piece_stone, act_place, act_work, act_invest, trig_piece_income, cap_pieces, obj_prestige_goal, obj_board_full.",
+   "family": [
+    "placement",
+    "hex-grid"
+   ],
+   "id": "g_e1a5425614",
+   "name": "Rynenweave",
+   "players": 2,
+   "rules_text": "The board is a hexagon of 61 cells, 4 steps from centre to edge; every cell touches up to six others. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, place one of your stones on any empty cell. Stones never move. Once per turn you may work to gain 2 coin. Once per turn you may pay 5 coin to gain 1 prestige. At the start of your turn you collect 1 coin for every 3 pieces you have on the board. The first player to gain 5 prestige wins. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the player with more pieces on the board wins (score: pieces on the board)."
+  },
+  "objectives": [
+   {
+    "id": "prestige_goal",
+    "kind": "resource_threshold",
+    "resource": "prestige",
+    "result": "win",
+    "threshold": "#prestige_goal"
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "params": {
+   "invest_cost": 5,
+   "prestige_goal": 5,
+   "work_gain": 2
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "X",
+     "o"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#d8d2c4",
+    "#2d3142"
+   ],
+   "names": [
+    "Salt",
+    "Ink"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    },
+    "prestige": {
+     "display": {
+      "kind": "number",
+      "label": "Prestige"
+     },
+     "initial": 0,
+     "max": 99
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -4
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -4
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "le": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "topology": {
+   "kind": "hex",
+   "radius": 4
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "div": [
+         {
+          "count": [
+           {
+            "pieces": [
+             "me"
+            ]
+           }
+          ]
+         },
+         3
+        ]
+       }
+      }
+     }
+    ],
+    "id": "piece_income",
+    "on": "turn_start",
+    "when": {
+     "gt": [
+      "turn",
+      0
+     ]
+    }
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "work",
+      "invest"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "dcce1141d41165033ff7595b93d47ee8e3851c15730960f2386adab1dddc605c",
+ "rules_text": "Rynenweave is a game for two players. The board is a hexagon of 61 cells, 9 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so e5 is the centre.\nThe players are Salt and Ink, in turn order. Salt moves first. The game uses one kind of piece, the stone. Each player starts with 4 coin and 0 prestige.\nA turn has two steps, played in order. First, in the main step, take one action (Place). Last, in the economy step, take one action (Work or Invest) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace (place a stone): Choose a cell, provided it is empty. Then place a stone on the chosen cell.\nWork (work for coin): Gain 2 coin.\nInvest (buy prestige): It costs 5 coin. Then gain 1 prestige.\n\nAutomatic effects:\nPiece income: At the start of your turn, if the number of turns completed so far is more than 0, gain coin equal to the number of your pieces divided by 3, rounded down.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nPrestige goal: a player wins as soon as they have at least 5 prestige.\nBoard full: the game is drawn as soon as the number of cells that are empty is 0.\nIf the game is still going when turn 67 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 725441279,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    56,
+    24
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.19999999999999996,
+   "lo": 0.5923184607866026,
+   "hi": 0.7893542873991866,
+   "score": 0.7
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.0125,
+    "b": "random",
+    "hi": 0.10912467352644777,
+    "lo": 0.0013063876409066394,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "greedy",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8581288136090369,
+    "lo": 0.5980603857923198,
+    "n": 40,
+    "score_vs_ref": 0.75
+   },
+   {
+    "budget": 64,
+    "hi": 0.8192515477025346,
+    "lo": 0.5456998118185508,
+    "n": 40,
+    "score_vs_ref": 0.7
+   },
+   {
+    "budget": 160,
+    "hi": 0.9125458625396408,
+    "lo": 0.6805000966821229,
+    "n": 40,
+    "score_vs_ref": 0.825
+   }
+  ],
+  "length_hist": [
+   [
+    36,
+    4
+   ],
+   [
+    39,
+    2
+   ],
+   [
+    42,
+    32
+   ],
+   [
+    45,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 61,
+   "mean": 26.787589498806682
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.221928094887363,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.70 (95% interval 0.59–0.79) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 82% of 40 games against 8 playouts (95% interval 68%–91%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.53 against 64 playouts over 40 games (95% interval 0.37–0.67); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "67% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.64."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 26.8 legal actions (maximum 61); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 41.9 plies on average (range 38–46)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "19 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 29.1 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.01 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "14331184700596172221",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:a5",
+    "pass",
+    "place:h3",
+    "work",
+    "place:a9",
+    "pass",
+    "place:d2",
+    "invest",
+    "place:b9",
+    "work",
+    "place:f2",
+    "work",
+    "place:c7",
+    "invest",
+    "place:g2",
+    "pass",
+    "place:e5",
+    "work",
+    "place:f4",
+    "pass",
+    "place:e1",
+    "invest",
+    "place:e6",
+    "invest",
+    "place:e7",
+    "work",
+    "place:d6",
+    "work",
+    "place:b6",
+    "invest",
+    "place:b7",
+    "invest",
+    "place:d7",
+    "pass",
+    "place:b5",
+    "work",
+    "place:d3",
+    "invest",
+    "place:h4",
+    "invest",
+    "place:b8",
+    "invest"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 11
+     },
+     {
+      "result": "loss",
+      "score": 10
+     }
+    ],
+    "reason": "prestige_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "14331184700596172221",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:a5",
+    "pass",
+    "place:h3",
+    "work",
+    "place:a9",
+    "pass",
+    "place:d2",
+    "invest",
+    "place:b9",
+    "work",
+    "place:f2",
+    "work",
+    "place:c7",
+    "invest",
+    "place:g2",
+    "pass",
+    "place:e5",
+    "work",
+    "place:f4",
+    "pass",
+    "place:e1",
+    "invest",
+    "place:e6",
+    "invest",
+    "place:e7",
+    "work",
+    "place:d6",
+    "work",
+    "place:b6",
+    "invest",
+    "place:b7",
+    "invest",
+    "place:d7",
+    "pass",
+    "place:b5",
+    "work",
+    "place:d3",
+    "invest",
+    "place:h4",
+    "invest",
+    "place:b8",
+    "invest"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 11
+     },
+     {
+      "result": "loss",
+      "score": 10
+     }
+    ],
+    "reason": "prestige_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6283158095786777950",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:i2",
+    "work",
+    "place:b7",
+    "work",
+    "place:h4",
+    "invest",
+    "place:e4",
+    "invest",
+    "place:d7",
+    "work",
+    "place:f7",
+    "work",
+    "place:d5",
+    "work",
+    "place:c9",
+    "work",
+    "place:d8",
+    "invest",
+    "place:b5",
+    "invest",
+    "place:g4",
+    "work",
+    "place:e2",
+    "work",
+    "place:d6",
+    "work",
+    "place:a9",
+    "invest",
+    "place:e6",
+    "invest",
+    "place:f6",
+    "work",
+    "place:b6",
+    "invest",
+    "place:i4",
+    "invest",
+    "place:g1",
+    "invest"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 10
+     },
+     {
+      "result": "loss",
+      "score": 9
+     }
+    ],
+    "reason": "prestige_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

@@ -1,0 +1,1130 @@
+{
+ "card": {
+  "id": "g_0c8759d20e",
+  "name": "Drizzle-Mere",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "race",
+   "capture",
+   "square-grid",
+   "classic",
+   "movement",
+   "hex-grid",
+   "crossover"
+  ],
+  "players": 2,
+  "summary": "Played on a 6 by 6 grid of squares; a player wins as soon as they have at least 30 coin.",
+  "generation": 3,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_8146bc420c",
+   "ref-breakthrough-6"
+  ],
+  "avg_length": 59.3,
+  "metrics": {
+   "balance": {
+    "value": 1.0,
+    "lo": 0.7859483017223945,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.8690476190476191,
+    "lo": 0.5769716479318235,
+    "hi": 0.9920855982309476,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.75,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.2610186052521076,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5955497715786495
+   },
+   "replayability": {
+    "value": 0.5553589061060582,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 681,
+  "thumb_ply": 24
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "advance",
+    "label": "Step straight ahead",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "set": [
+        {
+         "offset": [
+          "$from",
+          0,
+          {
+           "by_player": [
+            "me",
+            [
+             1,
+             -1
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "diagonal",
+    "label": "Step diagonally ahead (may capture)",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "set": [
+        {
+         "offset": [
+          "$from",
+          -1,
+          {
+           "by_player": [
+            "me",
+            [
+             1,
+             -1
+            ]
+           ]
+          }
+         ]
+        },
+        {
+         "offset": [
+          "$from",
+          1,
+          {
+           "by_player": [
+            "me",
+            [
+             1,
+             -1
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "not": [
+        {
+         "friendly": [
+          "$to"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": "#work_gain"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 200
+  },
+  "meta": {
+   "description": "Crossover: board and movement from Breakthrough 6x6, economy and goals from Lumororstead.",
+   "family": [
+    "race",
+    "capture",
+    "square-grid",
+    "classic",
+    "movement",
+    "hex-grid",
+    "crossover"
+   ],
+   "id": "g_0c8759d20e",
+   "name": "Drizzle-Mere",
+   "players": 2,
+   "rules_text": "The board is a 6 by 6 square grid. On your turn in the 'move' step you take one action: Step straight ahead; Step diagonally ahead (may capture), then in the 'economy' step you take one action (or pass): Work for coin. Automatic effects: surround. Game-ending rules: coin goal (resource threshold, result win). At the turn limit the game is won by the higher score."
+  },
+  "objectives": [
+   {
+    "id": "coin_goal",
+    "kind": "resource_threshold",
+    "resource": "coin",
+    "result": "win",
+    "threshold": "#coin_goal"
+   }
+  ],
+  "params": {
+   "coin_goal": 30,
+   "surround_at": 3,
+   "work_gain": 2
+  },
+  "pieces": {
+   "pawn": {
+    "glyphs": [
+     "S",
+     "n"
+    ],
+    "label": "Pawn"
+   }
+  },
+  "players": {
+   "colors": [
+    "#d9b26a",
+    "#5b7f95"
+   ],
+   "names": [
+    "South",
+    "North"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 3,
+     "max": 999
+    }
+   },
+   "zones": {
+    "captured": {
+     "display": {
+      "kind": "number",
+      "label": "Captured"
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "south_home"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "gt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "north_home"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        5
+       ]
+      }
+     ]
+    },
+    "id": "north_edge"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "south_edge"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "pawn"
+         }
+        }
+       ],
+       "in": "@south_home",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "south_pawns"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "pawn"
+         }
+        }
+       ],
+       "in": "@north_home",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "north_pawns"
+   }
+  ],
+  "topology": {
+   "adjacency": 8,
+   "height": 6,
+   "kind": "square",
+   "width": 6
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "remove": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#surround_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "surround",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "advance",
+      "diagonal"
+     ],
+     "id": "move",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "work"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "2dafa8796ee946c37d9be1e8d33bfa714603339378e462c9126cada39f634755",
+ "rules_text": "Drizzle-Mere is a game for two players. The board is a 6 by 6 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their eight surrounding squares, diagonals included.\nThe players are South and North, in turn order. South moves first. The game uses one kind of piece, the pawn. Each player starts with 12 pawns. South's pawns fill the bottom two rows. North's pawns fill the top two rows. Each player starts with 3 coin. Each player has a captured pile, empty at the start.\nA turn has two steps, played in order. First, in the move step, take one action (Advance or Diagonal). Last, in the economy step, take one action (Work) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nAdvance (step straight ahead): Choose a starting cell: one of your pieces. Choose a destination: the cell straight ahead of the starting cell, provided it is empty. Then move the piece on the starting cell to the destination, destroying any piece already there.\nDiagonal (step diagonally ahead, may capture): Choose a starting cell: one of your pieces. Choose a destination: one of the two cells diagonally ahead of the starting cell, provided it does not hold one of your pieces. Then move the piece on the starting cell to the destination, capturing any piece already there (it goes to your captured pile).\nWork (work for coin): Gain 2 coin.\n\nAutomatic effects:\nSurround: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 3: remove the piece on that cell.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCoin goal: a player wins as soon as they have at least 30 coin.\nIf the game is still going when turn 200 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "crossover",
+  "operator": "crossover",
+  "model_id": null,
+  "prompt": null,
+  "seed": 330524701,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    40,
+    40
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.0,
+   "lo": 0.39297415086119725,
+   "hi": 0.6070258491388028,
+   "score": 0.5
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.075,
+    "b": "greedy",
+    "hi": 0.19864233524310537,
+    "lo": 0.025836025774588198,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.9125458625396408,
+    "lo": 0.6805000966821229,
+    "n": 40,
+    "score_vs_ref": 0.825
+   },
+   {
+    "budget": 64,
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40,
+    "score_vs_ref": 0.925
+   },
+   {
+    "budget": 160,
+    "hi": 0.9861793326138516,
+    "lo": 0.8349612263085903,
+    "n": 40,
+    "score_vs_ref": 0.95
+   }
+  ],
+  "length_hist": [
+   [
+    52,
+    6
+   ],
+   [
+    56,
+    12
+   ],
+   [
+    60,
+    16
+   ],
+   [
+    64,
+    6
+   ]
+  ],
+  "branching": {
+   "max": 26,
+   "mean": 8.991568296795952
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 3.684183719779189,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.50 (95% interval 0.39–0.61) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 95% of 40 games against 8 playouts (95% interval 83%–99%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.72 against 64 playouts over 40 games (95% interval 0.57–0.84); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.07 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "58% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.48."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 9.0 legal actions (maximum 26); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 59.3 plies on average (range 54–64)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "14 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 38.0 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 1.00 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "485981745707466819",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "diagonal:c2,b3",
+    "work",
+    "advance:d5,d4",
+    "pass",
+    "diagonal:b2,a3",
+    "work",
+    "diagonal:d4,e3",
+    "work",
+    "advance:f2,f3",
+    "work",
+    "advance:e5,e4",
+    "work",
+    "advance:f3,f4",
+    "work",
+    "diagonal:c5,b4",
+    "pass",
+    "advance:b1,b2",
+    "work",
+    "diagonal:e4,d3",
+    "work",
+    "diagonal:e2,d3",
+    "work",
+    "diagonal:c6,d5",
+    "work",
+    "advance:e1,e2",
+    "pass",
+    "diagonal:b4,a3",
+    "work",
+    "diagonal:b2,c3",
+    "pass",
+    "advance:a5,a4",
+    "work",
+    "diagonal:c1,b2",
+    "work",
+    "advance:a4,a3",
+    "work",
+    "diagonal:d2,e3",
+    "work",
+    "diagonal:b6,a5",
+    "work",
+    "diagonal:d3,e4",
+    "work",
+    "diagonal:b5,a4",
+    "work",
+    "diagonal:e2,f3",
+    "work",
+    "advance:a4,a3",
+    "work",
+    "advance:c3,c4",
+    "work",
+    "diagonal:d6,e5",
+    "work",
+    "advance:a2,a3",
+    "work",
+    "diagonal:e5,f4",
+    "work",
+    "diagonal:f1,e2",
+    "work",
+    "diagonal:d5,e4",
+    "work",
+    "diagonal:b3,a4",
+    "work"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 9
+     },
+     {
+      "result": "loss",
+      "score": 7
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "485981745707466819",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "diagonal:c2,b3",
+    "work",
+    "advance:d5,d4",
+    "pass",
+    "diagonal:b2,a3",
+    "work",
+    "diagonal:d4,e3",
+    "work",
+    "advance:f2,f3",
+    "work",
+    "advance:e5,e4",
+    "work",
+    "advance:f3,f4",
+    "work",
+    "diagonal:c5,b4",
+    "pass",
+    "advance:b1,b2",
+    "work",
+    "diagonal:e4,d3",
+    "work",
+    "diagonal:e2,d3",
+    "work",
+    "diagonal:c6,d5",
+    "work",
+    "advance:e1,e2",
+    "pass",
+    "diagonal:b4,a3",
+    "work",
+    "diagonal:b2,c3",
+    "pass",
+    "advance:a5,a4",
+    "work",
+    "diagonal:c1,b2",
+    "work",
+    "advance:a4,a3",
+    "work",
+    "diagonal:d2,e3",
+    "work",
+    "diagonal:b6,a5",
+    "work",
+    "diagonal:d3,e4",
+    "work",
+    "diagonal:b5,a4",
+    "work",
+    "diagonal:e2,f3",
+    "work",
+    "advance:a4,a3",
+    "work",
+    "advance:c3,c4",
+    "work",
+    "diagonal:d6,e5",
+    "work",
+    "advance:a2,a3",
+    "work",
+    "diagonal:e5,f4",
+    "work",
+    "diagonal:f1,e2",
+    "work",
+    "diagonal:d5,e4",
+    "work",
+    "diagonal:b3,a4",
+    "work"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 9
+     },
+     {
+      "result": "loss",
+      "score": 7
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "3009674301995920532",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "diagonal:f2,e3",
+    "work",
+    "diagonal:c5,b4",
+    "pass",
+    "diagonal:e2,f3",
+    "work",
+    "advance:e5,e4",
+    "work",
+    "diagonal:a2,b3",
+    "work",
+    "diagonal:b6,c5",
+    "work",
+    "advance:d2,d3",
+    "pass",
+    "advance:d5,d4",
+    "work",
+    "advance:e3,e4",
+    "work",
+    "diagonal:f6,e5",
+    "pass",
+    "advance:c2,c3",
+    "work",
+    "advance:d6,d5",
+    "work",
+    "diagonal:c3,d4",
+    "work",
+    "diagonal:d5,e4",
+    "work",
+    "diagonal:b2,c3",
+    "work",
+    "diagonal:e6,d5",
+    "work",
+    "diagonal:d1,c2",
+    "work",
+    "advance:e4,e3",
+    "work",
+    "diagonal:c3,d4",
+    "work",
+    "advance:f5,f4",
+    "work",
+    "diagonal:d3,e4",
+    "work",
+    "diagonal:e5,d4",
+    "work",
+    "diagonal:b3,c4",
+    "work",
+    "advance:a5,a4",
+    "work",
+    "advance:c2,c3",
+    "work",
+    "advance:d4,d3",
+    "work",
+    "advance:a1,a2",
+    "work",
+    "diagonal:d3,e2",
+    "pass",
+    "diagonal:e1,f2",
+    "work"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 7
+     },
+     {
+      "result": "loss",
+      "score": 8
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_8146bc420c",
+   "ref-breakthrough-6"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "add",
+    "path": "/actions/2",
+    "after": {
+     "effects": [
+      {
+       "add_res": {
+        "res": "coin",
+        "value": "#work_gain"
+       }
+      }
+     ],
+     "id": "work",
+     "label": "Work for coin",
+     "params": []
+    }
+   },
+   {
+    "op": "replace",
+    "path": "/limits/at_cap",
+    "before": "draw",
+    "after": "highest_score"
+   },
+   {
+    "op": "replace",
+    "path": "/meta/description",
+    "before": "Dan Troyka's Breakthrough on a 6x6 board: two rows of pawns race to the far edge, capturing diagonally.",
+    "after": "Crossover: board and movement from Breakthrough 6x6, economy and goals from Lumororstead."
+   },
+   {
+    "op": "add",
+    "path": "/meta/family/4",
+    "after": "movement"
+   },
+   {
+    "op": "add",
+    "path": "/meta/family/5",
+    "after": "hex-grid"
+   },
+   {
+    "op": "add",
+    "path": "/meta/family/6",
+    "after": "crossover"
+   },
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "Each player starts with 12 pawns filling their two nearest rows. South moves first. On your turn move one pawn one step forward: straight ahead onto an empty square, or diagonally ahead onto an empty square or onto an enemy pawn, which is captured and removed. Pawns never move sideways or backwards, and a straight move cannot capture. You win at once when one of your pawns reaches the far row. You also win if your opponent has no pawns left or cannot move.",
+    "after": "The board is a 6 by 6 square grid. On your turn in the 'move' step you take one action: Step straight ahead; Step diagonally ahead (may capture), then in the 'economy' step you take one action (or pass): Work for coin. Automatic effects: surround. Game-ending rules: coin goal (resource threshold, result win). At the turn limit the game is won by the higher score."
+   },
+   {
+    "op": "replace",
+    "path": "/objectives",
+    "before": [
+     {
+      "id": "breakthrough",
+      "kind": "reach",
+      "piece": "pawn",
+      "regions": [
+       "north_edge",
+       "south_edge"
+      ],
+      "result": "win"
+     },
+     {
+      "id": "wiped_out",
+      "kind": "eliminate",
+      "result": "lose"
+     }
+    ],
+    "after": [
+     {
+      "id": "coin_goal",
+      "kind": "resource_threshold",
+      "resource": "coin",
+      "result": "win",
+      "threshold": "#coin_goal"
+     }
+    ]
+   },
+   {
+    "op": "add",
+    "path": "/params",
+    "after": {
+     "coin_goal": 30,
+     "surround_at": 3,
+     "work_gain": 2
+    }
+   },
+   {
+    "op": "add",
+    "path": "/players/resources",
+    "after": {
+     "coin": {
+      "display": {
+       "kind": "number",
+       "label": "Coin"
+      },
+      "initial": 3,
+      "max": 999
+     }
+    }
+   },
+   {
+    "op": "add",
+    "path": "/triggers",
+    "after": [
+     {
+      "effects": [
+       {
+        "for_each": {
+         "do": [
+          {
+           "remove": {
+            "at": "$c"
+           }
+          }
+         ],
+         "in": {
+          "filter": [
+           "$e",
+           {
+            "pieces": [
+             "opponent"
+            ]
+           },
+           {
+            "ge": [
+             {
+              "count": [
+               "$n",
+               {
+                "neighbors": [
+                 "$e"
+                ]
+               },
+               {
+                "friendly": [
+                 "$n"
+                ]
+               }
+              ]
+             },
+             "#surround_at"
+            ]
+           }
+          ]
+         },
+         "var": "$c"
+        }
+       }
+      ],
+      "id": "surround",
+      "on": "after_action"
+     }
+    ]
+   },
+   {
+    "op": "add",
+    "path": "/turn/phases/1",
+    "after": {
+     "actions": [
+      "work"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   }
+  ]
+ }
+}

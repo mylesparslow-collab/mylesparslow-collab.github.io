@@ -1,0 +1,867 @@
+{
+ "card": {
+  "id": "g_517d86303d",
+  "name": "Kelariafall",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "race",
+   "capture",
+   "square-grid",
+   "classic"
+  ],
+  "players": 2,
+  "summary": "Played on a 6 by 6 grid of squares; a player wins as soon as one of their pawns stands on the top row for South and the bottom row for North.",
+  "generation": 4,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_42414c54d3"
+  ],
+  "avg_length": 19.35,
+  "metrics": {
+   "balance": {
+    "value": 0.95,
+    "lo": 0.7384946659481516,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.9047619047619047,
+    "lo": 0.6420504636803466,
+    "hi": 0.9853578798583498,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 1.0,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.09908536585365851,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.6244045824090023
+   },
+   "replayability": {
+    "value": 0.6659847956919891,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 286,
+  "thumb_ply": 8
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "if": {
+       "cond": {
+        "not": [
+         {
+          "enemy": [
+           "$to"
+          ]
+         }
+        ]
+       },
+       "then": [
+        {
+         "add_res": {
+          "player": {
+           "owner": [
+            "$to"
+           ]
+          },
+          "res": "solace",
+          "value": 1
+         }
+        }
+       ]
+      }
+     },
+     {
+      "move": {
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "advance",
+    "label": "Step straight ahead",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "set": [
+        {
+         "offset": [
+          "$from",
+          0,
+          {
+           "by_player": [
+            "me",
+            [
+             1,
+             -1
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "if": {
+       "cond": {
+        "enemy": [
+         "$to"
+        ]
+       },
+       "then": [
+        {
+         "add_res": {
+          "player": {
+           "owner": [
+            "$to"
+           ]
+          },
+          "res": "solace",
+          "value": 1
+         }
+        }
+       ]
+      }
+     },
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "diagonal",
+    "label": "Step diagonally ahead (may capture)",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "set": [
+        {
+         "offset": [
+          "$from",
+          -1,
+          {
+           "by_player": [
+            "me",
+            [
+             1,
+             -1
+            ]
+           ]
+          }
+         ]
+        },
+        {
+         "offset": [
+          "$from",
+          1,
+          {
+           "by_player": [
+            "me",
+            [
+             1,
+             -1
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "not": [
+        {
+         "friendly": [
+          "$to"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 200
+  },
+  "meta": {
+   "description": "Dan Troyka's Breakthrough on a 6x6 board: two rows of pawns race to the far edge, capturing diagonally.",
+   "family": [
+    "race",
+    "capture",
+    "square-grid",
+    "classic"
+   ],
+   "id": "g_517d86303d",
+   "name": "Kelariafall",
+   "players": 2,
+   "rules_text": "Each player starts with 12 pawns filling their two nearest rows. South moves first. On your turn move one pawn one step forward: straight ahead onto an empty square, or diagonally ahead onto an empty square or onto an enemy pawn, which is captured and removed. Pawns never move sideways or backwards, and a straight move cannot capture. You win at once when one of your pawns reaches the far row. You also win if your opponent has no pawns left or cannot move. Rule change: inverted incentive: whenever one of your pieces or cells is taken by your opponent you gain 1 solace, and the first player with 5 solace wins. Rule change: the cond condition of 'Step straight ahead' is inverted: it now holds exactly where it used to fail."
+  },
+  "objectives": [
+   {
+    "id": "breakthrough",
+    "kind": "reach",
+    "piece": "pawn",
+    "regions": [
+     "north_edge",
+     "south_edge"
+    ],
+    "result": "win"
+   },
+   {
+    "id": "wiped_out",
+    "kind": "eliminate",
+    "result": "lose"
+   },
+   {
+    "id": "solace_goal",
+    "kind": "resource_threshold",
+    "resource": "solace",
+    "result": "win",
+    "threshold": 5
+   }
+  ],
+  "pieces": {
+   "pawn": {
+    "glyphs": [
+     "S",
+     "n"
+    ],
+    "label": "Pawn"
+   }
+  },
+  "players": {
+   "colors": [
+    "#d9b26a",
+    "#5b7f95"
+   ],
+   "names": [
+    "South",
+    "North"
+   ],
+   "resources": {
+    "solace": {
+     "display": {
+      "kind": "number",
+      "label": "Solace"
+     },
+     "initial": 0,
+     "max": 99
+    }
+   },
+   "zones": {
+    "captured": {
+     "display": {
+      "kind": "number",
+      "label": "Captured"
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "south_home"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "gt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "north_home"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        5
+       ]
+      }
+     ]
+    },
+    "id": "north_edge"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "south_edge"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "pawn"
+         }
+        }
+       ],
+       "in": "@south_home",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "south_pawns"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "pawn"
+         }
+        }
+       ],
+       "in": "@north_home",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "north_pawns"
+   }
+  ],
+  "topology": {
+   "adjacency": 8,
+   "height": 6,
+   "kind": "square",
+   "width": 6
+  },
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "advance",
+      "diagonal"
+     ],
+     "id": "move",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "eb01aa19f8748e100b54e2c97970c567d8a910121158dd93fba6d4e18cf4cb1d",
+ "rules_text": "Kelariafall is a game for two players. The board is a 6 by 6 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their eight surrounding squares, diagonals included. The north edge region is the top row. The south edge region is the bottom row.\nThe players are South and North, in turn order. South moves first. The game uses one kind of piece, the pawn. Each player starts with 12 pawns. South's pawns fill the bottom two rows. North's pawns fill the top two rows. Each player starts with 0 solace. Each player has a captured pile, empty at the start.\nOn your turn you take one action (Advance or Diagonal). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nAdvance (step straight ahead): Choose a starting cell: one of your pieces. Choose a destination: the cell straight ahead of the starting cell, provided it is empty. Then if the destination does not hold an enemy piece, the owner of the destination gains 1 solace, then move the piece on the starting cell to the destination, destroying any piece already there.\nDiagonal (step diagonally ahead, may capture): Choose a starting cell: one of your pieces. Choose a destination: one of the two cells diagonally ahead of the starting cell, provided it does not hold one of your pieces. Then if the destination holds an enemy piece, the owner of the destination gains 1 solace, then move the piece on the starting cell to the destination, capturing any piece already there (it goes to your captured pile).\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nBreakthrough: a player wins as soon as one of their pawns stands on the top row for South and the bottom row for North.\nWiped out: a player loses as soon as they have no pieces left on the board.\nSolace goal: a player wins as soon as they have at least 5 solace.\nIf the game is still going when turn 200 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "mutation",
+  "operator": "negate_condition",
+  "model_id": null,
+  "prompt": null,
+  "seed": 511597970,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    38,
+    42
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": -0.025000000000000022,
+   "lo": 0.3692473329740758,
+   "hi": 0.5830435735027006,
+   "score": 0.475
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.95,
+    "b": "random",
+    "hi": 0.9861793326138516,
+    "lo": 0.8349612263085903,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.25,
+    "b": "greedy",
+    "hi": 0.4019396142076802,
+    "lo": 0.14187118639096308,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8581288136090369,
+    "lo": 0.5980603857923198,
+    "n": 40,
+    "score_vs_ref": 0.75
+   },
+   {
+    "budget": 64,
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40,
+    "score_vs_ref": 0.875
+   },
+   {
+    "budget": 160,
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40,
+    "score_vs_ref": 0.975
+   }
+  ],
+  "length_hist": [
+   [
+    8,
+    2
+   ],
+   [
+    10,
+    6
+   ],
+   [
+    12,
+    4
+   ],
+   [
+    16,
+    2
+   ],
+   [
+    18,
+    12
+   ],
+   [
+    20,
+    2
+   ],
+   [
+    24,
+    4
+   ],
+   [
+    26,
+    2
+   ],
+   [
+    28,
+    2
+   ],
+   [
+    32,
+    2
+   ],
+   [
+    38,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 23,
+   "mean": 16.839793281653748
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.221928094887363,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.47 (95% interval 0.37–0.58) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 98% of 40 games against 8 playouts (95% interval 87%–100%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.85 against 64 playouts over 40 games (95% interval 0.71–0.93); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.95 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.25 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "50% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.72."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 16.8 legal actions (maximum 23); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 19.4 plies on average (range 9–38)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "19 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 37.1 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.97 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8142615312049794945",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "diagonal:e2,d3",
+    "advance:b5,b4",
+    "diagonal:f1,e2",
+    "advance:f5,f4",
+    "diagonal:e2,f3",
+    "advance:d5,d4",
+    "advance:c2,c3",
+    "advance:c5,c4",
+    "advance:c1,c2",
+    "advance:c6,c5",
+    "advance:a2,a3",
+    "advance:e5,e4",
+    "diagonal:f2,e3",
+    "diagonal:f4,e3",
+    "diagonal:d3,e4",
+    "advance:a5,a4",
+    "diagonal:e4,d5",
+    "advance:d4,d3",
+    "diagonal:d5,c6"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 11
+     },
+     {
+      "result": "loss",
+      "score": 11
+     }
+    ],
+    "reason": "breakthrough",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8142615312049794945",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "diagonal:e2,d3",
+    "advance:b5,b4",
+    "diagonal:f1,e2",
+    "advance:f5,f4",
+    "diagonal:e2,f3",
+    "advance:d5,d4",
+    "advance:c2,c3",
+    "advance:c5,c4",
+    "advance:c1,c2",
+    "advance:c6,c5",
+    "advance:a2,a3",
+    "advance:e5,e4",
+    "diagonal:f2,e3",
+    "diagonal:f4,e3",
+    "diagonal:d3,e4",
+    "advance:a5,a4",
+    "diagonal:e4,d5",
+    "advance:d4,d3",
+    "diagonal:d5,c6"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 11
+     },
+     {
+      "result": "loss",
+      "score": 11
+     }
+    ],
+    "reason": "breakthrough",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "4259293466312868961",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "advance:e2,e3",
+    "diagonal:c5,b4",
+    "advance:e1,e2",
+    "diagonal:e5,f4",
+    "diagonal:b2,a3",
+    "diagonal:d6,e5",
+    "advance:b1,b2",
+    "diagonal:b4,a3",
+    "advance:c2,c3",
+    "diagonal:b5,c4",
+    "diagonal:e3,d4",
+    "diagonal:c4,b3",
+    "diagonal:c3,b4",
+    "diagonal:a3,b2",
+    "diagonal:a1,b2",
+    "diagonal:b3,c2",
+    "diagonal:d4,e5",
+    "diagonal:c2,d1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 9
+     },
+     {
+      "result": "win",
+      "score": 10
+     }
+    ],
+    "reason": "breakthrough",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_42414c54d3",
+   "ref-breakthrough-6"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "remove",
+    "path": "/actions/0/effects/0/if/cond/enemy",
+    "before": [
+     "$to"
+    ]
+   },
+   {
+    "op": "add",
+    "path": "/actions/0/effects/0/if/cond/not",
+    "after": [
+     {
+      "enemy": [
+       "$to"
+      ]
+     }
+    ]
+   },
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "Each player starts with 12 pawns filling their two nearest rows. South moves first. On your turn move one pawn one step forward: straight ahead onto an empty square, or diagonally ahead onto an empty square or onto an enemy pawn, which is captured and removed. Pawns never move sideways or backwards, and a straight move cannot capture. You win at once when one of your pawns reaches the far row. You also win if your opponent has no pawns left or cannot move. Rule change: inverted incentive: whenever one of your pieces or cells is taken by your opponent you gain 1 solace, and the first player with 5 solace wins.",
+    "after": "Each player starts with 12 pawns filling their two nearest rows. South moves first. On your turn move one pawn one step forward: straight ahead onto an empty square, or diagonally ahead onto an empty square or onto an enemy pawn, which is captured and removed. Pawns never move sideways or backwards, and a straight move cannot capture. You win at once when one of your pawns reaches the far row. You also win if your opponent has no pawns left or cannot move. Rule change: inverted incentive: whenever one of your pieces or cells is taken by your opponent you gain 1 solace, and the first player with 5 solace wins. Rule change: the cond condition of 'Step straight ahead' is inverted: it now holds exactly where it used to fail."
+   }
+  ]
+ }
+}

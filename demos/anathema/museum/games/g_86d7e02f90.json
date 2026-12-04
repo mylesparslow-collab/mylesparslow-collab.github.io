@@ -1,0 +1,593 @@
+{
+ "card": {
+  "id": "g_86d7e02f90",
+  "name": "Orraspan",
+  "status": "EVALUATED",
+  "origin": "model",
+  "families": [
+   "placement",
+   "territory",
+   "sacrifice"
+  ],
+  "players": 2,
+  "summary": "Played on a 4 by 4 grid of squares; a player wins as soon as they have at least 9 tribute.",
+  "generation": null,
+  "experiment_id": null,
+  "parents": [],
+  "avg_length": 12.4,
+  "metrics": {
+   "balance": {
+    "value": 0.8999999999999999,
+    "lo": 0.6915537836942245,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.7380952380952381,
+    "lo": 0.4982666434380755,
+    "hi": 0.915065132462187,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 1.0,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.5451259460070033,
+    "n": 273
+   },
+   "elegance": {
+    "value": 0.6414310641553582
+   },
+   "replayability": {
+    "value": 0.6872589051745355,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 355,
+  "thumb_ply": 5
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place",
+    "label": "Place a stone",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$at"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "transform": {
+       "at": "$at",
+       "owner": "opponent",
+       "piece": "gift"
+      }
+     },
+     {
+      "add_res": {
+       "res": "tribute",
+       "value": 3
+      }
+     }
+    ],
+    "id": "cede",
+    "label": "Cede a stone to the opponent",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "occupied": [
+          "$at"
+         ]
+        },
+        {
+         "eq": [
+          {
+           "owner": [
+            "$at"
+           ]
+          },
+          "me"
+         ]
+        },
+        {
+         "piece_is": [
+          "$at",
+          "stone"
+         ]
+        },
+        {
+         "any": [
+          "$n",
+          {
+           "neighbors": [
+            "$at"
+           ]
+          },
+          {
+           "empty": [
+            "$n"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 32
+  },
+  "meta": {
+   "description": "Place stones, then cede them to your rival for tribute. First to 9 tribute wins, but a ceded stone needs open ground beside it, so crowding the board can block your rival's tithes.",
+   "family": [
+    "placement",
+    "territory",
+    "sacrifice"
+   ],
+   "id": "g_86d7e02f90",
+   "name": "Pumice Vane",
+   "players": 2,
+   "rules_text": "Tithe is a game for two players. The board is a 4 by 4 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their four neighbours that share a side.\nThe players are Red and Blue, in turn order. Red moves first. The game uses two kinds of piece: stone and gift stone. Each player starts with 0 tribute.\nOn your turn you take one action (Place or Cede). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace (place a stone): Choose a cell, provided it is empty. Then place a stone on the chosen cell.\nCede (cede a stone to the opponent): Choose a cell, provided it holds a piece, holds one of your pieces, holds a stone, and is such that at least one cell next to it is empty. Then turn the piece on the chosen cell into a gift stone owned by your opponent, then gain 3 tribute.\nEach player's score is their tribute plus the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nTribute win: a player wins as soon as they have at least 9 tribute.\nIf the game is still going when turn 32 is reached, the player with the highest score wins (tied leaders draw)."
+  },
+  "objectives": [
+   {
+    "id": "tribute_win",
+    "kind": "resource_threshold",
+    "resource": "tribute",
+    "result": "win",
+    "threshold": 9
+   }
+  ],
+  "pieces": {
+   "gift": {
+    "glyphs": [
+     "r",
+     "b"
+    ],
+    "label": "Gift stone"
+   },
+   "stone": {
+    "glyphs": [
+     "R",
+     "B"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#c8442c",
+    "#2f6f8f"
+   ],
+   "names": [
+    "Red",
+    "Blue"
+   ],
+   "resources": {
+    "tribute": {
+     "initial": 0,
+     "max": 99,
+     "min": 0
+    }
+   }
+  },
+  "regions": [],
+  "score": {
+   "add": [
+    {
+     "res": [
+      "$p",
+      "tribute"
+     ]
+    },
+    {
+     "count": [
+      {
+       "pieces": [
+        "$p"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "topology": {
+   "adjacency": 4,
+   "height": 4,
+   "kind": "square",
+   "width": 4
+  },
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place",
+      "cede"
+     ],
+     "allow_pass": false,
+     "id": "act",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "e3851a317b1bd0a91807f6684a99c43d8c6c7f56e363076d8ab3a2149a138e6d",
+ "rules_text": "Orraspan is a game for two players. The board is a 4 by 4 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their four neighbours that share a side.\nThe players are Red and Blue, in turn order. Red moves first. The game uses two kinds of piece: gift stone and stone. Each player starts with 0 tribute.\nOn your turn you take one action (Place or Cede). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace (place a stone): Choose a cell, provided it is empty. Then place a stone on the chosen cell.\nCede (cede a stone to the opponent): Choose a cell, provided it holds a piece, holds one of your pieces, holds a stone, and is such that at least one cell next to it is empty. Then turn the piece on the chosen cell into a gift stone owned by your opponent, then gain 3 tribute.\nEach player's score is their tribute plus the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nTribute win: a player wins as soon as they have at least 9 tribute.\nIf the game is still going when turn 32 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "language-model proposal revised against a critic",
+  "operator": null,
+  "model_id": "claude-cli:sonnet",
+  "prompt": "Reference example (a valid, finished game):\n{\"agdl\":\"0.1\",\"meta\":{\"name\":\"Span\",\"id\":\"ref-span-hex\",\"family\":[\"connection\",\"placement\",\"hex-grid\",\"classic\"],\"description\":\"A Hex-style connection game on a hexagon-shaped board: each player tries to join their own pair of opposite edges with an unbroken chain of stones.\",\"rules_text\":\"The board is a hexagon of 37 cells. Players take turns placing one stone of their colour on any empty cell; stones never move and are never removed. Red wins by building a chain of adjacent red stones that touches both the west edge and the east edge. Blue wins by building a chain of adjacent blue stones that touches both the north edge and the south edge. Corner cells count for both edges they sit on. If the board fills up and neither chain exists, the game is a draw.\",\"players\":2},\"topology\":{\"kind\":\"hex\",\"radius\":3},\"regions\":[{\"id\":\"west\",\"cells\":{\"filter\":[\"$c\",\"cells\",{\"eq\":[{\"x\":[\"$c\"]},-3]}]}},{\"id\":\"east\",\"cells\":{\"filter\":[\"$c\",\"cells\",{\"eq\":[{\"x\":[\"$c\"]},3]}]}},{\"id\":\"north\",\"cells\":{\"filter\":[\"$c\",\"cells\",{\"eq\":[{\"y\":[\"$c\"]},-3]}]}},{\"id\":\"south\",\"cells\":{\"filter\":[\"$c\",\"cells\",{\"eq\":[{\"y\":[\"$c\"]},3]}]}}],\"players\":{\"names\":[\"Red\",\"Blue\"],\"colors\":[\"#c8442c\",\"#2f6f8f\"]},\"pieces\":{\"stone\":{\"glyphs\":[\"R\",\"b\"],\"label\":\"Stone\"}},\"turn\":{\"phases\":[{\"id\":\"place\",\"actions\":[\"place\"],\"max_actions\":1}]},\"actions\":[{\"id\":\"place\",\"label\":\"Place a stone\",\"params\":[{\"name\":\"at\",\"type\":\"cell\",\"where\":{\"empty\":[\"$at\"]}}],\"effects\":[{\"place\":{\"piece\":\"stone\",\"at\":\"$at\"}}]}],\"objectives\":[{\"id\":\"chain\",\"kind\":\"connect\",\"sides\":[[\"west\",\"east\"],[\"north\",\"south\"]],\"result\":\"win\"},{\"id\":\"board_full\",\"kind\":\"condition\",\"scope\":\"game\",\"when\":{\"eq\":[{\"count\":[\"$c\",\"cells\",{\"empty\":[\"$c\"]}]},0]},\"result\":\"draw\"}],\"limits\":{\"max_turns\":40,\"at_cap\":\"draw\"}}\n\nInvent a NEW game, mechanically different from the example.\nDesign constraint: Ownership of territory is temporary, and players benefit from surrendering pieces.\nRequirements: compile cleanly, include meta.rules_text written for players, players=2, limits.max_turns, at least one objective or a score decided at the turn cap. Reply with the JSON object only.",
+  "seed": 11,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    44,
+    36
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.050000000000000044,
+   "lo": 0.4411950788935597,
+   "hi": 0.6542231081528878,
+   "score": 0.55
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.475,
+    "b": "random",
+    "hi": 0.6250263789330752,
+    "lo": 0.3293547011267891,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.875,
+    "b": "greedy",
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8581288136090369,
+    "lo": 0.5980603857923198,
+    "n": 40,
+    "score_vs_ref": 0.75
+   },
+   {
+    "budget": 64,
+    "hi": 0.9604204713173936,
+    "lo": 0.7694822477247771,
+    "n": 40,
+    "score_vs_ref": 0.9
+   },
+   {
+    "budget": 160,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   }
+  ],
+  "length_hist": [
+   [
+    11,
+    12
+   ],
+   [
+    12,
+    14
+   ],
+   [
+    13,
+    6
+   ],
+   [
+    14,
+    4
+   ],
+   [
+    15,
+    2
+   ],
+   [
+    16,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 16,
+   "mean": 12.879032258064516
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.321928094887363,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.55 (95% interval 0.44–0.65) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 100% of 40 games against 8 playouts (95% interval 91%–100%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.65 against 64 playouts over 40 games (95% interval 0.50–0.78); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.88 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "42% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.68."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 12.9 legal actions (maximum 16); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 12.4 plies on average (range 11–16)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "20 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 70% of 400 games by a rule, with a draw rate of 14%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 15.3 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.47 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "13350078943009360829",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:d1",
+    "place:c4",
+    "place:c2",
+    "cede:c4",
+    "place:c3",
+    "place:c1",
+    "place:a1",
+    "place:b1",
+    "place:b4",
+    "cede:b1",
+    "place:a4",
+    "place:d2",
+    "place:d3",
+    "place:b3",
+    "cede:a1",
+    "cede:b3"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 12
+     },
+     {
+      "result": "win",
+      "score": 12
+     }
+    ],
+    "reason": "tribute_win",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "13350078943009360829",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:d1",
+    "place:c4",
+    "place:c2",
+    "cede:c4",
+    "place:c3",
+    "place:c1",
+    "place:a1",
+    "place:b1",
+    "place:b4",
+    "cede:b1",
+    "place:a4",
+    "place:d2",
+    "place:d3",
+    "place:b3",
+    "cede:a1",
+    "cede:b3"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 12
+     },
+     {
+      "result": "win",
+      "score": 12
+     }
+    ],
+    "reason": "tribute_win",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "16448120019561280179",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:b2",
+    "place:b3",
+    "place:b4",
+    "place:d4",
+    "place:a3",
+    "place:d1",
+    "place:d3",
+    "place:c2",
+    "cede:b4",
+    "place:a2",
+    "cede:a3",
+    "cede:d4",
+    "place:d2",
+    "place:b1",
+    "cede:d3"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 12
+     },
+     {
+      "result": "loss",
+      "score": 11
+     }
+    ],
+    "reason": "tribute_win",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

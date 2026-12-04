@@ -1,0 +1,649 @@
+{
+ "card": {
+  "id": "ref-span-hex",
+  "name": "Span",
+  "status": "REFERENCE",
+  "origin": "reference",
+  "families": [
+   "connection",
+   "placement",
+   "hex-grid",
+   "classic"
+  ],
+  "players": 2,
+  "summary": "A Hex-style connection game on a hexagon-shaped board: each player tries to join their own pair of opposite edges with an unbroken chain of stones.",
+  "generation": null,
+  "experiment_id": null,
+  "parents": [],
+  "avg_length": 30.7,
+  "metrics": {
+   "balance": {
+    "value": 1.0,
+    "lo": 0.7859483017223945,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.9587301587301587,
+    "lo": 0.6918671954721628,
+    "hi": 0.9944444444444445,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.9869706840390879,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.6411960132890365,
+    "n": 3
+   },
+   "elegance": {
+    "value": 0.8257219952457623
+   },
+   "replayability": {
+    "value": 0.6872589051745355,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 618,
+  "thumb_ply": 12
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place",
+    "label": "Place a stone",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$at"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 40
+  },
+  "meta": {
+   "description": "A Hex-style connection game on a hexagon-shaped board: each player tries to join their own pair of opposite edges with an unbroken chain of stones.",
+   "family": [
+    "connection",
+    "placement",
+    "hex-grid",
+    "classic"
+   ],
+   "id": "ref-span-hex",
+   "name": "Span",
+   "players": 2,
+   "rules_text": "The board is a hexagon of 37 cells. Players take turns placing one stone of their colour on any empty cell; stones never move and are never removed. Red wins by building a chain of adjacent red stones that touches both the west edge and the east edge. Blue wins by building a chain of adjacent blue stones that touches both the north edge and the south edge. Corner cells count for both edges they sit on. If the board fills up and neither chain exists, the game is a draw."
+  },
+  "objectives": [
+   {
+    "id": "chain",
+    "kind": "connect",
+    "result": "win",
+    "sides": [
+     [
+      "west",
+      "east"
+     ],
+     [
+      "north",
+      "south"
+     ]
+    ]
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "R",
+     "b"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#c8442c",
+    "#2f6f8f"
+   ],
+   "names": [
+    "Red",
+    "Blue"
+   ]
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "west"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "east"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "north"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "south"
+   }
+  ],
+  "topology": {
+   "kind": "hex",
+   "radius": 3
+  },
+  "turn": {
+   "phases": [
+    {
+     "actions": [
+      "place"
+     ],
+     "id": "place",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "167588021e694af39ae1f963c59ae6113449854f80c78fb5cda9638bc2d69626",
+ "rules_text": "The board is a hexagon of 37 cells. Players take turns placing one stone of their colour on any empty cell; stones never move and are never removed. Red wins by building a chain of adjacent red stones that touches both the west edge and the east edge. Blue wins by building a chain of adjacent blue stones that touches both the north edge and the south edge. Corner cells count for both edges they sit on. If the board fills up and neither chain exists, the game is a draw.",
+ "provenance": {
+  "strategy": "reference",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": null,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    30,
+    30
+   ],
+   "draws": 20,
+   "n": 80,
+   "diff": 0.0,
+   "lo": 0.39297415086119725,
+   "hi": 0.6070258491388028,
+   "score": 0.5
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.6125,
+    "b": "random",
+    "hi": 0.7471887850977661,
+    "lo": 0.4580963546328445,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.9375,
+    "b": "random",
+    "hi": 0.9804281379909284,
+    "lo": 0.8179029609614458,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.9,
+    "b": "greedy",
+    "hi": 0.9604204713173936,
+    "lo": 0.7694822477247771,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.9375091306052508,
+    "lo": 0.7239652085267165,
+    "n": 40,
+    "score_vs_ref": 0.8625
+   },
+   {
+    "budget": 64,
+    "hi": 0.9804281379909284,
+    "lo": 0.8179029609614458,
+    "n": 40,
+    "score_vs_ref": 0.9375
+   },
+   {
+    "budget": 160,
+    "hi": 0.9912921575958701,
+    "lo": 0.8526578612966399,
+    "n": 40,
+    "score_vs_ref": 0.9625
+   }
+  ],
+  "length_hist": [
+   [
+    22,
+    4
+   ],
+   [
+    24,
+    6
+   ],
+   [
+    26,
+    6
+   ],
+   [
+    28,
+    6
+   ],
+   [
+    32,
+    2
+   ],
+   [
+    36,
+    16
+   ]
+  ],
+  "branching": {
+   "max": 37,
+   "mean": 21.64332247557003
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.4,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.321928094887363,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.50 (95% interval 0.39–0.61) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 96% of 40 games against 8 playouts (95% interval 85%–99%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.85 against 64 playouts over 40 games (95% interval 0.71–0.93); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.94 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.90 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.63."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 21.6 legal actions (maximum 37); 1% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 30.7 plies on average (range 22–37)."
+   },
+   {
+    "kind": "ok",
+    "text": "40% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "20 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 30%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 15.9 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.61 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8683396483300407720",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:d6",
+    "place:c6",
+    "place:a7",
+    "place:b6",
+    "place:d5",
+    "place:e1",
+    "place:b3",
+    "place:b4",
+    "place:e3",
+    "place:e2",
+    "place:c5",
+    "place:e4",
+    "place:b7",
+    "place:e6",
+    "place:c4",
+    "place:b5",
+    "place:c7",
+    "place:d4",
+    "place:e5",
+    "place:g3",
+    "place:f4",
+    "place:g4",
+    "place:f3",
+    "place:c2",
+    "place:g2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8683396483300407720",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:d6",
+    "place:c6",
+    "place:a7",
+    "place:b6",
+    "place:d5",
+    "place:e1",
+    "place:b3",
+    "place:b4",
+    "place:e3",
+    "place:e2",
+    "place:c5",
+    "place:e4",
+    "place:b7",
+    "place:e6",
+    "place:c4",
+    "place:b5",
+    "place:c7",
+    "place:d4",
+    "place:e5",
+    "place:g3",
+    "place:f4",
+    "place:g4",
+    "place:f3",
+    "place:c2",
+    "place:g2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6177095845650427308",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:e5",
+    "place:f3",
+    "place:c6",
+    "place:b6",
+    "place:c2",
+    "place:c3",
+    "place:a5",
+    "place:d2",
+    "place:b5",
+    "place:d6",
+    "place:g1",
+    "place:d4",
+    "place:g2",
+    "place:c5",
+    "place:f1",
+    "place:d1",
+    "place:d5",
+    "place:g4",
+    "place:c7",
+    "place:b3",
+    "place:a7",
+    "place:e4",
+    "place:b7",
+    "place:g3",
+    "place:d3",
+    "place:f5",
+    "place:c4",
+    "place:e2",
+    "place:e3",
+    "place:f2",
+    "place:e6",
+    "place:a4",
+    "place:e1",
+    "place:d7",
+    "place:f4",
+    "place:a6",
+    "place:b4"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "draw",
+      "score": 0
+     },
+     {
+      "result": "draw",
+      "score": 0
+     }
+    ],
+    "reason": "board_full",
+    "terminal": true,
+    "winner": null
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [
+   "g_12ac9f951e",
+   "g_22891258f2",
+   "g_48ee9ee13d",
+   "g_504526af41",
+   "g_9124a91ad0",
+   "g_981e3f2f5f",
+   "g_9a9dccc814",
+   "g_df5ac92a0b",
+   "g_f2a734999d"
+  ],
+  "diff_from_parent": []
+ }
+}

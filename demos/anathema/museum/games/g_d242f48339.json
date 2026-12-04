@@ -1,0 +1,882 @@
+{
+ "card": {
+  "id": "g_d242f48339",
+  "name": "Flint Hold",
+  "status": "CURATED",
+  "origin": "generated",
+  "families": [
+   "connection",
+   "placement",
+   "hex-grid",
+   "classic",
+   "crossover"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 37 cells; a player loses as soon as the number of their pieces minus the number of the player after they's pieces is at least 3.",
+  "generation": 7,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_e4a23cbfd4"
+  ],
+  "avg_length": 27.55,
+  "metrics": {
+   "balance": {
+    "value": 0.8500000000000001,
+    "lo": 0.6451312357920356,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.9259920634920635,
+    "lo": 0.7630424412651617,
+    "hi": 0.9648624081406274,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 1.0,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.24793388429752067,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.6943796962436081
+   },
+   "replayability": {
+    "value": 0.6872589051745355,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 55,
+  "thumb_ply": 11
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place",
+    "label": "Place a stone",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$at"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     },
+     {
+      "set_attr": {
+       "at": "$at",
+       "attr": "ripe",
+       "value": 0
+      }
+     }
+    ],
+    "id": "place_b",
+    "label": "Place a stone",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "empty": [
+          "$at"
+         ]
+        },
+        {
+         "ge": [
+          {
+           "attr": [
+            "$at",
+            "ripe"
+           ]
+          },
+          5
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "cell_attrs": {
+   "ripe": {
+    "display": {
+     "kind": "bar",
+     "label": "Rest"
+    },
+    "initial": 5,
+    "max": 5,
+    "min": 0
+   }
+  },
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 40
+  },
+  "meta": {
+   "description": "Crossover: board and movement from Vigil Spire, economy and goals from Chord Wick.",
+   "family": [
+    "connection",
+    "placement",
+    "hex-grid",
+    "classic",
+    "crossover"
+   ],
+   "id": "g_d242f48339",
+   "name": "Flint Hold",
+   "players": 2,
+   "rules_text": "The board is a hexagonal board of 37 cells. On your turn in the 'place' step you take one action: Place a stone; Place a stone. Automatic effects: tick ripe. Game-ending rules: chain (connect, result win); board full (condition, result draw). At the turn limit the game is drawn. Rule change: inverted incentive: a player whose pieces outnumber their opponent's by 3 or more is overextended and loses."
+  },
+  "objectives": [
+   {
+    "id": "overextended",
+    "kind": "condition",
+    "result": "lose",
+    "when": {
+     "ge": [
+      {
+       "sub": [
+        {
+         "count": [
+          {
+           "pieces": [
+            "$p"
+           ]
+          }
+         ]
+        },
+        {
+         "count": [
+          {
+           "pieces": [
+            {
+             "next": [
+              "$p"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      3
+     ]
+    }
+   },
+   {
+    "id": "chain",
+    "kind": "connect",
+    "result": "win",
+    "sides": [
+     [
+      "west",
+      "east"
+     ],
+     [
+      "north",
+      "south"
+     ]
+    ]
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "R",
+     "b"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#c8442c",
+    "#2f6f8f"
+   ],
+   "names": [
+    "Red",
+    "Blue"
+   ]
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "west"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "east"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "north"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "south"
+   }
+  ],
+  "topology": {
+   "kind": "hex",
+   "radius": 3
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "add_attr": {
+          "at": "$tk",
+          "attr": "ripe",
+          "value": 1
+         }
+        }
+       ],
+       "in": "cells",
+       "var": "$tk"
+      }
+     }
+    ],
+    "id": "tick_ripe",
+    "on": "turn_start"
+   }
+  ],
+  "turn": {
+   "phases": [
+    {
+     "actions": [
+      "place",
+      "place_b"
+     ],
+     "allow_pass": false,
+     "id": "place",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "2c6c715eb7d20c6e0bfb0ecd0f9b80aa3dbe20bfb5450895a9d6091675ceab61",
+ "rules_text": "Flint Hold is a game for two players. The board is a hexagon of 37 cells, 7 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so d4 is the centre. Each cell also tracks its rest (from 0 to 5). The west region is the lower-left edge. The east region is the upper-right edge. The north region is the top edge. The south region is the bottom edge.\nThe players are Red and Blue, in turn order. Red moves first. The game uses one kind of piece, the stone.\nOn your turn you take one action (Place or Place b). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace (place a stone): Choose a cell, provided it is empty. Then place a stone on the chosen cell.\nPlace b (place a stone): Choose a cell, provided it is empty and has a rest of at least 5. Then place a stone on the chosen cell, then set the rest of the chosen cell to 0.\n\nAutomatic effects:\nTick ripe: At the start of your turn, for each cell: increase the rest of that cell by 1.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nOverextended: a player loses as soon as the number of their pieces minus the number of the player after they's pieces is at least 3.\nChain: a player wins as soon as they build an unbroken chain of adjacent cells of their own pieces that connects their two sides (Red must join the lower-left edge to the upper-right edge; Blue must join the top edge to the bottom edge).\nBoard full: the game is drawn as soon as the number of cells that are empty is 0.\nIf the game is still going when turn 40 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "inversion",
+  "operator": "objective_inversion",
+  "model_id": null,
+  "prompt": null,
+  "seed": 444681765,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    38,
+    26
+   ],
+   "draws": 16,
+   "n": 80,
+   "diff": 0.07499999999999996,
+   "lo": 0.4656928984656886,
+   "hi": 0.6774343821039822,
+   "score": 0.575
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.5625,
+    "b": "random",
+    "hi": 0.7039696224109334,
+    "lo": 0.4100776774394058,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.9375,
+    "b": "random",
+    "hi": 0.9804281379909284,
+    "lo": 0.8179029609614458,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.8375,
+    "b": "greedy",
+    "hi": 0.9210615800666404,
+    "lo": 0.6947938391251911,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.7257554475239686,
+    "lo": 0.4339107722665062,
+    "n": 40,
+    "score_vs_ref": 0.5875
+   },
+   {
+    "budget": 64,
+    "hi": 0.9530519088452606,
+    "lo": 0.7540413502268423,
+    "n": 40,
+    "score_vs_ref": 0.8875
+   },
+   {
+    "budget": 160,
+    "hi": 0.9986936123590933,
+    "lo": 0.8908753264735523,
+    "n": 40,
+    "score_vs_ref": 0.9875
+   }
+  ],
+  "length_hist": [
+   [
+    16,
+    2
+   ],
+   [
+    20,
+    2
+   ],
+   [
+    22,
+    6
+   ],
+   [
+    26,
+    6
+   ],
+   [
+    28,
+    14
+   ],
+   [
+    30,
+    6
+   ],
+   [
+    36,
+    4
+   ]
+  ],
+  "branching": {
+   "max": 74,
+   "mean": 46.62794918330309
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.1,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.321928094887363,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.57 (95% interval 0.47–0.68) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 99% of 40 games against 8 playouts (95% interval 89%–100%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.93 against 64 playouts over 40 games (95% interval 0.80–0.97); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.94 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.84 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.70."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 46.6 legal actions (maximum 74); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 27.6 plies on average (range 17–37)."
+   },
+   {
+    "kind": "ok",
+    "text": "10% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "20 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 34%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 27.6 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.56 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "4073186344237341043",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:f3",
+    "place:b5",
+    "place:a7",
+    "place_b:f2",
+    "place:c4",
+    "place_b:d7",
+    "place:e2",
+    "place:a6",
+    "place:e3",
+    "place:c6",
+    "place_b:c7",
+    "place_b:d6",
+    "place:f5",
+    "place_b:e5",
+    "place:d1",
+    "place_b:e1",
+    "place:a5",
+    "place:d2",
+    "place:g2",
+    "place_b:d4",
+    "place_b:b4",
+    "place:g3",
+    "place:d3"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "4073186344237341043",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:f3",
+    "place:b5",
+    "place:a7",
+    "place_b:f2",
+    "place:c4",
+    "place_b:d7",
+    "place:e2",
+    "place:a6",
+    "place:e3",
+    "place:c6",
+    "place_b:c7",
+    "place_b:d6",
+    "place:f5",
+    "place_b:e5",
+    "place:d1",
+    "place_b:e1",
+    "place:a5",
+    "place:d2",
+    "place:g2",
+    "place_b:d4",
+    "place_b:b4",
+    "place:g3",
+    "place:d3"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "15769458250553851293",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:b6",
+    "place:e1",
+    "place_b:e5",
+    "place_b:c7",
+    "place_b:e2",
+    "place_b:e6",
+    "place_b:b4",
+    "place:d6",
+    "place_b:c6",
+    "place:f1",
+    "place:e4",
+    "place:a7",
+    "place_b:g2",
+    "place_b:a4",
+    "place:a5",
+    "place_b:c3",
+    "place:b5",
+    "place:d2",
+    "place:b3",
+    "place_b:f2",
+    "place_b:c2",
+    "place:g4",
+    "place_b:f3",
+    "place_b:g1",
+    "place:d4",
+    "place:g3",
+    "place_b:a6",
+    "place:d5",
+    "place:c5"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_e4a23cbfd4",
+   "g_12ac9f951e",
+   "g_9a9dccc814",
+   "ref-span-hex"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a hexagonal board of 37 cells. On your turn in the 'place' step you take one action: Place a stone; Place a stone. Automatic effects: tick ripe. Game-ending rules: chain (connect, result win); board full (condition, result draw). At the turn limit the game is drawn.",
+    "after": "The board is a hexagonal board of 37 cells. On your turn in the 'place' step you take one action: Place a stone; Place a stone. Automatic effects: tick ripe. Game-ending rules: chain (connect, result win); board full (condition, result draw). At the turn limit the game is drawn. Rule change: inverted incentive: a player whose pieces outnumber their opponent's by 3 or more is overextended and loses."
+   },
+   {
+    "op": "replace",
+    "path": "/objectives",
+    "before": [
+     {
+      "id": "chain",
+      "kind": "connect",
+      "result": "win",
+      "sides": [
+       [
+        "west",
+        "east"
+       ],
+       [
+        "north",
+        "south"
+       ]
+      ]
+     },
+     {
+      "id": "board_full",
+      "kind": "condition",
+      "result": "draw",
+      "scope": "game",
+      "when": {
+       "eq": [
+        {
+         "count": [
+          "$c",
+          "cells",
+          {
+           "empty": [
+            "$c"
+           ]
+          }
+         ]
+        },
+        0
+       ]
+      }
+     }
+    ],
+    "after": [
+     {
+      "id": "overextended",
+      "kind": "condition",
+      "result": "lose",
+      "when": {
+       "ge": [
+        {
+         "sub": [
+          {
+           "count": [
+            {
+             "pieces": [
+              "$p"
+             ]
+            }
+           ]
+          },
+          {
+           "count": [
+            {
+             "pieces": [
+              {
+               "next": [
+                "$p"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        3
+       ]
+      }
+     },
+     {
+      "id": "chain",
+      "kind": "connect",
+      "result": "win",
+      "sides": [
+       [
+        "west",
+        "east"
+       ],
+       [
+        "north",
+        "south"
+       ]
+      ]
+     },
+     {
+      "id": "board_full",
+      "kind": "condition",
+      "result": "draw",
+      "scope": "game",
+      "when": {
+       "eq": [
+        {
+         "count": [
+          "$c",
+          "cells",
+          {
+           "empty": [
+            "$c"
+           ]
+          }
+         ]
+        },
+        0
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

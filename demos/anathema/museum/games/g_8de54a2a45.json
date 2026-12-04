@@ -1,0 +1,974 @@
+{
+ "card": {
+  "id": "g_8de54a2a45",
+  "name": "Vesper-Fall",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "placement",
+   "square-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a 5 by 5 grid of squares; a player loses as soon as the number of their pieces minus the number of the player after they's pieces is at least 5.",
+  "generation": 3,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_92a449e1ca"
+  ],
+  "avg_length": 34.8,
+  "metrics": {
+   "balance": {
+    "value": 0.9,
+    "lo": 0.6915537836942247,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.23015873015873023,
+    "lo": 0.1777777777777778,
+    "hi": 0.4851100506963756,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.445141065830721,
+    "n": 22
+   },
+   "novelty": {
+    "value": 0.3471502590673575,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.16128361661567675
+   },
+   "replayability": {
+    "value": 0.6274478635842731,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.6332742086579153
+   }
+  },
+  "thumb_seed": 524,
+  "thumb_ply": 14
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place_near",
+    "label": "Place a stone next to your own",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "empty": [
+          "$at"
+         ]
+        },
+        {
+         "or": [
+          {
+           "eq": [
+            {
+             "count": [
+              {
+               "pieces": [
+                "me"
+               ]
+              }
+             ]
+            },
+            0
+           ]
+          },
+          {
+           "any": [
+            "$n",
+            {
+             "neighbors": [
+              "$at"
+             ]
+            },
+            {
+             "friendly": [
+              "$n"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "cost": {
+     "coin": "#persuade_cost"
+    },
+    "effects": [
+     {
+      "transform": {
+       "at": "$to",
+       "owner": "me"
+      }
+     }
+    ],
+    "id": "persuade",
+    "label": "Pay to turn an adjacent enemy piece",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 31
+  },
+  "meta": {
+   "description": "Synthesised placement game from primitive fragments: topo_square_5x5_a4, piece_stone, act_place_near, act_persuade, trig_piece_income, cap_pieces, obj_score_goal, obj_board_full.",
+   "family": [
+    "placement",
+    "square-grid"
+   ],
+   "id": "g_8de54a2a45",
+   "name": "Vesper-Fall",
+   "players": 2,
+   "rules_text": "The board is a 5 by 5 grid of squares; cells touch orthogonally. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, place one of your stones on an empty cell next to one of your own stones (your first stone may go anywhere). Once per turn you may pay 2 coin to convert an enemy piece next to one of yours so it becomes yours. At the start of your turn you collect 1 coin for every 3 pieces you have on the board. The first player whose score reaches 10 wins. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the player with more pieces on the board wins (score: pieces on the board). Rule change: inverted incentive: a player whose pieces outnumber their opponent's by 5 or more is overextended and loses."
+  },
+  "objectives": [
+   {
+    "id": "overextended",
+    "kind": "condition",
+    "result": "lose",
+    "when": {
+     "ge": [
+      {
+       "sub": [
+        {
+         "count": [
+          {
+           "pieces": [
+            "$p"
+           ]
+          }
+         ]
+        },
+        {
+         "count": [
+          {
+           "pieces": [
+            {
+             "next": [
+              "$p"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      5
+     ]
+    }
+   },
+   {
+    "id": "score_goal",
+    "kind": "score_threshold",
+    "result": "win",
+    "threshold": 10
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "params": {
+   "persuade_cost": 2
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "X",
+     "o"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#b84a62",
+    "#5b6770"
+   ],
+   "names": [
+    "Rose",
+    "Iron"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 5,
+     "max": 999
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "topology": {
+   "adjacency": 4,
+   "height": 5,
+   "kind": "square",
+   "width": 5
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": 1
+      }
+     }
+    ],
+    "id": "stipend",
+    "on": "turn_start"
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "div": [
+         {
+          "count": [
+           {
+            "pieces": [
+             "me"
+            ]
+           }
+          ]
+         },
+         3
+        ]
+       }
+      }
+     }
+    ],
+    "id": "piece_income",
+    "on": "turn_start",
+    "when": {
+     "gt": [
+      "turn",
+      0
+     ]
+    }
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place_near"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "71d9eb273c4bbdda1d2dad34b3b5a687037697e9e101293414fa8b431f1ae692",
+ "rules_text": "Vesper-Fall is a game for two players. The board is a 5 by 5 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their four neighbours that share a side.\nThe players are Rose and Iron, in turn order. Rose moves first. The game uses one kind of piece, the stone. Each player starts with 5 coin.\nA turn has two steps, played in order. First, in the main step, take one action (Place near). Last, in the economy step, take one action (Persuade) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace near (place a stone next to your own): Choose a cell, provided it is empty and is such that the number of your pieces is 0 or at least one cell next to it holds one of your pieces. Then place a stone on the chosen cell.\nPersuade (pay to turn an adjacent enemy piece): Choose a starting cell: one of your pieces. Choose a destination: one of the cells next to the starting cell, provided it holds an enemy piece. It costs 2 coin. Then give the piece on the destination to you.\n\nAutomatic effects:\nStipend: At the start of your turn, gain 1 coin.\nPiece income: At the start of your turn, if the number of turns completed so far is more than 0, gain coin equal to the number of your pieces divided by 3, rounded down.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nOverextended: a player loses as soon as the number of their pieces minus the number of the player after they's pieces is at least 5.\nScore goal: a player wins as soon as their score reaches 10.\nBoard full: the game is drawn as soon as the number of cells that are empty is 0.\nIf the game is still going when turn 31 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "inversion",
+  "operator": "objective_inversion",
+  "model_id": null,
+  "prompt": null,
+  "seed": 110244391,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    36,
+    44
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": -0.04999999999999999,
+   "lo": 0.34577689184711236,
+   "hi": 0.5588049211064404,
+   "score": 0.45
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.95,
+    "b": "random",
+    "hi": 0.9861793326138516,
+    "lo": 0.8349612263085903,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.9,
+    "b": "random",
+    "hi": 0.9604204713173936,
+    "lo": 0.7694822477247771,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.25,
+    "b": "greedy",
+    "hi": 0.4019396142076802,
+    "lo": 0.14187118639096308,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.6929469218909508,
+    "lo": 0.3982909179893206,
+    "n": 40,
+    "score_vs_ref": 0.55
+   },
+   {
+    "budget": 64,
+    "hi": 0.7577702083276672,
+    "lo": 0.4703243913730111,
+    "n": 40,
+    "score_vs_ref": 0.625
+   },
+   {
+    "budget": 160,
+    "hi": 0.670645298873211,
+    "lo": 0.3749736210669248,
+    "n": 40,
+    "score_vs_ref": 0.525
+   }
+  ],
+  "length_hist": [
+   [
+    32,
+    4
+   ],
+   [
+    34,
+    16
+   ],
+   [
+    36,
+    20
+   ]
+  ],
+  "branching": {
+   "max": 25,
+   "mean": 4.814655172413793
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 3.684183719779189,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.45 (95% interval 0.35–0.56) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 160 playouts wins 52% of 40 games against 8 playouts (95% interval 37%–67%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.42 against 64 playouts over 40 games (95% interval 0.29–0.58); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.90 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.25 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "27% of 22 sampled positions have one clearly best move; mean value spread between best and worst move is 0.22."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 4.8 legal actions (maximum 25); 18% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 34.8 plies on average (range 32–36)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "14 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 35.2 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.95 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "9555925964396615669",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:d1",
+    "pass",
+    "place_near:b3",
+    "pass",
+    "place_near:c1",
+    "pass",
+    "place_near:b4",
+    "pass",
+    "place_near:e1",
+    "pass",
+    "place_near:b5",
+    "pass",
+    "place_near:e2",
+    "pass",
+    "place_near:b2",
+    "pass",
+    "place_near:c2",
+    "pass",
+    "place_near:b1",
+    "persuade:b2,c2",
+    "place_near:e3",
+    "persuade:c1,c2",
+    "place_near:a4",
+    "persuade:b1,c1",
+    "place_near:d3",
+    "persuade:c2,b2",
+    "place_near:a5",
+    "persuade:b3,b2",
+    "place_near:d2",
+    "persuade:c2,c1",
+    "place_near:a2",
+    "persuade:b1,c1",
+    "place_near:d4",
+    "persuade:c2,c1",
+    "place_near:c3",
+    "persuade:b1,c1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 8
+     },
+     {
+      "result": "win",
+      "score": 10
+     }
+    ],
+    "reason": "score_goal",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "9555925964396615669",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:d1",
+    "pass",
+    "place_near:b3",
+    "pass",
+    "place_near:c1",
+    "pass",
+    "place_near:b4",
+    "pass",
+    "place_near:e1",
+    "pass",
+    "place_near:b5",
+    "pass",
+    "place_near:e2",
+    "pass",
+    "place_near:b2",
+    "pass",
+    "place_near:c2",
+    "pass",
+    "place_near:b1",
+    "persuade:b2,c2",
+    "place_near:e3",
+    "persuade:c1,c2",
+    "place_near:a4",
+    "persuade:b1,c1",
+    "place_near:d3",
+    "persuade:c2,b2",
+    "place_near:a5",
+    "persuade:b3,b2",
+    "place_near:d2",
+    "persuade:c2,c1",
+    "place_near:a2",
+    "persuade:b1,c1",
+    "place_near:d4",
+    "persuade:c2,c1",
+    "place_near:c3",
+    "persuade:b1,c1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 8
+     },
+     {
+      "result": "win",
+      "score": 10
+     }
+    ],
+    "reason": "score_goal",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "15899591930139920179",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:c4",
+    "pass",
+    "place_near:a4",
+    "pass",
+    "place_near:c3",
+    "pass",
+    "place_near:b4",
+    "pass",
+    "place_near:c2",
+    "pass",
+    "place_near:a3",
+    "pass",
+    "place_near:c1",
+    "persuade:c4,b4",
+    "place_near:a5",
+    "pass",
+    "place_near:b2",
+    "pass",
+    "place_near:b3",
+    "pass",
+    "place_near:c5",
+    "pass",
+    "place_near:a2",
+    "pass",
+    "place_near:d1",
+    "pass",
+    "place_near:a1",
+    "pass",
+    "place_near:e1",
+    "pass",
+    "place_near:b5",
+    "persuade:b5,c5",
+    "place_near:d3",
+    "persuade:c4,c5"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 10
+     },
+     {
+      "result": "loss",
+      "score": 7
+     }
+    ],
+    "reason": "score_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_92a449e1ca"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a 5 by 5 grid of squares; cells touch orthogonally. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, place one of your stones on an empty cell next to one of your own stones (your first stone may go anywhere). Once per turn you may pay 2 coin to convert an enemy piece next to one of yours so it becomes yours. At the start of your turn you collect 1 coin for every 3 pieces you have on the board. The first player whose score reaches 10 wins. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the player with more pieces on the board wins (score: pieces on the board).",
+    "after": "The board is a 5 by 5 grid of squares; cells touch orthogonally. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, place one of your stones on an empty cell next to one of your own stones (your first stone may go anywhere). Once per turn you may pay 2 coin to convert an enemy piece next to one of yours so it becomes yours. At the start of your turn you collect 1 coin for every 3 pieces you have on the board. The first player whose score reaches 10 wins. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the player with more pieces on the board wins (score: pieces on the board). Rule change: inverted incentive: a player whose pieces outnumber their opponent's by 5 or more is overextended and loses."
+   },
+   {
+    "op": "replace",
+    "path": "/objectives",
+    "before": [
+     {
+      "id": "score_goal",
+      "kind": "score_threshold",
+      "result": "win",
+      "threshold": 10
+     },
+     {
+      "id": "board_full",
+      "kind": "condition",
+      "result": "draw",
+      "scope": "game",
+      "when": {
+       "eq": [
+        {
+         "count": [
+          "$c",
+          "cells",
+          {
+           "empty": [
+            "$c"
+           ]
+          }
+         ]
+        },
+        0
+       ]
+      }
+     }
+    ],
+    "after": [
+     {
+      "id": "overextended",
+      "kind": "condition",
+      "result": "lose",
+      "when": {
+       "ge": [
+        {
+         "sub": [
+          {
+           "count": [
+            {
+             "pieces": [
+              "$p"
+             ]
+            }
+           ]
+          },
+          {
+           "count": [
+            {
+             "pieces": [
+              {
+               "next": [
+                "$p"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        5
+       ]
+      }
+     },
+     {
+      "id": "score_goal",
+      "kind": "score_threshold",
+      "result": "win",
+      "threshold": 10
+     },
+     {
+      "id": "board_full",
+      "kind": "condition",
+      "result": "draw",
+      "scope": "game",
+      "when": {
+       "eq": [
+        {
+         "count": [
+          "$c",
+          "cells",
+          {
+           "empty": [
+            "$c"
+           ]
+          }
+         ]
+        },
+        0
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

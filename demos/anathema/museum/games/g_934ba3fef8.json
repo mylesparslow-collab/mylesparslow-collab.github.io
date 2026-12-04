@@ -1,0 +1,767 @@
+{
+ "card": {
+  "id": "g_934ba3fef8",
+  "name": "Brine-Gate",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "square-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a 7 by 7 grid of squares; a player wins as soon as one of their walkers stands on the top row for Ochre and the bottom row for Teal.",
+  "generation": 12,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_03e67c3506"
+  ],
+  "avg_length": 24.85,
+  "metrics": {
+   "balance": {
+    "value": 0.7,
+    "lo": 0.5090910106974695,
+    "hi": 0.9183998670238467,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.3527777777777778,
+    "lo": 0.14444444444444443,
+    "hi": 0.6382320572952354,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.8797786720321931,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.16850165562913902,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.254
+   },
+   "replayability": {
+    "value": 0.6659847956919891,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.6332742086579153
+   }
+  },
+  "thumb_seed": 623,
+  "thumb_ply": 10
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "step",
+    "label": "Step to an adjacent empty cell",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "not": [
+        {
+         "empty": [
+          "$to"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "let": {
+       "do": [
+        {
+         "transform": {
+          "at": "$b",
+          "owner": "me"
+         }
+        },
+        {
+         "transform": {
+          "at": "$a",
+          "owner": "$o"
+         }
+        }
+       ],
+       "value": {
+        "owner": [
+         "$b"
+        ]
+       },
+       "var": "$o"
+      }
+     }
+    ],
+    "id": "swap",
+    "label": "Trade places with an adjacent enemy walker",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "a",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$a"
+       ]
+      },
+      "name": "b",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$b"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Synthesised movement game from primitive fragments: topo_square_7x7_a8, piece_walker, setup_rows_walker, act_step, act_swap, cap_draw, obj_reach_walker.",
+   "family": [
+    "movement",
+    "square-grid"
+   ],
+   "id": "g_934ba3fef8",
+   "name": "Brine-Gate",
+   "players": 2,
+   "rules_text": "The board is a 7 by 7 grid of squares; cells touch orthogonally and diagonally. Each player starts with walkers filling the cells nearest their own side. On your turn, move one of your walkers to an adjacent empty cell. Instead of stepping you may trade places between one of your walkers and an adjacent enemy walker. You win at once when one of your walkers reaches the far edge of the board (player 1 the bottom row, player 2 the top). If nobody has won when the turn limit is reached, the game is drawn. Rule change: the where condition of 'Step to an adjacent empty cell' is inverted: it now holds exactly where it used to fail."
+  },
+  "objectives": [
+   {
+    "id": "crossing",
+    "kind": "reach",
+    "piece": "walker",
+    "regions": [
+     "edge_b",
+     "edge_a"
+    ],
+    "result": "win"
+   }
+  ],
+  "pieces": {
+   "walker": {
+    "glyphs": [
+     "W",
+     "w"
+    ],
+    "label": "Walker"
+   }
+  },
+  "players": {
+   "colors": [
+    "#d9b26a",
+    "#3b8686"
+   ],
+   "names": [
+    "Ochre",
+    "Teal"
+   ]
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        6
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        6
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        5
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "adjacency": 8,
+   "height": 7,
+   "kind": "square",
+   "width": 7
+  },
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "step",
+      "swap"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "ced7323d0fc9169210a9d90e516c0315b74e819a3158575b272f27f6f095cc0f",
+ "rules_text": "Brine-Gate is a game for two players. The board is a 7 by 7 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their eight surrounding squares, diagonals included. The edge b region is the top row. The edge a region is the bottom row.\nThe players are Ochre and Teal, in turn order. Ochre moves first. The game uses one kind of piece, the walker. Each player starts with 14 walkers. Ochre's walkers fill the bottom two rows. Teal's walkers fill the top two rows.\nOn your turn you take one action (Step or Swap). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nStep: Choose a starting cell: one of your walkers. Choose a destination: one of the cells next to the starting cell, provided it is not empty. Then move the piece on the starting cell to the destination, destroying any piece already there.\nSwap (trade places with an adjacent enemy walker): Choose a a: one of your walkers. Choose a b: one of the cells next to the chosen a, provided it holds an enemy piece. Then give the piece on the chosen b to you, then give the piece on the chosen a to (the owner of the piece on the chosen b).\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCrossing: a player wins as soon as one of their walkers stands on the top row for Ochre and the bottom row for Teal.\nIf the game is still going when turn 100 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "mutation",
+  "operator": "negate_condition",
+  "model_id": null,
+  "prompt": null,
+  "seed": 616486636,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    28,
+    52
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": -0.15000000000000002,
+   "lo": 0.25454550534873477,
+   "hi": 0.45919993351192334,
+   "score": 0.35
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.525,
+    "b": "random",
+    "hi": 0.670645298873211,
+    "lo": 0.3749736210669248,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.825,
+    "b": "random",
+    "hi": 0.9125458625396408,
+    "lo": 0.6805000966821229,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.9,
+    "b": "greedy",
+    "hi": 0.9604204713173936,
+    "lo": 0.7694822477247771,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.7577702083276672,
+    "lo": 0.4703243913730111,
+    "n": 40,
+    "score_vs_ref": 0.625
+   },
+   {
+    "budget": 64,
+    "hi": 0.6929469218909508,
+    "lo": 0.3982909179893206,
+    "n": 40,
+    "score_vs_ref": 0.55
+   },
+   {
+    "budget": 160,
+    "hi": 0.7577702083276672,
+    "lo": 0.4703243913730111,
+    "n": 40,
+    "score_vs_ref": 0.625
+   }
+  ],
+  "length_hist": [
+   [
+    22,
+    2
+   ],
+   [
+    24,
+    34
+   ],
+   [
+    26,
+    4
+   ]
+  ],
+  "branching": {
+   "max": 62,
+   "mean": 24.764587525150905
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.221928094887363,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.35 (95% interval 0.25–0.46) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 160 playouts wins 62% of 40 games against 8 playouts (95% interval 47%–76%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.55 against 64 playouts over 40 games (95% interval 0.40–0.69); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.82 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.90 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "8% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.55."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 24.8 legal actions (maximum 62); 4% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 24.9 plies on average (range 23–27)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "19 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 32.0 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.53 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "16724083003374918762",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:d2,c1",
+    "step:g6,f6",
+    "step:f2,e2",
+    "step:e6,d6",
+    "step:f1,e1",
+    "step:g7,f7",
+    "step:b1,b2",
+    "step:a6,b7",
+    "step:c1,d1",
+    "step:d7,c6",
+    "step:e1,e2",
+    "step:c6,b6",
+    "step:a2,a1",
+    "step:b7,a7",
+    "step:g1,g2",
+    "step:f7,e7",
+    "step:e2,d1",
+    "step:f6,e7",
+    "step:a1,b2",
+    "step:e7,d6",
+    "step:c2,b2",
+    "step:c7,b6",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "no_moves",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "16724083003374918762",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:d2,c1",
+    "step:g6,f6",
+    "step:f2,e2",
+    "step:e6,d6",
+    "step:f1,e1",
+    "step:g7,f7",
+    "step:b1,b2",
+    "step:a6,b7",
+    "step:c1,d1",
+    "step:d7,c6",
+    "step:e1,e2",
+    "step:c6,b6",
+    "step:a2,a1",
+    "step:b7,a7",
+    "step:g1,g2",
+    "step:f7,e7",
+    "step:e2,d1",
+    "step:f6,e7",
+    "step:a1,b2",
+    "step:e7,d6",
+    "step:c2,b2",
+    "step:c7,b6",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "no_moves",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "5311805609206781614",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:f2,e2",
+    "step:d7,e6",
+    "step:g2,g1",
+    "step:d6,c6",
+    "step:e1,d2",
+    "step:e7,f7",
+    "step:c1,d1",
+    "step:b7,a7",
+    "step:a1,b1",
+    "step:e6,f6",
+    "step:b1,a2",
+    "step:b6,a7",
+    "step:a2,b2",
+    "step:a6,a7",
+    "step:b2,c2",
+    "step:g7,f6",
+    "step:c2,d2",
+    "step:f7,f6",
+    "step:d2,e2",
+    "step:g6,f6",
+    "step:e2,d1",
+    "step:c6,c7",
+    "step:g1,f1",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "no_moves",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_03e67c3506"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "remove",
+    "path": "/actions/0/params/1/where/empty",
+    "before": [
+     "$to"
+    ]
+   },
+   {
+    "op": "add",
+    "path": "/actions/0/params/1/where/not",
+    "after": [
+     {
+      "empty": [
+       "$to"
+      ]
+     }
+    ]
+   },
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a 7 by 7 grid of squares; cells touch orthogonally and diagonally. Each player starts with walkers filling the cells nearest their own side. On your turn, move one of your walkers to an adjacent empty cell. Instead of stepping you may trade places between one of your walkers and an adjacent enemy walker. You win at once when one of your walkers reaches the far edge of the board (player 1 the bottom row, player 2 the top). If nobody has won when the turn limit is reached, the game is drawn.",
+    "after": "The board is a 7 by 7 grid of squares; cells touch orthogonally and diagonally. Each player starts with walkers filling the cells nearest their own side. On your turn, move one of your walkers to an adjacent empty cell. Instead of stepping you may trade places between one of your walkers and an adjacent enemy walker. You win at once when one of your walkers reaches the far edge of the board (player 1 the bottom row, player 2 the top). If nobody has won when the turn limit is reached, the game is drawn. Rule change: the where condition of 'Step to an adjacent empty cell' is inverted: it now holds exactly where it used to fail."
+   }
+  ]
+ }
+}

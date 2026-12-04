@@ -1,0 +1,963 @@
+{
+ "card": {
+  "id": "g_db433f209a",
+  "name": "Ochre-Lom",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "graph"
+  ],
+  "players": 2,
+  "summary": "Played on a map of 10 sites joined by roads; a player wins as soon as the number of walkers in their captured pile is at least 8.",
+  "generation": 1,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_789424b2e5"
+  ],
+  "avg_length": 14.8,
+  "metrics": {
+   "balance": {
+    "value": 0.9,
+    "lo": 0.6915537836942247,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.625,
+    "lo": 0.42811164180067374,
+    "hi": 0.8214275725951994,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.3678678678678679,
+    "n": 18
+   },
+   "novelty": {
+    "value": 0.3076923076923077,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.40979973336923653
+   },
+   "replayability": {
+    "value": 0.32595938403578373,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 915,
+  "thumb_ply": 6
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "strike",
+    "label": "Step to an adjacent cell, capturing an enemy there",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "not": [
+        {
+         "friendly": [
+          "$to"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "let": {
+       "do": [
+        {
+         "transform": {
+          "at": "$b",
+          "owner": "me"
+         }
+        },
+        {
+         "transform": {
+          "at": "$a",
+          "owner": "$o"
+         }
+        }
+       ],
+       "value": {
+        "owner": [
+         "$b"
+        ]
+       },
+       "var": "$o"
+      }
+     }
+    ],
+    "id": "swap",
+    "label": "Trade places with an adjacent enemy walker",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "a",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$a"
+       ]
+      },
+      "name": "b",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$b"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "cost": {
+     "coin": "#persuade_cost"
+    },
+    "effects": [
+     {
+      "transform": {
+       "at": "$to",
+       "owner": "me"
+      }
+     }
+    ],
+    "id": "persuade",
+    "label": "Pay to turn an adjacent enemy piece",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 75
+  },
+  "meta": {
+   "description": "Synthesised movement game from primitive fragments: topo_graph_ladder10, piece_walker, setup_rows_walker, act_strike, act_swap, act_persuade, trig_windfall, cap_captures, obj_capture_goal.",
+   "family": [
+    "movement",
+    "graph"
+   ],
+   "id": "g_db433f209a",
+   "name": "Ochre-Lom",
+   "players": 2,
+   "rules_text": "The board is a ladder of ten junctions: two rails of five with a rung between each pair. Each player starts with walkers filling the cells nearest their own side. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, move one of your walkers to an adjacent cell that is empty or holds an enemy walker, which is captured. Instead of stepping you may trade places between one of your walkers and an adjacent enemy walker. Once per turn you may pay 3 coin to convert an enemy piece next to one of yours so it becomes yours. Every third turn the player to move receives a random windfall of 0 to 3 coin. The first player to capture 8 enemy walkers wins. If nobody has won when the turn limit is reached, the player who has captured more walkers wins (score: captures). Rule change: the turn limit is now 75 (was 100)."
+  },
+  "objectives": [
+   {
+    "id": "capture_goal",
+    "kind": "condition",
+    "result": "win",
+    "when": {
+     "ge": [
+      {
+       "zone": [
+        "$p",
+        "captured",
+        "walker"
+       ]
+      },
+      8
+     ]
+    }
+   }
+  ],
+  "params": {
+   "persuade_cost": 3
+  },
+  "pieces": {
+   "walker": {
+    "glyphs": [
+     "W",
+     "w"
+    ],
+    "label": "Walker"
+   }
+  },
+  "players": {
+   "colors": [
+    "#b84a62",
+    "#5b6770"
+   ],
+   "names": [
+    "Rose",
+    "Iron"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 3,
+     "max": 999
+    }
+   },
+   "zones": {
+    "captured": {
+     "display": {
+      "kind": "number",
+      "label": "Captured"
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n2"
+      },
+      {
+       "cell": "n3"
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n6"
+      },
+      {
+       "cell": "n7"
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "zone": [
+    "$p",
+    "captured",
+    "walker"
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "directed": false,
+   "edges": [
+    [
+     "n0",
+     "n1"
+    ],
+    [
+     "n1",
+     "n2"
+    ],
+    [
+     "n2",
+     "n3"
+    ],
+    [
+     "n3",
+     "n4"
+    ],
+    [
+     "n5",
+     "n6"
+    ],
+    [
+     "n6",
+     "n7"
+    ],
+    [
+     "n7",
+     "n8"
+    ],
+    [
+     "n8",
+     "n9"
+    ],
+    [
+     "n0",
+     "n5"
+    ],
+    [
+     "n1",
+     "n6"
+    ],
+    [
+     "n2",
+     "n7"
+    ],
+    [
+     "n3",
+     "n8"
+    ],
+    [
+     "n4",
+     "n9"
+    ]
+   ],
+   "kind": "graph",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "N0",
+     "x": 7.5,
+     "y": 4.0
+    },
+    {
+     "id": "n1",
+     "label": "N1",
+     "x": 6.83,
+     "y": 6.06
+    },
+    {
+     "id": "n2",
+     "label": "N2",
+     "x": 5.08,
+     "y": 7.33
+    },
+    {
+     "id": "n3",
+     "label": "N3",
+     "x": 2.92,
+     "y": 7.33
+    },
+    {
+     "id": "n4",
+     "label": "N4",
+     "x": 1.17,
+     "y": 6.06
+    },
+    {
+     "id": "n5",
+     "label": "N5",
+     "x": 0.5,
+     "y": 4.0
+    },
+    {
+     "id": "n6",
+     "label": "N6",
+     "x": 1.17,
+     "y": 1.94
+    },
+    {
+     "id": "n7",
+     "label": "N7",
+     "x": 2.92,
+     "y": 0.67
+    },
+    {
+     "id": "n8",
+     "label": "N8",
+     "x": 5.08,
+     "y": 0.67
+    },
+    {
+     "id": "n9",
+     "label": "N9",
+     "x": 6.83,
+     "y": 1.94
+    }
+   ]
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": 1
+      }
+     }
+    ],
+    "id": "stipend",
+    "on": "turn_start"
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "rand": [
+         4
+        ]
+       }
+      }
+     }
+    ],
+    "id": "windfall",
+    "on": "turn_start",
+    "when": {
+     "eq": [
+      {
+       "mod": [
+        "turn",
+        3
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "strike",
+      "swap"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "40c45b62063f87e52ff105b102e06cbeecc3fa134bd8482990debc48866f7a9a",
+ "rules_text": "Ochre-Lom is a game for two players. The board is a map of 10 sites joined by roads. N0 is joined to N1 and N5. N1 is joined to N0, N2, and N6. N2 is joined to N1, N3, and N7. N3 is joined to N2, N4, and N8. N4 is joined to N3 and N9. N5 is joined to N6 and N0. N6 is joined to N5, N7, and N1. N7 is joined to N6, N8, and N2. N8 is joined to N7, N9, and N3. N9 is joined to N8 and N4.\nThe players are Rose and Iron, in turn order. Rose moves first. The game uses one kind of piece, the walker. Each player starts with 2 walkers. Rose's walkers start among N0 and N1. Iron's walkers start among N8 and N9. Each player starts with 3 coin. Each player has a captured pile, empty at the start.\nA turn has two steps, played in order. First, in the main step, take one action (Strike or Swap). Last, in the economy step, take one action (Persuade) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nStrike (step to an adjacent site, capturing an enemy there): Choose a starting site: one of your walkers. Choose a destination: one of the sites next to the starting site, provided it does not hold one of your pieces. Then move the piece on the starting site to the destination, capturing any piece already there (it goes to your captured pile).\nSwap (trade places with an adjacent enemy walker): Choose a a: one of your walkers. Choose a b: one of the sites next to the chosen a, provided it holds an enemy piece. Then give the piece on the chosen b to you, then give the piece on the chosen a to (the owner of the piece on the chosen b).\nPersuade (pay to turn an adjacent enemy piece): Choose a starting site: one of your pieces. Choose a destination: one of the sites next to the starting site, provided it holds an enemy piece. It costs 3 coin. Then give the piece on the destination to you.\n\nAutomatic effects:\nStipend: At the start of your turn, gain 1 coin.\nWindfall: At the start of your turn, if the remainder of the number of turns completed so far divided by 3 is 0, gain coin equal to a random whole number from 0 up to 4 minus 1.\nEach player's score is the number of walkers in their captured pile.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCapture goal: a player wins as soon as the number of walkers in their captured pile is at least 8.\nIf the game is still going when turn 75 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "mutation",
+  "operator": "param_tweak",
+  "model_id": null,
+  "prompt": null,
+  "seed": 194958310,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    36,
+    44
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": -0.04999999999999999,
+   "lo": 0.34577689184711236,
+   "hi": 0.5588049211064404,
+   "score": 0.45
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.55,
+    "b": "greedy",
+    "hi": 0.6929469218909508,
+    "lo": 0.3982909179893206,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.799154977682173,
+    "lo": 0.5201774618987768,
+    "n": 40,
+    "score_vs_ref": 0.675
+   },
+   {
+    "budget": 64,
+    "hi": 0.9125458625396408,
+    "lo": 0.6805000966821229,
+    "n": 40,
+    "score_vs_ref": 0.825
+   },
+   {
+    "budget": 160,
+    "hi": 0.9861793326138516,
+    "lo": 0.8349612263085903,
+    "n": 40,
+    "score_vs_ref": 0.95
+   }
+  ],
+  "length_hist": [
+   [
+    8,
+    8
+   ],
+   [
+    10,
+    6
+   ],
+   [
+    12,
+    4
+   ],
+   [
+    14,
+    8
+   ],
+   [
+    16,
+    8
+   ],
+   [
+    22,
+    4
+   ],
+   [
+    26,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 8,
+   "mean": 2.456081081081081
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 1.278897902987479,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.45 (95% interval 0.35–0.56) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 95% of 40 games against 8 playouts (95% interval 83%–99%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.60 against 64 playouts over 40 games (95% interval 0.45–0.74); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.55 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "56% of 18 sampled positions have one clearly best move; mean value spread between best and worst move is 0.25."
+   },
+   {
+    "kind": "warning",
+    "text": "Mean branching is 2.5 legal actions (maximum 8); 34% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 14.8 plies on average (range 9–27)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "3 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 44.0 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.97 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6502751031118213631",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike:n0,n5",
+    "pass",
+    "strike:n9,n4",
+    "pass",
+    "strike:n1,n6",
+    "pass",
+    "strike:n8,n9",
+    "pass",
+    "strike:n5,n0",
+    "pass",
+    "strike:n9,n8",
+    "pass",
+    "strike:n0,n5",
+    "pass",
+    "strike:n8,n7",
+    "persuade:n7,n6",
+    "strike:n5,n6",
+    "persuade:n6,n7",
+    "strike:n4,n9",
+    "pass",
+    "strike:n7,n8",
+    "persuade:n8,n9",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 1
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "no_moves",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6502751031118213631",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike:n0,n5",
+    "pass",
+    "strike:n9,n4",
+    "pass",
+    "strike:n1,n6",
+    "pass",
+    "strike:n8,n9",
+    "pass",
+    "strike:n5,n0",
+    "pass",
+    "strike:n9,n8",
+    "pass",
+    "strike:n0,n5",
+    "pass",
+    "strike:n8,n7",
+    "persuade:n7,n6",
+    "strike:n5,n6",
+    "persuade:n6,n7",
+    "strike:n4,n9",
+    "pass",
+    "strike:n7,n8",
+    "persuade:n8,n9",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 1
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "no_moves",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "12683411742913726519",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike:n0,n5",
+    "pass",
+    "strike:n9,n4",
+    "pass",
+    "strike:n1,n2",
+    "pass",
+    "strike:n4,n3",
+    "persuade:n3,n2",
+    "strike:n5,n0",
+    "pass",
+    "strike:n2,n1",
+    "persuade:n1,n0",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "no_moves",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_789424b2e5"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "replace",
+    "path": "/limits/max_turns",
+    "before": 100,
+    "after": 75
+   },
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a ladder of ten junctions: two rails of five with a rung between each pair. Each player starts with walkers filling the cells nearest their own side. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, move one of your walkers to an adjacent cell that is empty or holds an enemy walker, which is captured. Instead of stepping you may trade places between one of your walkers and an adjacent enemy walker. Once per turn you may pay 3 coin to convert an enemy piece next to one of yours so it becomes yours. Every third turn the player to move receives a random windfall of 0 to 3 coin. The first player to capture 8 enemy walkers wins. If nobody has won when the turn limit is reached, the player who has captured more walkers wins (score: captures).",
+    "after": "The board is a ladder of ten junctions: two rails of five with a rung between each pair. Each player starts with walkers filling the cells nearest their own side. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, move one of your walkers to an adjacent cell that is empty or holds an enemy walker, which is captured. Instead of stepping you may trade places between one of your walkers and an adjacent enemy walker. Once per turn you may pay 3 coin to convert an enemy piece next to one of yours so it becomes yours. Every third turn the player to move receives a random windfall of 0 to 3 coin. The first player to capture 8 enemy walkers wins. If nobody has won when the turn limit is reached, the player who has captured more walkers wins (score: captures). Rule change: the turn limit is now 75 (was 100)."
+   }
+  ]
+ }
+}

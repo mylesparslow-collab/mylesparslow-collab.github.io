@@ -1,0 +1,695 @@
+{
+ "card": {
+  "id": "g_d4a640bef0",
+  "name": "Rite Fall",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "connection",
+   "placement",
+   "hex-grid",
+   "classic"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 19 cells; a player wins as soon as they build an unbroken chain of adjacent cells of their own pieces that connects their two sides (Red must join the lower-left edge to the upper-right edge; Blue must join the top edge to the bottom edge).",
+  "generation": 4,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_12ac9f951e"
+  ],
+  "avg_length": 14.25,
+  "metrics": {
+   "balance": {
+    "value": 0.975,
+    "lo": 0.7621575908076217,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.8017857142857143,
+    "lo": 0.5202423634375939,
+    "hi": 0.9416138896877819,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.8157894736842106,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.12760416666666669,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.6409360208189713
+   },
+   "replayability": {
+    "value": 0.6872589051745355,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.6332742086579153
+   }
+  },
+  "thumb_seed": 921,
+  "thumb_ply": 6
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     },
+     {
+      "set_attr": {
+       "at": "$at",
+       "attr": "ripe",
+       "value": 0
+      }
+     }
+    ],
+    "id": "place",
+    "label": "Place a stone",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "empty": [
+          "$at"
+         ]
+        },
+        {
+         "ge": [
+          {
+           "attr": [
+            "$at",
+            "ripe"
+           ]
+          },
+          5
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "cell_attrs": {
+   "ripe": {
+    "display": {
+     "kind": "bar",
+     "label": "Rest"
+    },
+    "initial": 5,
+    "max": 5,
+    "min": 0
+   }
+  },
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 40
+  },
+  "meta": {
+   "description": "A Hex-style connection game on a hexagon-shaped board: each player tries to join their own pair of opposite edges with an unbroken chain of stones.",
+   "family": [
+    "connection",
+    "placement",
+    "hex-grid",
+    "classic"
+   ],
+   "id": "g_d4a640bef0",
+   "name": "Rite Fall",
+   "players": 2,
+   "rules_text": "The board is a hexagon of 37 cells. Players take turns placing one stone of their colour on any empty cell; stones never move and are never removed. Red wins by building a chain of adjacent red stones that touches both the west edge and the east edge. Blue wins by building a chain of adjacent blue stones that touches both the north edge and the south edge. Corner cells count for both edges they sit on. If the board fills up and neither chain exists, the game is a draw. Rule change: 'Place a stone' needs rest: after a cell is used by it, that cell cannot take part again until 5 turn changes have passed. Rule change: the hexagonal board now has radius 2 (19 cells)."
+  },
+  "objectives": [
+   {
+    "id": "chain",
+    "kind": "connect",
+    "result": "win",
+    "sides": [
+     [
+      "west",
+      "east"
+     ],
+     [
+      "north",
+      "south"
+     ]
+    ]
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "R",
+     "b"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#c8442c",
+    "#2f6f8f"
+   ],
+   "names": [
+    "Red",
+    "Blue"
+   ]
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -2
+       ]
+      }
+     ]
+    },
+    "id": "west"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "east"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -2
+       ]
+      }
+     ]
+    },
+    "id": "north"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "south"
+   }
+  ],
+  "topology": {
+   "kind": "hex",
+   "radius": 2
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "add_attr": {
+          "at": "$tk",
+          "attr": "ripe",
+          "value": 1
+         }
+        }
+       ],
+       "in": "cells",
+       "var": "$tk"
+      }
+     }
+    ],
+    "id": "tick_ripe",
+    "on": "turn_start"
+   }
+  ],
+  "turn": {
+   "phases": [
+    {
+     "actions": [
+      "place"
+     ],
+     "id": "place",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "cc1c6278fc58d459ee652931af254a6d2e91655240482eca75ce6974e784482f",
+ "rules_text": "Rite Fall is a game for two players. The board is a hexagon of 19 cells, 5 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so c3 is the centre. Each cell also tracks its rest (from 0 to 5). The west region is the lower-left edge. The east region is the upper-right edge. The north region is the top edge. The south region is the bottom edge.\nThe players are Red and Blue, in turn order. Red moves first. The game uses one kind of piece, the stone.\nOn your turn you take one action (Place). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace (place a stone): Choose a cell, provided it is empty and has a rest of at least 5. Then place a stone on the chosen cell, then set the rest of the chosen cell to 0.\n\nAutomatic effects:\nTick ripe: At the start of your turn, for each cell: increase the rest of that cell by 1.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nChain: a player wins as soon as they build an unbroken chain of adjacent cells of their own pieces that connects their two sides (Red must join the lower-left edge to the upper-right edge; Blue must join the top edge to the bottom edge).\nBoard full: the game is drawn as soon as the number of cells that are empty is 0.\nIf the game is still going when turn 40 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "mutation",
+  "operator": "alter_topology",
+  "model_id": null,
+  "prompt": null,
+  "seed": 341166563,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    28,
+    30
+   ],
+   "draws": 22,
+   "n": 80,
+   "diff": -0.012500000000000011,
+   "lo": 0.38107879540381084,
+   "hi": 0.5950666578345775,
+   "score": 0.4875
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.575,
+    "b": "random",
+    "hi": 0.7149060744004961,
+    "lo": 0.42195068541991076,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.95,
+    "b": "greedy",
+    "hi": 0.9861793326138516,
+    "lo": 0.8349612263085903,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.9375091306052508,
+    "lo": 0.7239652085267165,
+    "n": 40,
+    "score_vs_ref": 0.8625
+   },
+   {
+    "budget": 64,
+    "hi": 0.9604204713173936,
+    "lo": 0.7694822477247771,
+    "n": 40,
+    "score_vs_ref": 0.9
+   },
+   {
+    "budget": 160,
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40,
+    "score_vs_ref": 0.925
+   }
+  ],
+  "length_hist": [
+   [
+    9,
+    2
+   ],
+   [
+    10,
+    2
+   ],
+   [
+    11,
+    10
+   ],
+   [
+    12,
+    4
+   ],
+   [
+    13,
+    2
+   ],
+   [
+    14,
+    2
+   ],
+   [
+    15,
+    4
+   ],
+   [
+    16,
+    2
+   ],
+   [
+    19,
+    12
+   ]
+  ],
+  "branching": {
+   "max": 19,
+   "mean": 11.936842105263159
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.3,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.321928094887363,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.49 (95% interval 0.38–0.60) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 92% of 40 games against 8 playouts (95% interval 80%–97%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.64 against 64 playouts over 40 games (95% interval 0.48–0.77); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.95 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "42% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.51."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 11.9 legal actions (maximum 19); 2% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 14.2 plies on average (range 9–19)."
+   },
+   {
+    "kind": "ok",
+    "text": "30% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "20 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 37%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 21.6 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.57 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8764329630304535269",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:b3",
+    "place:b4",
+    "place:b5",
+    "place:a5",
+    "place:e2",
+    "place:e1",
+    "place:a3",
+    "place:d2",
+    "place:c3",
+    "place:c4",
+    "place:d3"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8764329630304535269",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:b3",
+    "place:b4",
+    "place:b5",
+    "place:a5",
+    "place:e2",
+    "place:e1",
+    "place:a3",
+    "place:d2",
+    "place:c3",
+    "place:c4",
+    "place:d3"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "11506878286593215020",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:c3",
+    "place:b5",
+    "place:e3",
+    "place:e2",
+    "place:d3",
+    "place:b3",
+    "place:d2",
+    "place:c2",
+    "place:b4",
+    "place:a4",
+    "place:a5"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_12ac9f951e",
+   "ref-span-hex"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a hexagon of 37 cells. Players take turns placing one stone of their colour on any empty cell; stones never move and are never removed. Red wins by building a chain of adjacent red stones that touches both the west edge and the east edge. Blue wins by building a chain of adjacent blue stones that touches both the north edge and the south edge. Corner cells count for both edges they sit on. If the board fills up and neither chain exists, the game is a draw. Rule change: 'Place a stone' needs rest: after a cell is used by it, that cell cannot take part again until 5 turn changes have passed.",
+    "after": "The board is a hexagon of 37 cells. Players take turns placing one stone of their colour on any empty cell; stones never move and are never removed. Red wins by building a chain of adjacent red stones that touches both the west edge and the east edge. Blue wins by building a chain of adjacent blue stones that touches both the north edge and the south edge. Corner cells count for both edges they sit on. If the board fills up and neither chain exists, the game is a draw. Rule change: 'Place a stone' needs rest: after a cell is used by it, that cell cannot take part again until 5 turn changes have passed. Rule change: the hexagonal board now has radius 2 (19 cells)."
+   },
+   {
+    "op": "replace",
+    "path": "/regions/0/cells/filter/2/eq/1",
+    "before": -3,
+    "after": -2
+   },
+   {
+    "op": "replace",
+    "path": "/regions/1/cells/filter/2/eq/1",
+    "before": 3,
+    "after": 2
+   },
+   {
+    "op": "replace",
+    "path": "/regions/2/cells/filter/2/eq/1",
+    "before": -3,
+    "after": -2
+   },
+   {
+    "op": "replace",
+    "path": "/regions/3/cells/filter/2/eq/1",
+    "before": 3,
+    "after": 2
+   },
+   {
+    "op": "replace",
+    "path": "/topology/radius",
+    "before": 3,
+    "after": 2
+   }
+  ]
+ }
+}

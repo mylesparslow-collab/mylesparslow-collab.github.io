@@ -1,0 +1,1756 @@
+{
+ "card": {
+  "id": "g_b508fcebfe",
+  "name": "Ashothorn",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "square-grid",
+   "territory",
+   "crossover"
+  ],
+  "players": 2,
+  "summary": "Played on a 6 by 5 grid of squares; a player wins as soon as they build an unbroken chain of adjacent cells made of cells that is owned by them that connects their two sides (Rose must join the left edge to the right edge; Iron must join the bottom row to the top row).",
+  "generation": 5,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_1aa3aea79a",
+   "g_e29ea10ef0"
+  ],
+  "avg_length": 75.8,
+  "metrics": {
+   "balance": {
+    "value": 0.55,
+    "lo": 0.3783551437616841,
+    "hi": 0.7628811728202904,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.8988095238095237,
+    "lo": 0.7175993833135581,
+    "hi": 0.9408831147644474,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.5833333333333334,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.369271023487891,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.564677752042444
+   },
+   "replayability": {
+    "value": 0.6659847956919891,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 282,
+  "thumb_ply": 30
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "slide",
+    "label": "Slide a runner in a straight line",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "runner"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "union": [
+        {
+         "union": [
+          {
+           "ray": [
+            "$from",
+            1,
+            0,
+            8
+           ]
+          },
+          {
+           "ray": [
+            "$from",
+            -1,
+            0,
+            8
+           ]
+          }
+         ]
+        },
+        {
+         "union": [
+          {
+           "ray": [
+            "$from",
+            0,
+            1,
+            8
+           ]
+          },
+          {
+           "ray": [
+            "$from",
+            0,
+            -1,
+            8
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "not": [
+        {
+         "friendly": [
+          "$to"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "cost": {
+     "coin": "#claim_cost"
+    },
+    "effects": [
+     {
+      "claim": {
+       "at": "$at"
+      }
+     }
+    ],
+    "id": "claim_paid",
+    "label": "Pay coin to claim an unclaimed cell next to your territory",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "eq": [
+          {
+           "attr": [
+            "$at",
+            "owner"
+           ]
+          },
+          "none"
+         ]
+        },
+        {
+         "or": [
+          {
+           "eq": [
+            {
+             "count": [
+              "$o",
+              "cells",
+              {
+               "eq": [
+                {
+                 "attr": [
+                  "$o",
+                  "owner"
+                 ]
+                },
+                "me"
+               ]
+              }
+             ]
+            },
+            0
+           ]
+          },
+          {
+           "any": [
+            "$n",
+            {
+             "neighbors": [
+              "$at"
+             ]
+            },
+            {
+             "eq": [
+              {
+               "attr": [
+                "$n",
+                "owner"
+               ]
+              },
+              "me"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": "#work_gain"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   }
+  ],
+  "agdl": "0.1",
+  "cell_attrs": {
+   "owner": {
+    "display": {
+     "kind": "owner"
+    },
+    "type": "player"
+   }
+  },
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Crossover: board and movement from Litany Hold, economy and goals from Fenenwick.",
+   "family": [
+    "movement",
+    "square-grid",
+    "territory",
+    "crossover"
+   ],
+   "id": "g_b508fcebfe",
+   "name": "Ashothorn",
+   "players": 2,
+   "rules_text": "The board is a 6 by 5 square grid. On your turn in the 'main' step you take one action: Slide a runner in a straight line; Pay coin to claim an unclaimed cell next to your territory, then in the 'economy' step you take one action (or pass): Work for coin. Automatic effects: income, income cells. Game-ending rules: land bridge (connect, result win). At the turn limit the game is won by the higher score."
+  },
+  "objectives": [
+   {
+    "id": "land_bridge",
+    "kind": "connect",
+    "result": "win",
+    "sides": [
+     [
+      "edge_c",
+      "edge_d"
+     ],
+     [
+      "edge_a",
+      "edge_b"
+     ]
+    ],
+    "through": {
+     "eq": [
+      {
+       "attr": [
+        "$c",
+        "owner"
+       ]
+      },
+      "$p"
+     ]
+    }
+   }
+  ],
+  "params": {
+   "claim_cost": 1,
+   "coin_goal": 25,
+   "persuade_cost": 2,
+   "surround_at": 3,
+   "work_gain": 2
+  },
+  "pieces": {
+   "runner": {
+    "glyphs": [
+     "R",
+     "r"
+    ],
+    "label": "Runner"
+   }
+  },
+  "players": {
+   "colors": [
+    "#b84a62",
+    "#5b6770"
+   ],
+   "names": [
+    "Rose",
+    "Iron"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    }
+   },
+   "zones": {
+    "captured": {
+     "display": {
+      "kind": "number",
+      "label": "Captured"
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        5
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    "$o",
+    "cells",
+    {
+     "eq": [
+      {
+       "attr": [
+        "$o",
+        "owner"
+       ]
+      },
+      "$p"
+     ]
+    }
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@edge_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@edge_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "edge_runner"
+   },
+   {
+    "effects": [
+     {
+      "claim": {
+       "at": {
+        "nth": [
+         "cells",
+         0
+        ]
+       },
+       "owner": {
+        "player": 0
+       }
+      }
+     },
+     {
+      "claim": {
+       "at": {
+        "nth": [
+         "cells",
+         {
+          "sub": [
+           {
+            "count": [
+             "cells"
+            ]
+           },
+           1
+          ]
+         }
+        ]
+       },
+       "owner": {
+        "player": 1
+       }
+      }
+     }
+    ],
+    "id": "claim_starts"
+   }
+  ],
+  "topology": {
+   "adjacency": 8,
+   "height": 5,
+   "kind": "square",
+   "width": 6
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "add": [
+         1,
+         {
+          "div": [
+           {
+            "count": [
+             "$o",
+             "cells",
+             {
+              "eq": [
+               {
+                "attr": [
+                 "$o",
+                 "owner"
+                ]
+               },
+               "me"
+              ]
+             }
+            ]
+           },
+           2
+          ]
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "id": "income",
+    "on": "turn_start"
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "count": [
+         "$o",
+         "cells",
+         {
+          "eq": [
+           {
+            "attr": [
+             "$o",
+             "owner"
+            ]
+           },
+           "me"
+          ]
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "id": "income_cells",
+    "on": "turn_start",
+    "when": {
+     "gt": [
+      "turn",
+      0
+     ]
+    }
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "slide",
+      "claim_paid"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "work"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "12c168a9496311634fd09ab2e7bbf9ca60108d1bd00d47eef2d6db1b91ac313f",
+ "rules_text": "Ashothorn is a game for two players. The board is a 6 by 5 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their eight surrounding squares, diagonals included. Each cell also tracks which player holds it. The edge c region is the left edge. The edge d region is the right edge. The edge a region is the bottom row. The edge b region is the top row.\nThe players are Rose and Iron, in turn order. Rose moves first. The game uses one kind of piece, the runner. Each player starts with 6 runners. Rose's runners fill the bottom row. Iron's runners fill the top row. Rose holds a1 at the start. Iron holds f5 at the start. Each player starts with 4 coin. Each player has a captured pile, empty at the start.\nA turn has two steps, played in order. First, in the main step, take one action (Slide or Claim paid). Last, in the economy step, take one action (Work) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nSlide (slide a runner in a straight line): Choose a starting cell: one of your runners. Choose a destination: one of the cells to the right from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells to the left from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells up from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells down from the starting cell, up to 8 steps away, stopping at the first piece (which is included), provided it does not hold one of your pieces. Then move the piece on the starting cell to the destination, capturing any piece already there (it goes to your captured pile).\nClaim paid (pay coin to claim an unclaimed cell next to your territory): Choose a cell, provided it is unowned and is such that the number of cells that are owned by you is 0 or at least one cell next to it is owned by you. It costs 1 coin. Then claim the chosen cell for yourself.\nWork (work for coin): Gain 2 coin.\n\nAutomatic effects:\nIncome: At the start of your turn, gain coin equal to 1 plus the number of cells that are owned by you divided by 2, rounded down.\nIncome cells: At the start of your turn, if the number of turns completed so far is more than 0, gain coin equal to the number of cells that are owned by you.\nEach player's score is the number of cells that are owned by them.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nLand bridge: a player wins as soon as they build an unbroken chain of adjacent cells made of cells that is owned by them that connects their two sides (Rose must join the left edge to the right edge; Iron must join the bottom row to the top row).\nIf the game is still going when turn 100 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "crossover",
+  "operator": "crossover",
+  "model_id": null,
+  "prompt": null,
+  "seed": 152632424,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    22,
+    58
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": -0.22499999999999998,
+   "lo": 0.18917757188084205,
+   "hi": 0.3814405864101452,
+   "score": 0.275
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.6,
+    "b": "random",
+    "hi": 0.7365167431570807,
+    "lo": 0.445958936603462,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.55,
+    "b": "greedy",
+    "hi": 0.6929469218909508,
+    "lo": 0.3982909179893206,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.6017090820106794,
+    "lo": 0.30705307810904925,
+    "n": 40,
+    "score_vs_ref": 0.45
+   },
+   {
+    "budget": 64,
+    "hi": 0.9125458625396408,
+    "lo": 0.6805000966821229,
+    "n": 40,
+    "score_vs_ref": 0.825
+   },
+   {
+    "budget": 160,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   }
+  ],
+  "length_hist": [
+   [
+    21,
+    2
+   ],
+   [
+    35,
+    2
+   ],
+   [
+    42,
+    2
+   ],
+   [
+    56,
+    4
+   ],
+   [
+    63,
+    8
+   ],
+   [
+    70,
+    2
+   ],
+   [
+    77,
+    6
+   ],
+   [
+    84,
+    4
+   ],
+   [
+    91,
+    4
+   ],
+   [
+    105,
+    2
+   ],
+   [
+    119,
+    4
+   ]
+  ],
+  "branching": {
+   "max": 49,
+   "mean": 17.50263852242744
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.221928094887363,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.28 (95% interval 0.19–0.38) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 100% of 40 games against 8 playouts (95% interval 91%–100%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.82 against 64 playouts over 40 games (95% interval 0.68–0.91); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.55 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "42% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.35."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 17.5 legal actions (maximum 49); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 75.8 plies on average (range 23–125)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "19 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 90% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 50.4 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.60 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "7773837468937159787",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim_paid:a2",
+    "work",
+    "claim_paid:f4",
+    "work",
+    "slide:a1,a4",
+    "work",
+    "slide:c5,c2",
+    "pass",
+    "slide:b1,b4",
+    "work",
+    "slide:d5,d2",
+    "pass",
+    "claim_paid:b1",
+    "pass",
+    "slide:d2,f2",
+    "work",
+    "slide:c1,b1",
+    "pass",
+    "claim_paid:f3",
+    "work",
+    "slide:e1,e5",
+    "work",
+    "slide:f2,e2",
+    "work",
+    "slide:b1,c1",
+    "work",
+    "slide:b5,b4",
+    "pass",
+    "claim_paid:c2",
+    "work",
+    "slide:f5,f4",
+    "work",
+    "claim_paid:c3",
+    "work",
+    "slide:c2,c3",
+    "pass",
+    "slide:a4,a5",
+    "pass",
+    "slide:f4,f3",
+    "pass",
+    "slide:d1,e1",
+    "pass",
+    "slide:c3,c1",
+    "work",
+    "slide:e5,b5",
+    "pass",
+    "slide:b4,d4",
+    "pass",
+    "slide:e1,d1",
+    "pass",
+    "slide:d4,d5",
+    "work",
+    "slide:b5,b1",
+    "pass",
+    "slide:e2,e4",
+    "work",
+    "slide:f1,f2",
+    "pass",
+    "slide:f3,e3",
+    "work",
+    "slide:a5,a2",
+    "work",
+    "slide:c1,c3",
+    "work",
+    "slide:b1,c1",
+    "pass",
+    "slide:c3,d3",
+    "pass",
+    "claim_paid:c4",
+    "work",
+    "slide:d3,d1",
+    "pass",
+    "slide:a2,c2",
+    "work",
+    "claim_paid:f2",
+    "pass",
+    "slide:f2,e2",
+    "pass",
+    "slide:e3,b3",
+    "pass",
+    "slide:e2,e1",
+    "pass",
+    "slide:d5,d4",
+    "work",
+    "slide:e1,e3",
+    "work",
+    "slide:d1,e1",
+    "pass",
+    "slide:c2,b2",
+    "work",
+    "slide:d4,d5",
+    "work",
+    "claim_paid:d3",
+    "pass",
+    "slide:b3,d3",
+    "work",
+    "claim_paid:d1",
+    "pass",
+    "slide:e1,d1",
+    "work",
+    "slide:b2,e2",
+    "work",
+    "claim_paid:e5",
+    "work",
+    "claim_paid:c1",
+    "work",
+    "slide:d3,c3",
+    "work",
+    "claim_paid:d4",
+    "pass",
+    "slide:c3,c4",
+    "pass",
+    "claim_paid:e1",
+    "work",
+    "slide:c4,b4",
+    "pass",
+    "slide:c1,c5",
+    "work",
+    "claim_paid:d5",
+    "pass",
+    "claim_paid:f1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 12
+     },
+     {
+      "result": "loss",
+      "score": 6
+     }
+    ],
+    "reason": "land_bridge",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "7773837468937159787",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim_paid:a2",
+    "work",
+    "claim_paid:f4",
+    "work",
+    "slide:a1,a4",
+    "work",
+    "slide:c5,c2",
+    "pass",
+    "slide:b1,b4",
+    "work",
+    "slide:d5,d2",
+    "pass",
+    "claim_paid:b1",
+    "pass",
+    "slide:d2,f2",
+    "work",
+    "slide:c1,b1",
+    "pass",
+    "claim_paid:f3",
+    "work",
+    "slide:e1,e5",
+    "work",
+    "slide:f2,e2",
+    "work",
+    "slide:b1,c1",
+    "work",
+    "slide:b5,b4",
+    "pass",
+    "claim_paid:c2",
+    "work",
+    "slide:f5,f4",
+    "work",
+    "claim_paid:c3",
+    "work",
+    "slide:c2,c3",
+    "pass",
+    "slide:a4,a5",
+    "pass",
+    "slide:f4,f3",
+    "pass",
+    "slide:d1,e1",
+    "pass",
+    "slide:c3,c1",
+    "work",
+    "slide:e5,b5",
+    "pass",
+    "slide:b4,d4",
+    "pass",
+    "slide:e1,d1",
+    "pass",
+    "slide:d4,d5",
+    "work",
+    "slide:b5,b1",
+    "pass",
+    "slide:e2,e4",
+    "work",
+    "slide:f1,f2",
+    "pass",
+    "slide:f3,e3",
+    "work",
+    "slide:a5,a2",
+    "work",
+    "slide:c1,c3",
+    "work",
+    "slide:b1,c1",
+    "pass",
+    "slide:c3,d3",
+    "pass",
+    "claim_paid:c4",
+    "work",
+    "slide:d3,d1",
+    "pass",
+    "slide:a2,c2",
+    "work",
+    "claim_paid:f2",
+    "pass",
+    "slide:f2,e2",
+    "pass",
+    "slide:e3,b3",
+    "pass",
+    "slide:e2,e1",
+    "pass",
+    "slide:d5,d4",
+    "work",
+    "slide:e1,e3",
+    "work",
+    "slide:d1,e1",
+    "pass",
+    "slide:c2,b2",
+    "work",
+    "slide:d4,d5",
+    "work",
+    "claim_paid:d3",
+    "pass",
+    "slide:b3,d3",
+    "work",
+    "claim_paid:d1",
+    "pass",
+    "slide:e1,d1",
+    "work",
+    "slide:b2,e2",
+    "work",
+    "claim_paid:e5",
+    "work",
+    "claim_paid:c1",
+    "work",
+    "slide:d3,c3",
+    "work",
+    "claim_paid:d4",
+    "pass",
+    "slide:c3,c4",
+    "pass",
+    "claim_paid:e1",
+    "work",
+    "slide:c4,b4",
+    "pass",
+    "slide:c1,c5",
+    "work",
+    "claim_paid:d5",
+    "pass",
+    "claim_paid:f1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 12
+     },
+     {
+      "result": "loss",
+      "score": 6
+     }
+    ],
+    "reason": "land_bridge",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8180272611955191671",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "slide:d1,d4",
+    "pass",
+    "slide:f5,f2",
+    "pass",
+    "slide:f1,f2",
+    "work",
+    "slide:b5,b1",
+    "work",
+    "slide:d4,d3",
+    "work",
+    "claim_paid:e4",
+    "work",
+    "slide:c1,c5",
+    "pass",
+    "claim_paid:f3",
+    "pass",
+    "slide:d3,b3",
+    "pass",
+    "claim_paid:f2",
+    "pass",
+    "slide:f2,f5",
+    "work",
+    "claim_paid:f1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 1
+     },
+     {
+      "result": "win",
+      "score": 5
+     }
+    ],
+    "reason": "land_bridge",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_1aa3aea79a",
+   "g_e29ea10ef0",
+   "g_8fd09722af"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "add",
+    "path": "/actions/1/cost",
+    "after": {
+     "coin": "#claim_cost"
+    }
+   },
+   {
+    "op": "remove",
+    "path": "/actions/1/effects/0/add_res",
+    "before": {
+     "res": "coin",
+     "value": "#work_gain"
+    }
+   },
+   {
+    "op": "add",
+    "path": "/actions/1/effects/0/claim",
+    "after": {
+     "at": "$at"
+    }
+   },
+   {
+    "op": "replace",
+    "path": "/actions/1/id",
+    "before": "work",
+    "after": "claim_paid"
+   },
+   {
+    "op": "replace",
+    "path": "/actions/1/label",
+    "before": "Work for coin",
+    "after": "Pay coin to claim an unclaimed cell next to your territory"
+   },
+   {
+    "op": "add",
+    "path": "/actions/1/params/0",
+    "after": {
+     "name": "at",
+     "type": "cell",
+     "where": {
+      "and": [
+       {
+        "eq": [
+         {
+          "attr": [
+           "$at",
+           "owner"
+          ]
+         },
+         "none"
+        ]
+       },
+       {
+        "or": [
+         {
+          "eq": [
+           {
+            "count": [
+             "$o",
+             "cells",
+             {
+              "eq": [
+               {
+                "attr": [
+                 "$o",
+                 "owner"
+                ]
+               },
+               "me"
+              ]
+             }
+            ]
+           },
+           0
+          ]
+         },
+         {
+          "any": [
+           "$n",
+           {
+            "neighbors": [
+             "$at"
+            ]
+           },
+           {
+            "eq": [
+             {
+              "attr": [
+               "$n",
+               "owner"
+              ]
+             },
+             "me"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   {
+    "op": "remove",
+    "path": "/actions/2/cost",
+    "before": {
+     "coin": "#persuade_cost"
+    }
+   },
+   {
+    "op": "add",
+    "path": "/actions/2/effects/0/add_res",
+    "after": {
+     "res": "coin",
+     "value": "#work_gain"
+    }
+   },
+   {
+    "op": "remove",
+    "path": "/actions/2/effects/0/transform",
+    "before": {
+     "at": "$to",
+     "owner": "me"
+    }
+   },
+   {
+    "op": "replace",
+    "path": "/actions/2/id",
+    "before": "persuade",
+    "after": "work"
+   },
+   {
+    "op": "replace",
+    "path": "/actions/2/label",
+    "before": "Pay to turn an adjacent enemy piece",
+    "after": "Work for coin"
+   },
+   {
+    "op": "remove",
+    "path": "/actions/2/params/0",
+    "before": {
+     "in": {
+      "pieces": [
+       "me"
+      ]
+     },
+     "name": "from",
+     "type": "cell"
+    }
+   },
+   {
+    "op": "remove",
+    "path": "/actions/2/params/1",
+    "before": {
+     "in": {
+      "neighbors": [
+       "$from"
+      ]
+     },
+     "name": "to",
+     "type": "cell",
+     "where": {
+      "enemy": [
+       "$to"
+      ]
+     }
+    }
+   },
+   {
+    "op": "add",
+    "path": "/cell_attrs",
+    "after": {
+     "owner": {
+      "display": {
+       "kind": "owner"
+      },
+      "type": "player"
+     }
+    }
+   },
+   {
+    "op": "replace",
+    "path": "/limits/at_cap",
+    "before": "draw",
+    "after": "highest_score"
+   },
+   {
+    "op": "replace",
+    "path": "/meta/description",
+    "before": "Synthesised movement game from primitive fragments: topo_square_6x5_a8, piece_runner, setup_edge_runner, act_slide, act_work, act_persuade, trig_piece_income, trig_surround, cap_draw, obj_coin_goal.",
+    "after": "Crossover: board and movement from Litany Hold, economy and goals from Fenenwick."
+   },
+   {
+    "op": "add",
+    "path": "/meta/family/2",
+    "after": "territory"
+   },
+   {
+    "op": "add",
+    "path": "/meta/family/3",
+    "after": "crossover"
+   },
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a 6 by 5 grid of squares; cells touch orthogonally and diagonally. Each player starts with a runner on every cell of their own back edge. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, slide one of your runners any distance along a row or column over empty cells. It may stop on the first enemy piece in its way, capturing it. Once per turn you may work to gain 2 coin. Once per turn you may pay 2 coin to convert an enemy piece next to one of yours so it becomes yours. At the start of your turn you collect 1 coin for every 3 pieces you have on the board. After each action, every enemy piece with at least 3 of your pieces around it is removed. The first player to hold 25 coin wins. If nobody has won when the turn limit is reached, the game is drawn. Rule change: a player with no legal action simply skips their step.",
+    "after": "The board is a 6 by 5 square grid. On your turn in the 'main' step you take one action: Slide a runner in a straight line; Pay coin to claim an unclaimed cell next to your territory, then in the 'economy' step you take one action (or pass): Work for coin. Automatic effects: income, income cells. Game-ending rules: land bridge (connect, result win). At the turn limit the game is won by the higher score."
+   },
+   {
+    "op": "replace",
+    "path": "/objectives/0/id",
+    "before": "coin_goal",
+    "after": "land_bridge"
+   },
+   {
+    "op": "replace",
+    "path": "/objectives/0/kind",
+    "before": "resource_threshold",
+    "after": "connect"
+   },
+   {
+    "op": "remove",
+    "path": "/objectives/0/resource",
+    "before": "coin"
+   },
+   {
+    "op": "add",
+    "path": "/objectives/0/sides",
+    "after": [
+     [
+      "edge_c",
+      "edge_d"
+     ],
+     [
+      "edge_a",
+      "edge_b"
+     ]
+    ]
+   },
+   {
+    "op": "remove",
+    "path": "/objectives/0/threshold",
+    "before": "#coin_goal"
+   },
+   {
+    "op": "add",
+    "path": "/objectives/0/through",
+    "after": {
+     "eq": [
+      {
+       "attr": [
+        "$c",
+        "owner"
+       ]
+      },
+      "$p"
+     ]
+    }
+   },
+   {
+    "op": "add",
+    "path": "/params/claim_cost",
+    "after": 1
+   },
+   {
+    "op": "add",
+    "path": "/score",
+    "after": {
+     "count": [
+      "$o",
+      "cells",
+      {
+       "eq": [
+        {
+         "attr": [
+          "$o",
+          "owner"
+         ]
+        },
+        "$p"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "op": "add",
+    "path": "/setup/1",
+    "after": {
+     "effects": [
+      {
+       "claim": {
+        "at": {
+         "nth": [
+          "cells",
+          0
+         ]
+        },
+        "owner": {
+         "player": 0
+        }
+       }
+      },
+      {
+       "claim": {
+        "at": {
+         "nth": [
+          "cells",
+          {
+           "sub": [
+            {
+             "count": [
+              "cells"
+             ]
+            },
+            1
+           ]
+          }
+         ]
+        },
+        "owner": {
+         "player": 1
+        }
+       }
+      }
+     ],
+     "id": "claim_starts"
+    }
+   },
+   {
+    "op": "replace",
+    "path": "/triggers",
+    "before": [
+     {
+      "effects": [
+       {
+        "add_res": {
+         "res": "coin",
+         "value": 1
+        }
+       }
+      ],
+      "id": "stipend",
+      "on": "turn_start"
+     },
+     {
+      "effects": [
+       {
+        "add_res": {
+         "res": "coin",
+         "value": {
+          "div": [
+           {
+            "count": [
+             {
+              "pieces": [
+               "me"
+              ]
+             }
+            ]
+           },
+           3
+          ]
+         }
+        }
+       }
+      ],
+      "id": "piece_income",
+      "on": "turn_start",
+      "when": {
+       "gt": [
+        "turn",
+        0
+       ]
+      }
+     },
+     {
+      "effects": [
+       {
+        "for_each": {
+         "do": [
+          {
+           "remove": {
+            "at": "$c"
+           }
+          }
+         ],
+         "in": {
+          "filter": [
+           "$e",
+           {
+            "pieces": [
+             "opponent"
+            ]
+           },
+           {
+            "ge": [
+             {
+              "count": [
+               "$n",
+               {
+                "neighbors": [
+                 "$e"
+                ]
+               },
+               {
+                "friendly": [
+                 "$n"
+                ]
+               }
+              ]
+             },
+             "#surround_at"
+            ]
+           }
+          ]
+         },
+         "var": "$c"
+        }
+       }
+      ],
+      "id": "surround",
+      "on": "after_action"
+     }
+    ],
+    "after": [
+     {
+      "effects": [
+       {
+        "add_res": {
+         "res": "coin",
+         "value": {
+          "add": [
+           1,
+           {
+            "div": [
+             {
+              "count": [
+               "$o",
+               "cells",
+               {
+                "eq": [
+                 {
+                  "attr": [
+                   "$o",
+                   "owner"
+                  ]
+                 },
+                 "me"
+                ]
+               }
+              ]
+             },
+             2
+            ]
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "id": "income",
+      "on": "turn_start"
+     },
+     {
+      "effects": [
+       {
+        "add_res": {
+         "res": "coin",
+         "value": {
+          "count": [
+           "$o",
+           "cells",
+           {
+            "eq": [
+             {
+              "attr": [
+               "$o",
+               "owner"
+              ]
+             },
+             "me"
+            ]
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "id": "income_cells",
+      "on": "turn_start",
+      "when": {
+       "gt": [
+        "turn",
+        0
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "op": "add",
+    "path": "/turn/phases/0/actions/1",
+    "after": "claim_paid"
+   },
+   {
+    "op": "remove",
+    "path": "/turn/phases/1/actions/1",
+    "before": "persuade"
+   }
+  ]
+ }
+}

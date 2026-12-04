@@ -443,6 +443,7 @@ def ask_html(c):
     else:
         subj, lead, body, cta = ('About ' + name, 'Questions about %s?' % c['title'],
                                  'Happy to talk through how it was made and which AI did which part.', 'Email me')
+    body = c.get('ask_body') or body
     href = 'mailto:%s?subject=%s' % (contact_mail(), quote(subj))
     return ('<aside class="ask" aria-label="Contact about %s"><p><b>%s</b> %s</p><a class="btn" href="%s">%s</a></aside>'
             ) % (qa(name), lead, body, qa(href), cta)

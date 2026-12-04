@@ -1,0 +1,1233 @@
+{
+ "card": {
+  "id": "g_9c4c61bfe4",
+  "name": "Zanayweave",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "territory",
+   "graph"
+  ],
+  "players": 2,
+  "summary": "Played on a map of 10 sites joined by roads; a player wins as soon as the number of sites that are owned by them is at least 6.",
+  "generation": 2,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_4c7d98f13f"
+  ],
+  "avg_length": 28.1,
+  "metrics": {
+   "balance": {
+    "value": 0.5249999999999999,
+    "lo": 0.3571480297701872,
+    "hi": 0.7363791932885633,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.8095238095238095,
+    "lo": 0.5381542058694011,
+    "hi": 0.9633946996458747,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.7099644128113879,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.2676140325125683,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5105421079766614
+   },
+   "replayability": {
+    "value": 0.2027469385817402,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 86,
+  "thumb_ply": 11
+ },
+ "spec": {
+  "actions": [
+   {
+    "cost": {
+     "coin": "#claim_cost"
+    },
+    "effects": [
+     {
+      "claim": {
+       "at": "$at"
+      }
+     }
+    ],
+    "id": "claim_paid",
+    "label": "Pay coin to claim an unclaimed cell next to your territory",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "eq": [
+          {
+           "attr": [
+            "$at",
+            "owner"
+           ]
+          },
+          "none"
+         ]
+        },
+        {
+         "or": [
+          {
+           "eq": [
+            {
+             "count": [
+              "$o",
+              "cells",
+              {
+               "eq": [
+                {
+                 "attr": [
+                  "$o",
+                  "owner"
+                 ]
+                },
+                "me"
+               ]
+              }
+             ]
+            },
+            0
+           ]
+          },
+          {
+           "any": [
+            "$n",
+            {
+             "neighbors": [
+              "$at"
+             ]
+            },
+            {
+             "eq": [
+              {
+               "attr": [
+                "$n",
+                "owner"
+               ]
+              },
+              "me"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "cost": {
+     "coin": "#seize_cost"
+    },
+    "effects": [
+     {
+      "claim": {
+       "at": "$at"
+      }
+     },
+     {
+      "set_attr": {
+       "at": "$at",
+       "attr": "ripe",
+       "value": 0
+      }
+     }
+    ],
+    "id": "seize_plain",
+    "label": "Seize an enemy cell next to your territory",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "and": [
+          {
+           "eq": [
+            {
+             "attr": [
+              "$at",
+              "owner"
+             ]
+            },
+            "opponent"
+           ]
+          },
+          {
+           "any": [
+            "$n",
+            {
+             "neighbors": [
+              "$at"
+             ]
+            },
+            {
+             "eq": [
+              {
+               "attr": [
+                "$n",
+                "owner"
+               ]
+              },
+              "me"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "ge": [
+          {
+           "attr": [
+            "$at",
+            "ripe"
+           ]
+          },
+          3
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "claim": {
+       "at": "$at",
+       "owner": "none"
+      }
+     },
+     {
+      "add_res": {
+       "res": "coin",
+       "value": 1
+      }
+     }
+    ],
+    "id": "abandon",
+    "label": "Abandon one of your cells for coin",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "eq": [
+        {
+         "attr": [
+          "$at",
+          "owner"
+         ]
+        },
+        "me"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "cell_attrs": {
+   "owner": {
+    "display": {
+     "kind": "owner"
+    },
+    "type": "player"
+   },
+   "ripe": {
+    "display": {
+     "kind": "bar",
+     "label": "Rest"
+    },
+    "initial": 3,
+    "max": 3,
+    "min": 0
+   }
+  },
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 70
+  },
+  "meta": {
+   "description": "Synthesised territory game from primitive fragments: topo_graph_ring10, act_claim_paid, act_seize_plain, act_abandon, trig_spread, cap_draw, obj_majority.",
+   "family": [
+    "territory",
+    "graph"
+   ],
+   "id": "g_9c4c61bfe4",
+   "name": "Zanayweave",
+   "players": 2,
+   "rules_text": "The board is a ring of ten junctions joined by roads, with two shortcuts across the middle. Your turn has 2 steps in order: a main action, then an optional economy action. Each player starts with 5 coin and holds one cell. At the start of your turn you collect 1 coin plus 1 coin for every 2 cells you hold. On your turn, pay 3 coin to claim an unclaimed cell next to a cell you hold. Instead of claiming you may pay 2 coin to seize an enemy cell next to one of yours. Once per turn you may abandon one of your cells, releasing it and gaining 1 coin. At the end of your turn, every unclaimed cell with at least 2 of your cells around it becomes yours. You win when you hold at least 6 cells. If nobody has won when the turn limit is reached, the game is drawn. Rule change: 'Seize an enemy cell next to your territory' needs rest: after a cell is used by it, that cell cannot take part again until 3 turn changes have passed."
+  },
+  "objectives": [
+   {
+    "id": "majority",
+    "kind": "condition",
+    "result": "win",
+    "when": {
+     "ge": [
+      {
+       "count": [
+        "$o",
+        "cells",
+        {
+         "eq": [
+          {
+           "attr": [
+            "$o",
+            "owner"
+           ]
+          },
+          "$p"
+         ]
+        }
+       ]
+      },
+      6
+     ]
+    }
+   }
+  ],
+  "params": {
+   "claim_cost": 3,
+   "seize_cost": 2,
+   "spread_at": 2
+  },
+  "players": {
+   "colors": [
+    "#c8442c",
+    "#2f6f8f"
+   ],
+   "names": [
+    "Red",
+    "Blue"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 5,
+     "max": 999
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n2"
+      },
+      {
+       "cell": "n3"
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n6"
+      },
+      {
+       "cell": "n7"
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "setup": [
+   {
+    "effects": [
+     {
+      "claim": {
+       "at": {
+        "nth": [
+         "cells",
+         0
+        ]
+       },
+       "owner": {
+        "player": 0
+       }
+      }
+     },
+     {
+      "claim": {
+       "at": {
+        "nth": [
+         "cells",
+         {
+          "sub": [
+           {
+            "count": [
+             "cells"
+            ]
+           },
+           1
+          ]
+         }
+        ]
+       },
+       "owner": {
+        "player": 1
+       }
+      }
+     }
+    ],
+    "id": "claim_starts"
+   }
+  ],
+  "topology": {
+   "directed": false,
+   "edges": [
+    [
+     "n0",
+     "n1"
+    ],
+    [
+     "n1",
+     "n2"
+    ],
+    [
+     "n2",
+     "n3"
+    ],
+    [
+     "n3",
+     "n4"
+    ],
+    [
+     "n4",
+     "n5"
+    ],
+    [
+     "n5",
+     "n6"
+    ],
+    [
+     "n6",
+     "n7"
+    ],
+    [
+     "n7",
+     "n8"
+    ],
+    [
+     "n8",
+     "n9"
+    ],
+    [
+     "n9",
+     "n0"
+    ],
+    [
+     "n0",
+     "n5"
+    ],
+    [
+     "n2",
+     "n7"
+    ]
+   ],
+   "kind": "graph",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "N0",
+     "x": 7.5,
+     "y": 4.0
+    },
+    {
+     "id": "n1",
+     "label": "N1",
+     "x": 6.83,
+     "y": 6.06
+    },
+    {
+     "id": "n2",
+     "label": "N2",
+     "x": 5.08,
+     "y": 7.33
+    },
+    {
+     "id": "n3",
+     "label": "N3",
+     "x": 2.92,
+     "y": 7.33
+    },
+    {
+     "id": "n4",
+     "label": "N4",
+     "x": 1.17,
+     "y": 6.06
+    },
+    {
+     "id": "n5",
+     "label": "N5",
+     "x": 0.5,
+     "y": 4.0
+    },
+    {
+     "id": "n6",
+     "label": "N6",
+     "x": 1.17,
+     "y": 1.94
+    },
+    {
+     "id": "n7",
+     "label": "N7",
+     "x": 2.92,
+     "y": 0.67
+    },
+    {
+     "id": "n8",
+     "label": "N8",
+     "x": 5.08,
+     "y": 0.67
+    },
+    {
+     "id": "n9",
+     "label": "N9",
+     "x": 6.83,
+     "y": 1.94
+    }
+   ]
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "add": [
+         1,
+         {
+          "div": [
+           {
+            "count": [
+             "$o",
+             "cells",
+             {
+              "eq": [
+               {
+                "attr": [
+                 "$o",
+                 "owner"
+                ]
+               },
+               "me"
+              ]
+             }
+            ]
+           },
+           2
+          ]
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "id": "income",
+    "on": "turn_start"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "claim": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$u",
+         "cells",
+         {
+          "and": [
+           {
+            "eq": [
+             {
+              "attr": [
+               "$u",
+               "owner"
+              ]
+             },
+             "none"
+            ]
+           },
+           {
+            "ge": [
+             {
+              "count": [
+               "$n",
+               {
+                "neighbors": [
+                 "$u"
+                ]
+               },
+               {
+                "eq": [
+                 {
+                  "attr": [
+                   "$n",
+                   "owner"
+                  ]
+                 },
+                 "me"
+                ]
+               }
+              ]
+             },
+             "#spread_at"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "spread",
+    "on": "turn_end"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "add_attr": {
+          "at": "$tk",
+          "attr": "ripe",
+          "value": 1
+         }
+        }
+       ],
+       "in": "cells",
+       "var": "$tk"
+      }
+     }
+    ],
+    "id": "tick_ripe",
+    "on": "turn_start"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "claim_paid",
+      "seize_plain"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "abandon"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "0b9b85959f346f386129471211951ea6cd1268e6588e48af8b76fc05c57ccfa4",
+ "rules_text": "Zanayweave is a game for two players. The board is a map of 10 sites joined by roads. N0 is joined to N1, N9, and N5. N1 is joined to N0 and N2. N2 is joined to N1, N3, and N7. N3 is joined to N2 and N4. N4 is joined to N3 and N5. N5 is joined to N4, N6, and N0. N6 is joined to N5 and N7. N7 is joined to N6, N8, and N2. N8 is joined to N7 and N9. N9 is joined to N8 and N0. Each site also tracks which player holds it and its rest (from 0 to 3).\nThe players are Red and Blue, in turn order. Red moves first. Red holds N0 at the start. Blue holds N9 at the start. Each player starts with 5 coin.\nA turn has two steps, played in order. First, in the main step, take one action (Claim paid or Seize plain). Last, in the economy step, take one action (Abandon) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nClaim paid (pay coin to claim an unclaimed site next to your territory): Choose a site, provided it is unowned and is such that the number of sites that are owned by you is 0 or at least one site next to it is owned by you. It costs 3 coin. Then claim the chosen site for yourself.\nSeize plain (seize an enemy site next to your territory): Choose a site, provided it is owned by your opponent and is such that at least one site next to it is owned by you and has a rest of at least 3. It costs 2 coin. Then claim the chosen site for yourself, then set the rest of the chosen site to 0.\nAbandon: Choose a site, provided it is owned by you. Then release the chosen site so that nobody holds it, then gain 1 coin.\n\nAutomatic effects:\nIncome: At the start of your turn, gain coin equal to 1 plus the number of sites that are owned by you divided by 2, rounded down.\nSpread: At the end of your turn, for each site that is unowned and is such that the number of sites next to it that are owned by you is at least 2: claim that site for yourself.\nTick ripe: At the start of your turn, for each site: increase the rest of that site by 1.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nMajority: a player wins as soon as the number of sites that are owned by them is at least 6.\nIf the game is still going when turn 70 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "mutation",
+  "operator": "add_temporal_delay",
+  "model_id": null,
+  "prompt": null,
+  "seed": 782879297,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    58,
+    20
+   ],
+   "draws": 2,
+   "n": 80,
+   "diff": 0.23750000000000004,
+   "lo": 0.6318104033557184,
+   "hi": 0.8214259851149064,
+   "score": 0.7375
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.7125,
+    "b": "random",
+    "hi": 0.8291409971740633,
+    "lo": 0.55861982231709,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.8,
+    "b": "greedy",
+    "hi": 0.8950001027456229,
+    "lo": 0.6524269365360051,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8950001027456229,
+    "lo": 0.6524269365360051,
+    "n": 40,
+    "score_vs_ref": 0.8
+   },
+   {
+    "budget": 64,
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40,
+    "score_vs_ref": 0.875
+   },
+   {
+    "budget": 160,
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40,
+    "score_vs_ref": 0.975
+   }
+  ],
+  "length_hist": [
+   [
+    14,
+    20
+   ],
+   [
+    21,
+    8
+   ],
+   [
+    28,
+    6
+   ],
+   [
+    35,
+    2
+   ],
+   [
+    42,
+    2
+   ],
+   [
+    140,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 9,
+   "mean": 3.6903914590747333
+  },
+  "termination_rate": 0.95,
+  "draw_rate": 0.05,
+  "cycle_rate": 0.0,
+  "opening_entropy": 1.0219280948873624,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.74 (95% interval 0.63–0.82) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 98% of 40 games against 8 playouts (95% interval 87%–100%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.70 against 64 playouts over 40 games (95% interval 0.55–0.82); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.80 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "17% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.23."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 3.7 legal actions (maximum 9); 5% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 28.1 plies on average (range 14–140)."
+   },
+   {
+    "kind": "ok",
+    "text": "5% of strong self-play games are draws; 95% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "4 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 96% of 400 games by a rule, with a draw rate of 4%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 49.8 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.71 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "12428634504598287730",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim_paid:n5",
+    "abandon:n0",
+    "claim_paid:n0",
+    "pass",
+    "seize_plain:n0",
+    "pass",
+    "claim_paid:n8",
+    "pass",
+    "seize_plain:n9",
+    "abandon:n0",
+    "pass",
+    "pass",
+    "seize_plain:n8",
+    "pass",
+    "claim_paid:n3",
+    "pass",
+    "claim_paid:n1",
+    "abandon:n9",
+    "pass",
+    "abandon:n3",
+    "claim_paid:n6"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "majority",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "12428634504598287730",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim_paid:n5",
+    "abandon:n0",
+    "claim_paid:n0",
+    "pass",
+    "seize_plain:n0",
+    "pass",
+    "claim_paid:n8",
+    "pass",
+    "seize_plain:n9",
+    "abandon:n0",
+    "pass",
+    "pass",
+    "seize_plain:n8",
+    "pass",
+    "claim_paid:n3",
+    "pass",
+    "claim_paid:n1",
+    "abandon:n9",
+    "pass",
+    "abandon:n3",
+    "claim_paid:n6"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "majority",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "881535576183477734",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "seize_plain:n9",
+    "pass",
+    "claim_paid:n4",
+    "pass",
+    "claim_paid:n1",
+    "pass",
+    "claim_paid:n5",
+    "pass",
+    "seize_plain:n5",
+    "pass",
+    "pass",
+    "pass",
+    "claim_paid:n6",
+    "abandon:n5",
+    "seize_plain:n5",
+    "pass",
+    "claim_paid:n7",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "majority",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_4c7d98f13f"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "add",
+    "path": "/actions/1/effects/1",
+    "after": {
+     "set_attr": {
+      "at": "$at",
+      "attr": "ripe",
+      "value": 0
+     }
+    }
+   },
+   {
+    "op": "add",
+    "path": "/actions/1/params/0/where/and/0/and",
+    "after": [
+     {
+      "eq": [
+       {
+        "attr": [
+         "$at",
+         "owner"
+        ]
+       },
+       "opponent"
+      ]
+     },
+     {
+      "any": [
+       "$n",
+       {
+        "neighbors": [
+         "$at"
+        ]
+       },
+       {
+        "eq": [
+         {
+          "attr": [
+           "$n",
+           "owner"
+          ]
+         },
+         "me"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "op": "remove",
+    "path": "/actions/1/params/0/where/and/0/eq",
+    "before": [
+     {
+      "attr": [
+       "$at",
+       "owner"
+      ]
+     },
+     "opponent"
+    ]
+   },
+   {
+    "op": "remove",
+    "path": "/actions/1/params/0/where/and/1/any",
+    "before": [
+     "$n",
+     {
+      "neighbors": [
+       "$at"
+      ]
+     },
+     {
+      "eq": [
+       {
+        "attr": [
+         "$n",
+         "owner"
+        ]
+       },
+       "me"
+      ]
+     }
+    ]
+   },
+   {
+    "op": "add",
+    "path": "/actions/1/params/0/where/and/1/ge",
+    "after": [
+     {
+      "attr": [
+       "$at",
+       "ripe"
+      ]
+     },
+     3
+    ]
+   },
+   {
+    "op": "add",
+    "path": "/cell_attrs/ripe",
+    "after": {
+     "display": {
+      "kind": "bar",
+      "label": "Rest"
+     },
+     "initial": 3,
+     "max": 3,
+     "min": 0
+    }
+   },
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a ring of ten junctions joined by roads, with two shortcuts across the middle. Your turn has 2 steps in order: a main action, then an optional economy action. Each player starts with 5 coin and holds one cell. At the start of your turn you collect 1 coin plus 1 coin for every 2 cells you hold. On your turn, pay 3 coin to claim an unclaimed cell next to a cell you hold. Instead of claiming you may pay 2 coin to seize an enemy cell next to one of yours. Once per turn you may abandon one of your cells, releasing it and gaining 1 coin. At the end of your turn, every unclaimed cell with at least 2 of your cells around it becomes yours. You win when you hold at least 6 cells. If nobody has won when the turn limit is reached, the game is drawn.",
+    "after": "The board is a ring of ten junctions joined by roads, with two shortcuts across the middle. Your turn has 2 steps in order: a main action, then an optional economy action. Each player starts with 5 coin and holds one cell. At the start of your turn you collect 1 coin plus 1 coin for every 2 cells you hold. On your turn, pay 3 coin to claim an unclaimed cell next to a cell you hold. Instead of claiming you may pay 2 coin to seize an enemy cell next to one of yours. Once per turn you may abandon one of your cells, releasing it and gaining 1 coin. At the end of your turn, every unclaimed cell with at least 2 of your cells around it becomes yours. You win when you hold at least 6 cells. If nobody has won when the turn limit is reached, the game is drawn. Rule change: 'Seize an enemy cell next to your territory' needs rest: after a cell is used by it, that cell cannot take part again until 3 turn changes have passed."
+   },
+   {
+    "op": "add",
+    "path": "/triggers/2",
+    "after": {
+     "effects": [
+      {
+       "for_each": {
+        "do": [
+         {
+          "add_attr": {
+           "at": "$tk",
+           "attr": "ripe",
+           "value": 1
+          }
+         }
+        ],
+        "in": "cells",
+        "var": "$tk"
+       }
+      }
+     ],
+     "id": "tick_ripe",
+     "on": "turn_start"
+    }
+   }
+  ]
+ }
+}
