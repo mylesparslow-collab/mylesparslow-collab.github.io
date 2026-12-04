@@ -648,6 +648,7 @@ def ask_html(r, it):
     else:
         subj, lead, body, cta = ('About ' + name, 'Questions about %s?' % it['title'],
                                  'Happy to talk through how it was made and which AI did which part.', 'Email me')
+    body = it.get('ask_body') or body
     href = 'mailto:%s?subject=%s' % (contact_mail(), quote(subj))
     return ('<aside class="bal bal--me ask" aria-label="Contact about %s"><p class="bal__h"><span class="ini ini--myles" aria-hidden="true">M</span><b>Comment from Myles</b></p>'
             '<p class="ask__t"><b>%s</b> %s</p>'

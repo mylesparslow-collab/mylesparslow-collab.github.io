@@ -1,0 +1,913 @@
+{
+ "card": {
+  "id": "g_afb0115260",
+  "name": "The Hallow Vane",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "race",
+   "capture",
+   "square-grid",
+   "classic"
+  ],
+  "players": 2,
+  "summary": "Played on a 6 by 6 grid of squares; a player wins as soon as one of their pawns stands on the top row for South and the bottom row for North.",
+  "generation": 4,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "ref-breakthrough-6"
+  ],
+  "avg_length": 24.35,
+  "metrics": {
+   "balance": {
+    "value": 0.7,
+    "lo": 0.5090910106974695,
+    "hi": 0.9183998670238467,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.7678571428571428,
+    "lo": 0.5837953157751459,
+    "hi": 0.9035043388574973,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 1.0,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.15015974440894564,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5307606349060418
+   },
+   "replayability": {
+    "value": 0.6659847956919891,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 613,
+  "thumb_ply": 10
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "from": "$from",
+       "to": "$to"
+      }
+     },
+     {
+      "set_attr": {
+       "at": "$to",
+       "attr": "ripe",
+       "value": 0
+      }
+     }
+    ],
+    "id": "advance",
+    "label": "Step straight ahead",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell",
+      "where": {
+       "ge": [
+        {
+         "attr": [
+          "$from",
+          "ripe"
+         ]
+        },
+        4
+       ]
+      }
+     },
+     {
+      "in": {
+       "set": [
+        {
+         "offset": [
+          "$from",
+          0,
+          {
+           "by_player": [
+            "me",
+            [
+             1,
+             -1
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "diagonal",
+    "label": "Step diagonally ahead (may capture)",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "set": [
+        {
+         "offset": [
+          "$from",
+          -1,
+          {
+           "by_player": [
+            "me",
+            [
+             1,
+             -1
+            ]
+           ]
+          }
+         ]
+        },
+        {
+         "offset": [
+          "$from",
+          1,
+          {
+           "by_player": [
+            "me",
+            [
+             1,
+             -1
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "not": [
+        {
+         "friendly": [
+          "$to"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "cell_attrs": {
+   "ripe": {
+    "display": {
+     "kind": "bar",
+     "label": "Rest"
+    },
+    "initial": 4,
+    "max": 4,
+    "min": 0
+   }
+  },
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 200
+  },
+  "meta": {
+   "description": "Dan Troyka's Breakthrough on a 6x6 board: two rows of pawns race to the far edge, capturing diagonally.",
+   "family": [
+    "race",
+    "capture",
+    "square-grid",
+    "classic"
+   ],
+   "id": "g_afb0115260",
+   "name": "The Hallow Vane",
+   "players": 2,
+   "rules_text": "Each player starts with 12 pawns filling their two nearest rows. South moves first. On your turn move one pawn one step forward: straight ahead onto an empty square, or diagonally ahead onto an empty square or onto an enemy pawn, which is captured and removed. Pawns never move sideways or backwards, and a straight move cannot capture. You win at once when one of your pawns reaches the far row. You also win if your opponent has no pawns left or cannot move. Rule change: 'Step straight ahead' needs rest: after a cell is used by it, that cell cannot take part again until 4 turn changes have passed."
+  },
+  "objectives": [
+   {
+    "id": "breakthrough",
+    "kind": "reach",
+    "piece": "pawn",
+    "regions": [
+     "north_edge",
+     "south_edge"
+    ],
+    "result": "win"
+   },
+   {
+    "id": "wiped_out",
+    "kind": "eliminate",
+    "result": "lose"
+   }
+  ],
+  "pieces": {
+   "pawn": {
+    "glyphs": [
+     "S",
+     "n"
+    ],
+    "label": "Pawn"
+   }
+  },
+  "players": {
+   "colors": [
+    "#d9b26a",
+    "#5b7f95"
+   ],
+   "names": [
+    "South",
+    "North"
+   ],
+   "zones": {
+    "captured": {
+     "display": {
+      "kind": "number",
+      "label": "Captured"
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "south_home"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "gt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "north_home"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        5
+       ]
+      }
+     ]
+    },
+    "id": "north_edge"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "south_edge"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "pawn"
+         }
+        }
+       ],
+       "in": "@south_home",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "south_pawns"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "pawn"
+         }
+        }
+       ],
+       "in": "@north_home",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "north_pawns"
+   }
+  ],
+  "topology": {
+   "adjacency": 8,
+   "height": 6,
+   "kind": "square",
+   "width": 6
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "add_attr": {
+          "at": "$tk",
+          "attr": "ripe",
+          "value": 1
+         }
+        }
+       ],
+       "in": "cells",
+       "var": "$tk"
+      }
+     }
+    ],
+    "id": "tick_ripe",
+    "on": "turn_start"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "advance",
+      "diagonal"
+     ],
+     "id": "move",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "ff5d179640e5aa8836699d3a678d84e201b4774dd74f888f123db12611079799",
+ "rules_text": "The Hallow Vane is a game for two players. The board is a 6 by 6 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their eight surrounding squares, diagonals included. Each cell also tracks its rest (from 0 to 4). The north edge region is the top row. The south edge region is the bottom row.\nThe players are South and North, in turn order. South moves first. The game uses one kind of piece, the pawn. Each player starts with 12 pawns. South's pawns fill the bottom two rows. North's pawns fill the top two rows. Each player has a captured pile, empty at the start.\nOn your turn you take one action (Advance or Diagonal). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nAdvance (step straight ahead): Choose a starting cell: one of your pieces, provided it has a rest of at least 4. Choose a destination: the cell straight ahead of the starting cell, provided it is empty. Then move the piece on the starting cell to the destination, destroying any piece already there, then set the rest of the destination to 0.\nDiagonal (step diagonally ahead, may capture): Choose a starting cell: one of your pieces. Choose a destination: one of the two cells diagonally ahead of the starting cell, provided it does not hold one of your pieces. Then move the piece on the starting cell to the destination, capturing any piece already there (it goes to your captured pile).\n\nAutomatic effects:\nTick ripe: At the start of your turn, for each cell: increase the rest of that cell by 1.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nBreakthrough: a player wins as soon as one of their pawns stands on the top row for South and the bottom row for North.\nWiped out: a player loses as soon as they have no pieces left on the board.\nIf the game is still going when turn 200 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "mutation",
+  "operator": "add_temporal_delay",
+  "model_id": null,
+  "prompt": null,
+  "seed": 781642669,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    52,
+    28
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.15000000000000002,
+   "lo": 0.5408000664880767,
+   "hi": 0.7454544946512652,
+   "score": 0.65
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.075,
+    "b": "greedy",
+    "hi": 0.19864233524310537,
+    "lo": 0.025836025774588198,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8950001027456229,
+    "lo": 0.6524269365360051,
+    "n": 40,
+    "score_vs_ref": 0.8
+   },
+   {
+    "budget": 64,
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40,
+    "score_vs_ref": 0.875
+   },
+   {
+    "budget": 160,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   }
+  ],
+  "length_hist": [
+   [
+    12,
+    6
+   ],
+   [
+    15,
+    2
+   ],
+   [
+    18,
+    4
+   ],
+   [
+    21,
+    10
+   ],
+   [
+    24,
+    8
+   ],
+   [
+    30,
+    2
+   ],
+   [
+    33,
+    4
+   ],
+   [
+    36,
+    2
+   ],
+   [
+    45,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 24,
+   "mean": 16.20328542094456
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.221928094887363,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.65 (95% interval 0.54–0.75) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 100% of 40 games against 8 playouts (95% interval 91%–100%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.57 against 64 playouts over 40 games (95% interval 0.42–0.71); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.07 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "25% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.72."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 16.2 legal actions (maximum 24); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 24.4 plies on average (range 13–45)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "19 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 36.9 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 1.00 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "15207657472365904373",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "diagonal:a2,b3",
+    "advance:b5,b4",
+    "advance:e2,e3",
+    "advance:b6,b5",
+    "diagonal:c2,d3",
+    "advance:f5,f4",
+    "diagonal:b3,a4",
+    "advance:c5,c4",
+    "advance:e3,e4",
+    "diagonal:e6,f5",
+    "diagonal:b2,a3",
+    "advance:d5,d4",
+    "advance:f2,f3",
+    "diagonal:c4,d3",
+    "diagonal:f1,e2",
+    "advance:b4,b3",
+    "advance:a1,a2",
+    "diagonal:d4,e3",
+    "diagonal:e4,d5",
+    "diagonal:e3,f2",
+    "diagonal:d5,e6"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 11
+     },
+     {
+      "result": "loss",
+      "score": 12
+     }
+    ],
+    "reason": "breakthrough",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "15207657472365904373",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "diagonal:a2,b3",
+    "advance:b5,b4",
+    "advance:e2,e3",
+    "advance:b6,b5",
+    "diagonal:c2,d3",
+    "advance:f5,f4",
+    "diagonal:b3,a4",
+    "advance:c5,c4",
+    "advance:e3,e4",
+    "diagonal:e6,f5",
+    "diagonal:b2,a3",
+    "advance:d5,d4",
+    "advance:f2,f3",
+    "diagonal:c4,d3",
+    "diagonal:f1,e2",
+    "advance:b4,b3",
+    "advance:a1,a2",
+    "diagonal:d4,e3",
+    "diagonal:e4,d5",
+    "diagonal:e3,f2",
+    "diagonal:d5,e6"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 11
+     },
+     {
+      "result": "loss",
+      "score": 12
+     }
+    ],
+    "reason": "breakthrough",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "5110991934565175640",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "diagonal:d2,e3",
+    "diagonal:d5,e4",
+    "diagonal:b2,a3",
+    "diagonal:e4,f3",
+    "diagonal:e1,d2",
+    "advance:e5,e4",
+    "advance:a3,a4",
+    "advance:d6,d5",
+    "diagonal:e3,d4",
+    "diagonal:f3,e2",
+    "diagonal:f1,e2",
+    "diagonal:b5,c4",
+    "diagonal:a1,b2",
+    "diagonal:c4,b3",
+    "diagonal:d4,e5",
+    "diagonal:c6,b5",
+    "diagonal:e2,d3",
+    "diagonal:f6,e5",
+    "diagonal:d1,e2",
+    "diagonal:b3,c2",
+    "diagonal:b1,c2",
+    "diagonal:e5,d4",
+    "advance:c2,c3",
+    "diagonal:d4,c3",
+    "diagonal:d2,c3",
+    "diagonal:b5,a4",
+    "advance:d3,d4",
+    "advance:e4,e3",
+    "advance:c1,c2",
+    "diagonal:e3,d2",
+    "diagonal:d4,e5",
+    "diagonal:d2,c1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 7
+     },
+     {
+      "result": "win",
+      "score": 9
+     }
+    ],
+    "reason": "breakthrough",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "ref-breakthrough-6"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "add",
+    "path": "/actions/0/effects/1",
+    "after": {
+     "set_attr": {
+      "at": "$to",
+      "attr": "ripe",
+      "value": 0
+     }
+    }
+   },
+   {
+    "op": "add",
+    "path": "/actions/0/params/0/where",
+    "after": {
+     "ge": [
+      {
+       "attr": [
+        "$from",
+        "ripe"
+       ]
+      },
+      4
+     ]
+    }
+   },
+   {
+    "op": "add",
+    "path": "/cell_attrs",
+    "after": {
+     "ripe": {
+      "display": {
+       "kind": "bar",
+       "label": "Rest"
+      },
+      "initial": 4,
+      "max": 4,
+      "min": 0
+     }
+    }
+   },
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "Each player starts with 12 pawns filling their two nearest rows. South moves first. On your turn move one pawn one step forward: straight ahead onto an empty square, or diagonally ahead onto an empty square or onto an enemy pawn, which is captured and removed. Pawns never move sideways or backwards, and a straight move cannot capture. You win at once when one of your pawns reaches the far row. You also win if your opponent has no pawns left or cannot move.",
+    "after": "Each player starts with 12 pawns filling their two nearest rows. South moves first. On your turn move one pawn one step forward: straight ahead onto an empty square, or diagonally ahead onto an empty square or onto an enemy pawn, which is captured and removed. Pawns never move sideways or backwards, and a straight move cannot capture. You win at once when one of your pawns reaches the far row. You also win if your opponent has no pawns left or cannot move. Rule change: 'Step straight ahead' needs rest: after a cell is used by it, that cell cannot take part again until 4 turn changes have passed."
+   },
+   {
+    "op": "add",
+    "path": "/triggers",
+    "after": [
+     {
+      "effects": [
+       {
+        "for_each": {
+         "do": [
+          {
+           "add_attr": {
+            "at": "$tk",
+            "attr": "ripe",
+            "value": 1
+           }
+          }
+         ],
+         "in": "cells",
+         "var": "$tk"
+        }
+       }
+      ],
+      "id": "tick_ripe",
+      "on": "turn_start"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,847 @@
+{
+ "card": {
+  "id": "g_bf35c1b19b",
+  "name": "Thalucrest",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "graph"
+  ],
+  "players": 2,
+  "summary": "Played on a map of 10 sites joined by roads; a player wins as soon as the number of walkers in their captured pile is at least 8.",
+  "generation": 12,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 9.1,
+  "metrics": {
+   "balance": {
+    "value": 0.32499999999999996,
+    "lo": 0.19499638805900732,
+    "hi": 0.5168580868139538,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.7232142857142856,
+    "lo": 0.5129513687318947,
+    "hi": 0.8772466106741355,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.8209706959706959,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.4267131979695431,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5166626982309379
+   },
+   "replayability": {
+    "value": 0.36690811464489237,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 266,
+  "thumb_ply": 4
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "strike",
+    "label": "Step to an adjacent cell, capturing an enemy there",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "not": [
+        {
+         "friendly": [
+          "$to"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Synthesised movement game from primitive fragments: topo_graph_wheel10, piece_walker, setup_rows_walker, act_strike, trig_flip_adjacent, trig_surround, cap_captures, obj_capture_goal.",
+   "family": [
+    "movement",
+    "graph"
+   ],
+   "id": "g_bf35c1b19b",
+   "name": "Thalucrest",
+   "players": 2,
+   "rules_text": "The board is a wheel: a ring of nine junctions and a hub joined to all of them. Each player starts with walkers filling the cells nearest their own side. On your turn, move one of your walkers to an adjacent cell that is empty or holds an enemy walker, which is captured. After each action, every enemy piece with at least 3 of your pieces around it changes sides and becomes yours. After each action, every enemy piece with at least 3 of your pieces around it is removed. The first player to capture 8 enemy walkers wins. If nobody has won when the turn limit is reached, the player who has captured more walkers wins (score: captures)."
+  },
+  "objectives": [
+   {
+    "id": "capture_goal",
+    "kind": "condition",
+    "result": "win",
+    "when": {
+     "ge": [
+      {
+       "zone": [
+        "$p",
+        "captured",
+        "walker"
+       ]
+      },
+      8
+     ]
+    }
+   }
+  ],
+  "params": {
+   "flip_at": 3,
+   "surround_at": 3
+  },
+  "pieces": {
+   "walker": {
+    "glyphs": [
+     "W",
+     "w"
+    ],
+    "label": "Walker"
+   }
+  },
+  "players": {
+   "colors": [
+    "#c8442c",
+    "#2f6f8f"
+   ],
+   "names": [
+    "Red",
+    "Blue"
+   ],
+   "zones": {
+    "captured": {
+     "display": {
+      "kind": "number",
+      "label": "Captured"
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n2"
+      },
+      {
+       "cell": "n3"
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n6"
+      },
+      {
+       "cell": "n7"
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "zone": [
+    "$p",
+    "captured",
+    "walker"
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "directed": false,
+   "edges": [
+    [
+     "n0",
+     "n1"
+    ],
+    [
+     "n1",
+     "n2"
+    ],
+    [
+     "n2",
+     "n3"
+    ],
+    [
+     "n3",
+     "n4"
+    ],
+    [
+     "n4",
+     "n5"
+    ],
+    [
+     "n5",
+     "n6"
+    ],
+    [
+     "n6",
+     "n7"
+    ],
+    [
+     "n7",
+     "n8"
+    ],
+    [
+     "n8",
+     "n0"
+    ],
+    [
+     "n0",
+     "n9"
+    ],
+    [
+     "n1",
+     "n9"
+    ],
+    [
+     "n2",
+     "n9"
+    ],
+    [
+     "n3",
+     "n9"
+    ],
+    [
+     "n4",
+     "n9"
+    ],
+    [
+     "n5",
+     "n9"
+    ],
+    [
+     "n6",
+     "n9"
+    ],
+    [
+     "n7",
+     "n9"
+    ],
+    [
+     "n8",
+     "n9"
+    ]
+   ],
+   "kind": "graph",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "N0",
+     "x": 7.5,
+     "y": 4.0
+    },
+    {
+     "id": "n1",
+     "label": "N1",
+     "x": 6.83,
+     "y": 6.06
+    },
+    {
+     "id": "n2",
+     "label": "N2",
+     "x": 5.08,
+     "y": 7.33
+    },
+    {
+     "id": "n3",
+     "label": "N3",
+     "x": 2.92,
+     "y": 7.33
+    },
+    {
+     "id": "n4",
+     "label": "N4",
+     "x": 1.17,
+     "y": 6.06
+    },
+    {
+     "id": "n5",
+     "label": "N5",
+     "x": 0.5,
+     "y": 4.0
+    },
+    {
+     "id": "n6",
+     "label": "N6",
+     "x": 1.17,
+     "y": 1.94
+    },
+    {
+     "id": "n7",
+     "label": "N7",
+     "x": 2.92,
+     "y": 0.67
+    },
+    {
+     "id": "n8",
+     "label": "N8",
+     "x": 5.08,
+     "y": 0.67
+    },
+    {
+     "id": "n9",
+     "label": "N9",
+     "x": 6.83,
+     "y": 1.94
+    }
+   ]
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "transform": {
+          "at": "$c",
+          "owner": "me"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#flip_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "flip_adjacent",
+    "on": "after_action"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "remove": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#surround_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "surround",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "strike"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "3beae5ebf071f4c61c1671d38f24596616a58bb627e0e6e6957bfc95fb936ab0",
+ "rules_text": "Thalucrest is a game for two players. The board is a map of 10 sites joined by roads. N0 is joined to N1, N8, and N9. N1 is joined to N0, N2, and N9. N2 is joined to N1, N3, and N9. N3 is joined to N2, N4, and N9. N4 is joined to N3, N5, and N9. N5 is joined to N4, N6, and N9. N6 is joined to N5, N7, and N9. N7 is joined to N6, N8, and N9. N8 is joined to N7, N0, and N9. N9 is joined to N0, N1, N2, N3, N4, N5, N6, N7, and N8.\nThe players are Red and Blue, in turn order. Red moves first. The game uses one kind of piece, the walker. Each player starts with 2 walkers. Red's walkers start among N0 and N1. Blue's walkers start among N8 and N9. Each player has a captured pile, empty at the start.\nOn your turn you take one action (Strike). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nStrike (step to an adjacent site, capturing an enemy there): Choose a starting site: one of your walkers. Choose a destination: one of the sites next to the starting site, provided it does not hold one of your pieces. Then move the piece on the starting site to the destination, capturing any piece already there (it goes to your captured pile).\n\nAutomatic effects:\nFlip adjacent: After you take any action, for each piece of your opponent's that is such that the number of sites next to it that hold one of your pieces is at least 3: give the piece on that site to you.\nSurround: After you take any action, for each piece of your opponent's that is such that the number of sites next to it that hold one of your pieces is at least 3: remove the piece on that site.\nEach player's score is the number of walkers in their captured pile.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCapture goal: a player wins as soon as the number of walkers in their captured pile is at least 8.\nIf the game is still going when turn 100 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 503793563,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    66,
+    12
+   ],
+   "draws": 2,
+   "n": 80,
+   "diff": 0.3375,
+   "lo": 0.7415709565930231,
+   "hi": 0.9025018059704963,
+   "score": 0.8375
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.85,
+    "b": "random",
+    "hi": 0.9293881228267964,
+    "lo": 0.709276756335103,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "greedy",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8389198375233266,
+    "lo": 0.5716504419378944,
+    "n": 40,
+    "score_vs_ref": 0.725
+   },
+   {
+    "budget": 64,
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40,
+    "score_vs_ref": 0.875
+   },
+   {
+    "budget": 160,
+    "hi": 0.9861793326138516,
+    "lo": 0.8349612263085903,
+    "n": 40,
+    "score_vs_ref": 0.95
+   }
+  ],
+  "length_hist": [
+   [
+    0,
+    36
+   ],
+   [
+    10,
+    2
+   ],
+   [
+    100,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 10,
+   "mean": 3.620879120879121
+  },
+  "termination_rate": 0.95,
+  "draw_rate": 0.05,
+  "cycle_rate": 0.05,
+  "opening_entropy": 1.9609640474436811,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.84 (95% interval 0.74–0.90) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 95% of 40 games against 8 playouts (95% interval 83%–99%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.54 against 64 playouts over 40 games (95% interval 0.39–0.68); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.50 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "67% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.54."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 3.6 legal actions (maximum 10); 10% of decisions are forced."
+   },
+   {
+    "kind": "warning",
+    "text": "Strong self-play games last 9.1 plies on average (range 4–100)."
+   },
+   {
+    "kind": "ok",
+    "text": "5% of strong self-play games are draws; 95% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "5% of strong self-play games repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "5 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 32.9 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.85 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "5367482699928571203",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike:n1,n9",
+    "strike:n8,n0",
+    "strike:n9,n0",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 2
+     },
+     {
+      "result": "loss",
+      "score": 1
+     }
+    ],
+    "reason": "no_moves",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "5367482699928571203",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike:n1,n9",
+    "strike:n8,n0",
+    "strike:n9,n0",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 2
+     },
+     {
+      "result": "loss",
+      "score": 1
+     }
+    ],
+    "reason": "no_moves",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "16419971920679777717",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike:n0,n9",
+    "strike:n8,n0",
+    "strike:n1,n0",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 2
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "no_moves",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

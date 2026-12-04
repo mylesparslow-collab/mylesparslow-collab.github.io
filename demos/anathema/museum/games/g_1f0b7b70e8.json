@@ -1,0 +1,990 @@
+{
+ "card": {
+  "id": "g_1f0b7b70e8",
+  "name": "The Hallow Lom",
+  "status": "CURATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "hex-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 37 cells; a player wins as soon as they have at least 30 coin.",
+  "generation": 2,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_8146bc420c"
+  ],
+  "avg_length": 59.6,
+  "metrics": {
+   "balance": {
+    "value": 0.7,
+    "lo": 0.5090910106974695,
+    "hi": 0.9183998670238467,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.9107142857142858,
+    "lo": 0.6730589104729315,
+    "hi": 1.0,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.75,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.33535007275887996,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.6320163011870907
+   },
+   "replayability": {
+    "value": 0.47118883670770306,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 120,
+  "thumb_ply": 24
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "if": {
+       "cond": {
+        "enemy": [
+         "$to"
+        ]
+       },
+       "then": [
+        {
+         "add_res": {
+          "player": {
+           "owner": [
+            "$to"
+           ]
+          },
+          "res": "solace",
+          "value": 1
+         }
+        }
+       ]
+      }
+     },
+     {
+      "move": {
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "step",
+    "label": "Step to an adjacent empty cell",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": "#work_gain"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Synthesised movement game from primitive fragments: topo_hex_r3, piece_walker, setup_rows_walker, act_step, act_work, trig_surround, cap_pieces, obj_coin_goal.",
+   "family": [
+    "movement",
+    "hex-grid"
+   ],
+   "id": "g_1f0b7b70e8",
+   "name": "The Hallow Lom",
+   "players": 2,
+   "rules_text": "The board is a hexagon of 37 cells, 3 steps from centre to edge; every cell touches up to six others. Each player starts with walkers filling the cells nearest their own side. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, move one of your walkers to an adjacent empty cell. Once per turn you may work to gain 2 coin. After each action, every enemy piece with at least 3 of your pieces around it is removed. The first player to hold 30 coin wins. If nobody has won when the turn limit is reached, the player with more pieces on the board wins (score: pieces on the board). Rule change: inverted incentive: whenever one of your pieces or cells is taken by your opponent you gain 1 solace, and the first player with 4 solace wins."
+  },
+  "objectives": [
+   {
+    "id": "coin_goal",
+    "kind": "resource_threshold",
+    "resource": "coin",
+    "result": "win",
+    "threshold": "#coin_goal"
+   },
+   {
+    "id": "solace_goal",
+    "kind": "resource_threshold",
+    "resource": "solace",
+    "result": "win",
+    "threshold": 4
+   }
+  ],
+  "params": {
+   "coin_goal": 30,
+   "surround_at": 3,
+   "work_gain": 2
+  },
+  "pieces": {
+   "walker": {
+    "glyphs": [
+     "W",
+     "w"
+    ],
+    "label": "Walker"
+   }
+  },
+  "players": {
+   "colors": [
+    "#b84a62",
+    "#5b6770"
+   ],
+   "names": [
+    "Rose",
+    "Iron"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 3,
+     "max": 999
+    },
+    "solace": {
+     "display": {
+      "kind": "number",
+      "label": "Solace"
+     },
+     "initial": 0,
+     "max": 99
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "le": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "kind": "hex",
+   "radius": 3
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "remove": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#surround_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "surround",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "step"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "work"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "d565657ba2760014ab47e04a4df7930ef8209db4d9e9b652cc601afdea401bb7",
+ "rules_text": "The Hallow Lom is a game for two players. The board is a hexagon of 37 cells, 7 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so d4 is the centre.\nThe players are Rose and Iron, in turn order. Rose moves first. The game uses one kind of piece, the walker. Each player starts with 9 walkers. Rose's walkers start spread over the board. Iron's walkers start spread over the board. Each player starts with 3 coin and 0 solace.\nA turn has two steps, played in order. First, in the main step, take one action (Step). Last, in the economy step, take one action (Work) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nStep (step to an adjacent empty cell): Choose a starting cell: one of your walkers. Choose a destination: one of the cells next to the starting cell, provided it is empty. Then if the destination holds an enemy piece, the owner of the destination gains 1 solace, then move the piece on the starting cell to the destination, destroying any piece already there.\nWork (work for coin): Gain 2 coin.\n\nAutomatic effects:\nSurround: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 3: remove the piece on that cell.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCoin goal: a player wins as soon as they have at least 30 coin.\nSolace goal: a player wins as soon as they have at least 4 solace.\nIf the game is still going when turn 100 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "inversion",
+  "operator": "objective_inversion",
+  "model_id": null,
+  "prompt": null,
+  "seed": 144061094,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    52,
+    28
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.15000000000000002,
+   "lo": 0.5408000664880767,
+   "hi": 0.7454544946512652,
+   "score": 0.65
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.05,
+    "b": "greedy",
+    "hi": 0.16503877369140957,
+    "lo": 0.013820667386148358,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8950001027456229,
+    "lo": 0.6524269365360051,
+    "n": 40,
+    "score_vs_ref": 0.8
+   },
+   {
+    "budget": 64,
+    "hi": 0.9293881228267964,
+    "lo": 0.709276756335103,
+    "n": 40,
+    "score_vs_ref": 0.85
+   },
+   {
+    "budget": 160,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   }
+  ],
+  "length_hist": [
+   [
+    52,
+    8
+   ],
+   [
+    56,
+    12
+   ],
+   [
+    60,
+    10
+   ],
+   [
+    64,
+    8
+   ],
+   [
+    68,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 32,
+   "mean": 10.740771812080537
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 3.2037016960573483,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.65 (95% interval 0.54–0.75) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 100% of 40 games against 8 playouts (95% interval 91%–100%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.78 against 64 playouts over 40 games (95% interval 0.62–0.88); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.05 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "17% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.44."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 10.7 legal actions (maximum 32); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 59.6 plies on average (range 54–68)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "11 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 36.4 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 1.00 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6022406189392338489",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:c2,c3",
+    "work",
+    "step:b6,c5",
+    "work",
+    "step:c3,c4",
+    "work",
+    "step:a6,b5",
+    "work",
+    "step:c4,d4",
+    "pass",
+    "step:b5,b6",
+    "work",
+    "step:d4,d5",
+    "work",
+    "step:c5,c4",
+    "pass",
+    "step:d5,e5",
+    "work",
+    "step:e6,f5",
+    "work",
+    "step:e2,d3",
+    "work",
+    "step:f5,e6",
+    "work",
+    "step:f2,e3",
+    "work",
+    "step:b6,c5",
+    "work",
+    "step:e3,f3",
+    "work",
+    "step:c4,b4",
+    "work",
+    "step:e5,e4",
+    "work",
+    "step:c5,c4",
+    "work",
+    "step:d3,d4",
+    "work",
+    "step:c6,d5",
+    "work",
+    "step:e4,e3",
+    "work",
+    "step:b4,a4",
+    "work",
+    "step:e1,e2",
+    "work",
+    "step:d5,c5",
+    "work",
+    "step:f3,e4",
+    "work",
+    "step:b7,b6",
+    "work",
+    "step:g2,g3",
+    "work",
+    "step:b6,b7",
+    "work",
+    "step:g3,g4",
+    "work"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 9
+     },
+     {
+      "result": "loss",
+      "score": 9
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6022406189392338489",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:c2,c3",
+    "work",
+    "step:b6,c5",
+    "work",
+    "step:c3,c4",
+    "work",
+    "step:a6,b5",
+    "work",
+    "step:c4,d4",
+    "pass",
+    "step:b5,b6",
+    "work",
+    "step:d4,d5",
+    "work",
+    "step:c5,c4",
+    "pass",
+    "step:d5,e5",
+    "work",
+    "step:e6,f5",
+    "work",
+    "step:e2,d3",
+    "work",
+    "step:f5,e6",
+    "work",
+    "step:f2,e3",
+    "work",
+    "step:b6,c5",
+    "work",
+    "step:e3,f3",
+    "work",
+    "step:c4,b4",
+    "work",
+    "step:e5,e4",
+    "work",
+    "step:c5,c4",
+    "work",
+    "step:d3,d4",
+    "work",
+    "step:c6,d5",
+    "work",
+    "step:e4,e3",
+    "work",
+    "step:b4,a4",
+    "work",
+    "step:e1,e2",
+    "work",
+    "step:d5,c5",
+    "work",
+    "step:f3,e4",
+    "work",
+    "step:b7,b6",
+    "work",
+    "step:g2,g3",
+    "work",
+    "step:b6,b7",
+    "work",
+    "step:g3,g4",
+    "work"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 9
+     },
+     {
+      "result": "loss",
+      "score": 9
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8222234385418245974",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:f2,e3",
+    "work",
+    "step:a6,b5",
+    "work",
+    "step:e3,d4",
+    "work",
+    "step:e6,e5",
+    "work",
+    "step:d4,e4",
+    "work",
+    "step:b6,a6",
+    "work",
+    "step:g2,f3",
+    "work",
+    "step:b7,b6",
+    "pass",
+    "step:f1,f2",
+    "work",
+    "step:c7,b7",
+    "work",
+    "step:e4,d5",
+    "work",
+    "step:b5,b4",
+    "work",
+    "step:g1,g2",
+    "work",
+    "step:b4,c3",
+    "work",
+    "step:f2,e3",
+    "work",
+    "step:c3,c4",
+    "work",
+    "step:e2,f1",
+    "work",
+    "step:c6,c5",
+    "work",
+    "step:f3,f4",
+    "work",
+    "step:c5,d4",
+    "work",
+    "step:g2,f3",
+    "work",
+    "step:e5,e6",
+    "work",
+    "step:f3,g3",
+    "work",
+    "step:c4,d3",
+    "work",
+    "step:e3,e4",
+    "work",
+    "step:d6,c7",
+    "work",
+    "step:d2,e2",
+    "work"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 8
+     },
+     {
+      "result": "loss",
+      "score": 9
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_8146bc420c"
+  ],
+  "children": [
+   "g_12aa250aec"
+  ],
+  "diff_from_parent": [
+   {
+    "op": "replace",
+    "path": "/actions/0/effects",
+    "before": [
+     {
+      "move": {
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "after": [
+     {
+      "if": {
+       "cond": {
+        "enemy": [
+         "$to"
+        ]
+       },
+       "then": [
+        {
+         "add_res": {
+          "player": {
+           "owner": [
+            "$to"
+           ]
+          },
+          "res": "solace",
+          "value": 1
+         }
+        }
+       ]
+      }
+     },
+     {
+      "move": {
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ]
+   },
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a hexagon of 37 cells, 3 steps from centre to edge; every cell touches up to six others. Each player starts with walkers filling the cells nearest their own side. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, move one of your walkers to an adjacent empty cell. Once per turn you may work to gain 2 coin. After each action, every enemy piece with at least 3 of your pieces around it is removed. The first player to hold 30 coin wins. If nobody has won when the turn limit is reached, the player with more pieces on the board wins (score: pieces on the board).",
+    "after": "The board is a hexagon of 37 cells, 3 steps from centre to edge; every cell touches up to six others. Each player starts with walkers filling the cells nearest their own side. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, move one of your walkers to an adjacent empty cell. Once per turn you may work to gain 2 coin. After each action, every enemy piece with at least 3 of your pieces around it is removed. The first player to hold 30 coin wins. If nobody has won when the turn limit is reached, the player with more pieces on the board wins (score: pieces on the board). Rule change: inverted incentive: whenever one of your pieces or cells is taken by your opponent you gain 1 solace, and the first player with 4 solace wins."
+   },
+   {
+    "op": "add",
+    "path": "/objectives/1",
+    "after": {
+     "id": "solace_goal",
+     "kind": "resource_threshold",
+     "resource": "solace",
+     "result": "win",
+     "threshold": 4
+    }
+   },
+   {
+    "op": "add",
+    "path": "/players/resources/solace",
+    "after": {
+     "display": {
+      "kind": "number",
+      "label": "Solace"
+     },
+     "initial": 0,
+     "max": 99
+    }
+   }
+  ]
+ }
+}

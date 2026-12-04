@@ -1,0 +1,965 @@
+{
+ "card": {
+  "id": "g_a759958a94",
+  "name": "Uliayweave",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "territory",
+   "graph"
+  ],
+  "players": 2,
+  "summary": "Played on a map of 12 sites joined by roads; a player wins as soon as they have at least 15 coin.",
+  "generation": 0,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 20.15,
+  "metrics": {
+   "balance": {
+    "value": 0.8500000000000001,
+    "lo": 0.6451312357920356,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.04444444444444443,
+    "lo": 0.04444444444444443,
+    "hi": 0.35454959440993156,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.0,
+    "n": 8
+   },
+   "novelty": {
+    "value": 0.4622776821572003,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.0316156147705717
+   },
+   "replayability": {
+    "value": 0.42420484909007916,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 27,
+  "thumb_ply": 8
+ },
+ "spec": {
+  "actions": [
+   {
+    "cost": {
+     "coin": "#claim_cost"
+    },
+    "effects": [
+     {
+      "claim": {
+       "at": "$at"
+      }
+     }
+    ],
+    "id": "claim_paid",
+    "label": "Pay coin to claim an unclaimed cell next to your territory",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "eq": [
+          {
+           "attr": [
+            "$at",
+            "owner"
+           ]
+          },
+          "none"
+         ]
+        },
+        {
+         "or": [
+          {
+           "eq": [
+            {
+             "count": [
+              "$o",
+              "cells",
+              {
+               "eq": [
+                {
+                 "attr": [
+                  "$o",
+                  "owner"
+                 ]
+                },
+                "me"
+               ]
+              }
+             ]
+            },
+            0
+           ]
+          },
+          {
+           "any": [
+            "$n",
+            {
+             "neighbors": [
+              "$at"
+             ]
+            },
+            {
+             "eq": [
+              {
+               "attr": [
+                "$n",
+                "owner"
+               ]
+              },
+              "me"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "cell_attrs": {
+   "owner": {
+    "display": {
+     "kind": "owner"
+    },
+    "type": "player"
+   }
+  },
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 70
+  },
+  "meta": {
+   "description": "Synthesised territory game from primitive fragments: topo_graph_lattice12, act_claim_paid, trig_windfall, trig_upkeep, cap_territory, obj_coin_goal.",
+   "family": [
+    "territory",
+    "graph"
+   ],
+   "id": "g_a759958a94",
+   "name": "Uliayweave",
+   "players": 2,
+   "rules_text": "The board is a lattice of twelve junctions in three rows of four. Each player starts with 4 coin and holds one cell. At the start of your turn you collect 1 coin plus 1 coin for every 2 cells you hold. On your turn, pay 3 coin to claim an unclaimed cell next to a cell you hold. Every third turn the player to move receives a random windfall of 0 to 3 coin. Holding land is costly: at the start of your turn you pay 1 coin for every 3 cells you hold. The first player to hold 15 coin wins. If nobody has won when the turn limit is reached, the player holding more cells wins (score: cells held)."
+  },
+  "objectives": [
+   {
+    "id": "coin_goal",
+    "kind": "resource_threshold",
+    "resource": "coin",
+    "result": "win",
+    "threshold": "#coin_goal"
+   }
+  ],
+  "params": {
+   "claim_cost": 3,
+   "coin_goal": 15
+  },
+  "players": {
+   "colors": [
+    "#b84a62",
+    "#5b6770"
+   ],
+   "names": [
+    "Rose",
+    "Iron"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n10"
+      },
+      {
+       "cell": "n11"
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n2"
+      },
+      {
+       "cell": "n3"
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n10"
+      },
+      {
+       "cell": "n11"
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    "$o",
+    "cells",
+    {
+     "eq": [
+      {
+       "attr": [
+        "$o",
+        "owner"
+       ]
+      },
+      "$p"
+     ]
+    }
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "claim": {
+       "at": {
+        "nth": [
+         "cells",
+         0
+        ]
+       },
+       "owner": {
+        "player": 0
+       }
+      }
+     },
+     {
+      "claim": {
+       "at": {
+        "nth": [
+         "cells",
+         {
+          "sub": [
+           {
+            "count": [
+             "cells"
+            ]
+           },
+           1
+          ]
+         }
+        ]
+       },
+       "owner": {
+        "player": 1
+       }
+      }
+     }
+    ],
+    "id": "claim_starts"
+   }
+  ],
+  "topology": {
+   "directed": false,
+   "edges": [
+    [
+     "n0",
+     "n1"
+    ],
+    [
+     "n0",
+     "n4"
+    ],
+    [
+     "n1",
+     "n2"
+    ],
+    [
+     "n1",
+     "n5"
+    ],
+    [
+     "n2",
+     "n3"
+    ],
+    [
+     "n2",
+     "n6"
+    ],
+    [
+     "n3",
+     "n7"
+    ],
+    [
+     "n4",
+     "n5"
+    ],
+    [
+     "n4",
+     "n8"
+    ],
+    [
+     "n5",
+     "n6"
+    ],
+    [
+     "n5",
+     "n9"
+    ],
+    [
+     "n6",
+     "n7"
+    ],
+    [
+     "n6",
+     "n10"
+    ],
+    [
+     "n7",
+     "n11"
+    ],
+    [
+     "n8",
+     "n9"
+    ],
+    [
+     "n9",
+     "n10"
+    ],
+    [
+     "n10",
+     "n11"
+    ]
+   ],
+   "kind": "graph",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "N0",
+     "x": 7.5,
+     "y": 4.0
+    },
+    {
+     "id": "n1",
+     "label": "N1",
+     "x": 7.03,
+     "y": 5.75
+    },
+    {
+     "id": "n2",
+     "label": "N2",
+     "x": 5.75,
+     "y": 7.03
+    },
+    {
+     "id": "n3",
+     "label": "N3",
+     "x": 4.0,
+     "y": 7.5
+    },
+    {
+     "id": "n4",
+     "label": "N4",
+     "x": 2.25,
+     "y": 7.03
+    },
+    {
+     "id": "n5",
+     "label": "N5",
+     "x": 0.97,
+     "y": 5.75
+    },
+    {
+     "id": "n6",
+     "label": "N6",
+     "x": 0.5,
+     "y": 4.0
+    },
+    {
+     "id": "n7",
+     "label": "N7",
+     "x": 0.97,
+     "y": 2.25
+    },
+    {
+     "id": "n8",
+     "label": "N8",
+     "x": 2.25,
+     "y": 0.97
+    },
+    {
+     "id": "n9",
+     "label": "N9",
+     "x": 4.0,
+     "y": 0.5
+    },
+    {
+     "id": "n10",
+     "label": "N10",
+     "x": 5.75,
+     "y": 0.97
+    },
+    {
+     "id": "n11",
+     "label": "N11",
+     "x": 7.03,
+     "y": 2.25
+    }
+   ]
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "add": [
+         1,
+         {
+          "div": [
+           {
+            "count": [
+             "$o",
+             "cells",
+             {
+              "eq": [
+               {
+                "attr": [
+                 "$o",
+                 "owner"
+                ]
+               },
+               "me"
+              ]
+             }
+            ]
+           },
+           2
+          ]
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "id": "income",
+    "on": "turn_start"
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "rand": [
+         4
+        ]
+       }
+      }
+     }
+    ],
+    "id": "windfall",
+    "on": "turn_start",
+    "when": {
+     "eq": [
+      {
+       "mod": [
+        "turn",
+        3
+       ]
+      },
+      0
+     ]
+    }
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "neg": [
+         {
+          "div": [
+           {
+            "count": [
+             "$o",
+             "cells",
+             {
+              "eq": [
+               {
+                "attr": [
+                 "$o",
+                 "owner"
+                ]
+               },
+               "me"
+              ]
+             }
+            ]
+           },
+           3
+          ]
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "id": "upkeep",
+    "on": "turn_start",
+    "when": {
+     "gt": [
+      "turn",
+      1
+     ]
+    }
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "claim_paid"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "4eeec3c76a56f5448ce956fa8c0618e08bdb87b1f05b55215d7153caa75a9d2a",
+ "rules_text": "Uliayweave is a game for two players. The board is a map of 12 sites joined by roads. N0 is joined to N1 and N4. N1 is joined to N0, N2, and N5. N2 is joined to N1, N3, and N6. N3 is joined to N2 and N7. N4 is joined to N0, N5, and N8. N5 is joined to N1, N4, N6, and N9. N6 is joined to N2, N5, N7, and N10. N7 is joined to N3, N6, and N11. N8 is joined to N4 and N9. N9 is joined to N5, N8, and N10. N10 is joined to N6, N9, and N11. N11 is joined to N7 and N10. Each site also tracks which player holds it.\nThe players are Rose and Iron, in turn order. Rose moves first. Rose holds N0 at the start. Iron holds N11 at the start. Each player starts with 4 coin.\nOn your turn you take one action (Claim paid). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nClaim paid (pay coin to claim an unclaimed site next to your territory): Choose a site, provided it is unowned and is such that the number of sites that are owned by you is 0 or at least one site next to it is owned by you. It costs 3 coin. Then claim the chosen site for yourself.\n\nAutomatic effects:\nIncome: At the start of your turn, gain coin equal to 1 plus the number of sites that are owned by you divided by 2, rounded down.\nWindfall: At the start of your turn, if the remainder of the number of turns completed so far divided by 3 is 0, gain coin equal to a random whole number from 0 up to 4 minus 1.\nUpkeep: At the start of your turn, if the number of turns completed so far is more than 1, lose coin equal to the number of sites that are owned by you divided by 3, rounded down.\nEach player's score is the number of sites that are owned by them.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCoin goal: a player wins as soon as they have at least 15 coin.\nIf the game is still going when turn 70 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 67913193,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    46,
+    34
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.07499999999999996,
+   "lo": 0.4656928984656886,
+   "hi": 0.6774343821039822,
+   "score": 0.575
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.4,
+    "b": "random",
+    "hi": 0.554041063396538,
+    "lo": 0.2634832568429193,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.6,
+    "b": "random",
+    "hi": 0.7365167431570807,
+    "lo": 0.445958936603462,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.675,
+    "b": "greedy",
+    "hi": 0.799154977682173,
+    "lo": 0.5201774618987768,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 64,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 160,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   }
+  ],
+  "length_hist": [
+   [
+    16,
+    2
+   ],
+   [
+    18,
+    12
+   ],
+   [
+    20,
+    18
+   ],
+   [
+    22,
+    6
+   ],
+   [
+    24,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 5,
+   "mean": 1.6873449131513647
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 0.9917601481809735,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.57 (95% interval 0.47–0.68) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 160 playouts wins 50% of 40 games against 8 playouts (95% interval 35%–65%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.50 against 64 playouts over 40 games (95% interval 0.35–0.65); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.60 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.68 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of 8 sampled positions have one clearly best move; mean value spread between best and worst move is 0.00."
+   },
+   {
+    "kind": "warning",
+    "text": "Mean branching is 1.7 legal actions (maximum 5); 58% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 20.1 plies on average (range 17–25)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "3 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 33.4 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.40 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "15112246040238432367",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim_paid:n4",
+    "claim_paid:n7",
+    "claim_paid:n8",
+    "claim_paid:n6",
+    "pass",
+    "pass",
+    "claim_paid:n5",
+    "claim_paid:n2",
+    "pass",
+    "claim_paid:n1",
+    "claim_paid:n9",
+    "pass",
+    "claim_paid:n10",
+    "claim_paid:n3",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 6
+     },
+     {
+      "result": "loss",
+      "score": 6
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "15112246040238432367",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim_paid:n4",
+    "claim_paid:n7",
+    "claim_paid:n8",
+    "claim_paid:n6",
+    "pass",
+    "pass",
+    "claim_paid:n5",
+    "claim_paid:n2",
+    "pass",
+    "claim_paid:n1",
+    "claim_paid:n9",
+    "pass",
+    "claim_paid:n10",
+    "claim_paid:n3",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 6
+     },
+     {
+      "result": "loss",
+      "score": 6
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "17453545017749668752",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim_paid:n4",
+    "claim_paid:n7",
+    "claim_paid:n8",
+    "claim_paid:n3",
+    "claim_paid:n1",
+    "claim_paid:n2",
+    "claim_paid:n9",
+    "claim_paid:n6",
+    "claim_paid:n10",
+    "claim_paid:n5",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 6
+     },
+     {
+      "result": "loss",
+      "score": 6
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

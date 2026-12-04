@@ -1,0 +1,1589 @@
+{
+ "card": {
+  "id": "g_6a3354091a",
+  "name": "Arc Crest",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "square-grid",
+   "graph",
+   "crossover"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 19 cells; a player wins as soon as they have no runners left on the board.",
+  "generation": 8,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_d88c6af87e"
+  ],
+  "avg_length": 176.1,
+  "metrics": {
+   "balance": {
+    "value": 0.85,
+    "lo": 0.6451312357920356,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.7113095238095237,
+    "lo": 0.5046734641010707,
+    "hi": 0.8876393443854971,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.75,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.2978932968536251,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.43485583499723784
+   },
+   "replayability": {
+    "value": 0.5176187092088473,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 922,
+  "thumb_ply": 70
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "slide",
+    "label": "Slide a runner in a straight line",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "runner"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "union": [
+        {
+         "union": [
+          {
+           "ray": [
+            "$from",
+            1,
+            0,
+            8
+           ]
+          },
+          {
+           "ray": [
+            "$from",
+            -1,
+            0,
+            8
+           ]
+          }
+         ]
+        },
+        {
+         "union": [
+          {
+           "ray": [
+            "$from",
+            0,
+            1,
+            8
+           ]
+          },
+          {
+           "ray": [
+            "$from",
+            0,
+            -1,
+            8
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "not": [
+        {
+         "friendly": [
+          "$to"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin_b",
+       "value": "#work_gain_b"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   },
+   {
+    "cost": {
+     "coin": "#persuade_cost"
+    },
+    "effects": [
+     {
+      "transform": {
+       "at": "$to",
+       "owner": "me"
+      }
+     }
+    ],
+    "id": "persuade",
+    "label": "Pay to turn an adjacent enemy piece",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Crossover: board and movement from Litany Hold, economy and goals from Omen Gate.",
+   "family": [
+    "movement",
+    "square-grid",
+    "graph",
+    "crossover"
+   ],
+   "id": "g_6a3354091a",
+   "name": "Arc Crest",
+   "players": 2,
+   "rules_text": "The board is a 6 by 5 square grid. On your turn in the 'main' step you take one action: Slide a runner in a straight line, then in the 'economy' step you take one action (or pass): Work for coin. Automatic effects: flip adjacent, surround. Game-ending rules: wiped out (eliminate, result lose); coin goal (resource threshold, result win). At the turn limit the game is drawn. Rule change: inverted goal: a player who has no runners left on the board wins the game. Rule change: New rule: Once per turn you may pay 3 coin to convert an enemy piece next to one of yours so it becomes yours. Rule change: the board is changed: The board is a hexagon of 19 cells, 2 steps from centre to edge; every cell touches up to six others."
+  },
+  "objectives": [
+   {
+    "id": "wiped_out",
+    "kind": "eliminate",
+    "piece": "runner",
+    "result": "win"
+   },
+   {
+    "id": "coin_goal",
+    "kind": "resource_threshold",
+    "resource": "coin_b",
+    "result": "win",
+    "threshold": "#coin_goal_b"
+   }
+  ],
+  "params": {
+   "coin_goal": 25,
+   "coin_goal_b": 30,
+   "flip_at": 2,
+   "persuade_cost": 2,
+   "surround_at": 3,
+   "work_gain": 2,
+   "work_gain_b": 1
+  },
+  "pieces": {
+   "runner": {
+    "glyphs": [
+     "R",
+     "r"
+    ],
+    "label": "Runner"
+   }
+  },
+  "players": {
+   "colors": [
+    "#b84a62",
+    "#5b6770"
+   ],
+   "names": [
+    "Rose",
+    "Iron"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    },
+    "coin_b": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 3,
+     "max": 999
+    }
+   },
+   "zones": {
+    "captured": {
+     "display": {
+      "kind": "number",
+      "label": "Captured"
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -2
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -2
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "le": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@edge_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@edge_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "edge_runner"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "kind": "hex",
+   "radius": 2
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "transform": {
+          "at": "$c",
+          "owner": "me"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#flip_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "flip_adjacent",
+    "on": "after_action"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "remove": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#surround_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "surround",
+    "on": "after_action"
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": 1
+      }
+     }
+    ],
+    "id": "stipend",
+    "on": "turn_start"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "slide"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "work",
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "883154ac2d330e3cfcb6ddafa6a0c5b8d90f88b6e3dda4a8f8afbc8c464a905d",
+ "rules_text": "Arc Crest is a game for two players. The board is a hexagon of 19 cells, 5 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so c3 is the centre.\nThe players are Rose and Iron, in turn order. Rose moves first. The game uses one kind of piece, the runner. Each player starts with 3 runners. Rose's runners fill the top edge. Iron's runners fill the bottom edge. Each player starts with 4 coin and 3 coin. Each player has a captured pile, empty at the start.\nA turn has two steps, played in order. First, in the main step, take one action (Slide). Last, in the economy step, take one action (Work or Persuade) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nSlide (slide a runner in a straight line): Choose a starting cell: one of your runners. Choose a destination: one of the cells to the right from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells to the left from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells down and to the right from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells up and to the left from the starting cell, up to 8 steps away, stopping at the first piece (which is included), provided it does not hold one of your pieces. Then move the piece on the starting cell to the destination, capturing any piece already there (it goes to your captured pile).\nWork (work for coin): Gain 1 coin.\nPersuade (pay to turn an adjacent enemy piece): Choose a starting cell: one of your pieces. Choose a destination: one of the cells next to the starting cell, provided it holds an enemy piece. It costs 2 coin. Then give the piece on the destination to you.\n\nAutomatic effects:\nFlip adjacent: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 2: give the piece on that cell to you.\nSurround: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 3: remove the piece on that cell.\nStipend: At the start of your turn, gain 1 coin.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nWiped out: a player wins as soon as they have no runners left on the board.\nCoin goal: a player wins as soon as they have at least 30 coin.\nIf the game is still going when turn 100 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "mutation",
+  "operator": "alter_topology",
+  "model_id": null,
+  "prompt": null,
+  "seed": 859355327,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    24,
+    36
+   ],
+   "draws": 20,
+   "n": 80,
+   "diff": -0.07500000000000001,
+   "lo": 0.3225656178960178,
+   "hi": 0.5343071015343114,
+   "score": 0.425
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.025,
+    "b": "greedy",
+    "hi": 0.12881368963474085,
+    "lo": 0.0044268315026814165,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8768390867645925,
+    "lo": 0.6249690325769,
+    "n": 40,
+    "score_vs_ref": 0.775
+   },
+   {
+    "budget": 64,
+    "hi": 0.9375091306052508,
+    "lo": 0.7239652085267165,
+    "n": 40,
+    "score_vs_ref": 0.8625
+   },
+   {
+    "budget": 160,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   }
+  ],
+  "length_hist": [
+   [
+    60,
+    2
+   ],
+   [
+    160,
+    10
+   ],
+   [
+    170,
+    8
+   ],
+   [
+    180,
+    6
+   ],
+   [
+    190,
+    2
+   ],
+   [
+    200,
+    12
+   ]
+  ],
+  "branching": {
+   "max": 22,
+   "mean": 6.064168086314594
+  },
+  "termination_rate": 0.75,
+  "draw_rate": 0.25,
+  "cycle_rate": 0.0,
+  "opening_entropy": 3.4464393446710155,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.42 (95% interval 0.32–0.53) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 100% of 40 games against 8 playouts (95% interval 91%–100%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.61 against 64 playouts over 40 games (95% interval 0.46–0.75); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.03 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "50% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.40."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 6.1 legal actions (maximum 22); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 176.1 plies on average (range 61–200)."
+   },
+   {
+    "kind": "ok",
+    "text": "25% of strong self-play games are draws; 75% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "12 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 54.8 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 1.00 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "3370155724528877233",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "slide:d1,d4",
+    "work",
+    "slide:a5,a3",
+    "pass",
+    "slide:d4,b4",
+    "pass",
+    "slide:a3,e3",
+    "work",
+    "slide:c1,c3",
+    "pass",
+    "slide:b5,a5",
+    "pass",
+    "slide:b4,b2",
+    "work",
+    "slide:a5,a4",
+    "pass",
+    "slide:b2,e2",
+    "pass",
+    "slide:a4,a5",
+    "work",
+    "slide:e2,c2",
+    "pass",
+    "slide:e3,e2",
+    "work",
+    "slide:e1,c1",
+    "work",
+    "slide:a5,b5",
+    "pass",
+    "slide:c3,b3",
+    "work",
+    "slide:b5,a5",
+    "work",
+    "slide:b3,b4",
+    "pass",
+    "slide:e2,e1",
+    "pass",
+    "slide:c2,c3",
+    "work",
+    "slide:a5,a4",
+    "work",
+    "slide:c1,e1",
+    "pass",
+    "slide:a4,a3",
+    "pass",
+    "slide:e1,e2",
+    "work",
+    "slide:c5,b5",
+    "work",
+    "slide:e2,c2",
+    "work",
+    "slide:b5,c5",
+    "pass",
+    "slide:c2,c1",
+    "work",
+    "slide:a3,a4",
+    "pass",
+    "slide:c3,c2",
+    "pass",
+    "slide:a4,a5",
+    "pass",
+    "slide:c2,e2",
+    "pass",
+    "slide:a5,a3",
+    "pass",
+    "slide:b4,a4",
+    "work",
+    "slide:a3,c3",
+    "work",
+    "slide:e2,e1",
+    "pass",
+    "slide:c5,c4",
+    "pass",
+    "slide:e1,d1",
+    "work",
+    "slide:c3,c1",
+    "pass",
+    "slide:d1,e1",
+    "work",
+    "slide:c4,c2",
+    "work",
+    "slide:a4,c4",
+    "pass",
+    "slide:c2,e2",
+    "pass",
+    "slide:c4,c5",
+    "pass",
+    "slide:c1,c3",
+    "work",
+    "slide:e1,c1",
+    "work",
+    "slide:c3,e3",
+    "work",
+    "slide:c5,a5",
+    "work",
+    "slide:e3,a3",
+    "work",
+    "slide:a5,a4",
+    "pass",
+    "slide:a3,e3",
+    "work",
+    "slide:c1,d1",
+    "pass",
+    "slide:e3,d3",
+    "work",
+    "slide:a4,b4",
+    "pass",
+    "slide:e2,d2",
+    "work",
+    "slide:b4,b3",
+    "pass",
+    "slide:d3,e3",
+    "pass",
+    "slide:b3,b4",
+    "work",
+    "slide:e3,b3",
+    "work",
+    "slide:b4,c4",
+    "work",
+    "slide:d2,e2",
+    "work",
+    "slide:c4,c5",
+    "pass",
+    "slide:e2,e3",
+    "pass",
+    "slide:c5,c3",
+    "pass",
+    "slide:b3,b2",
+    "pass",
+    "slide:c3,b3",
+    "pass",
+    "slide:b2,c2",
+    "pass",
+    "slide:d1,d3",
+    "pass",
+    "slide:e3,e2",
+    "work",
+    "slide:b3,b4",
+    "pass",
+    "slide:e2,e1",
+    "work",
+    "slide:d3,e3",
+    "pass",
+    "slide:c2,c4",
+    "pass",
+    "slide:e3,d3",
+    "pass",
+    "slide:e1,c1",
+    "work",
+    "slide:d3,a3",
+    "work",
+    "slide:c1,e1",
+    "pass",
+    "slide:b4,b5",
+    "pass",
+    "slide:e1,c1",
+    "pass",
+    "slide:b5,b3",
+    "work",
+    "slide:c1,c3",
+    "pass",
+    "slide:b3,b2",
+    "work",
+    "slide:c3,c1",
+    "pass",
+    "slide:b2,b4",
+    "work",
+    "slide:c1,e1",
+    "pass",
+    "slide:a3,b3",
+    "pass",
+    "slide:e1,c1",
+    "work",
+    "slide:b3,d3",
+    "work",
+    "slide:c1,e1",
+    "work",
+    "slide:c4,d4",
+    "work",
+    "slide:e1,e2",
+    "work",
+    "slide:d3,c3",
+    "pass",
+    "slide:e2,e3",
+    "work",
+    "slide:d4,d2",
+    "work",
+    "slide:e3,e2",
+    "work",
+    "slide:c3,c4",
+    "pass",
+    "slide:e2,e3",
+    "work",
+    "slide:b4,a4",
+    "work",
+    "slide:e3,a3",
+    "work",
+    "slide:a4,b4",
+    "pass",
+    "slide:a3,e3",
+    "work"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "3370155724528877233",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "slide:d1,d4",
+    "work",
+    "slide:a5,a3",
+    "pass",
+    "slide:d4,b4",
+    "pass",
+    "slide:a3,e3",
+    "work",
+    "slide:c1,c3",
+    "pass",
+    "slide:b5,a5",
+    "pass",
+    "slide:b4,b2",
+    "work",
+    "slide:a5,a4",
+    "pass",
+    "slide:b2,e2",
+    "pass",
+    "slide:a4,a5",
+    "work",
+    "slide:e2,c2",
+    "pass",
+    "slide:e3,e2",
+    "work",
+    "slide:e1,c1",
+    "work",
+    "slide:a5,b5",
+    "pass",
+    "slide:c3,b3",
+    "work",
+    "slide:b5,a5",
+    "work",
+    "slide:b3,b4",
+    "pass",
+    "slide:e2,e1",
+    "pass",
+    "slide:c2,c3",
+    "work",
+    "slide:a5,a4",
+    "work",
+    "slide:c1,e1",
+    "pass",
+    "slide:a4,a3",
+    "pass",
+    "slide:e1,e2",
+    "work",
+    "slide:c5,b5",
+    "work",
+    "slide:e2,c2",
+    "work",
+    "slide:b5,c5",
+    "pass",
+    "slide:c2,c1",
+    "work",
+    "slide:a3,a4",
+    "pass",
+    "slide:c3,c2",
+    "pass",
+    "slide:a4,a5",
+    "pass",
+    "slide:c2,e2",
+    "pass",
+    "slide:a5,a3",
+    "pass",
+    "slide:b4,a4",
+    "work",
+    "slide:a3,c3",
+    "work",
+    "slide:e2,e1",
+    "pass",
+    "slide:c5,c4",
+    "pass",
+    "slide:e1,d1",
+    "work",
+    "slide:c3,c1",
+    "pass",
+    "slide:d1,e1",
+    "work",
+    "slide:c4,c2",
+    "work",
+    "slide:a4,c4",
+    "pass",
+    "slide:c2,e2",
+    "pass",
+    "slide:c4,c5",
+    "pass",
+    "slide:c1,c3",
+    "work",
+    "slide:e1,c1",
+    "work",
+    "slide:c3,e3",
+    "work",
+    "slide:c5,a5",
+    "work",
+    "slide:e3,a3",
+    "work",
+    "slide:a5,a4",
+    "pass",
+    "slide:a3,e3",
+    "work",
+    "slide:c1,d1",
+    "pass",
+    "slide:e3,d3",
+    "work",
+    "slide:a4,b4",
+    "pass",
+    "slide:e2,d2",
+    "work",
+    "slide:b4,b3",
+    "pass",
+    "slide:d3,e3",
+    "pass",
+    "slide:b3,b4",
+    "work",
+    "slide:e3,b3",
+    "work",
+    "slide:b4,c4",
+    "work",
+    "slide:d2,e2",
+    "work",
+    "slide:c4,c5",
+    "pass",
+    "slide:e2,e3",
+    "pass",
+    "slide:c5,c3",
+    "pass",
+    "slide:b3,b2",
+    "pass",
+    "slide:c3,b3",
+    "pass",
+    "slide:b2,c2",
+    "pass",
+    "slide:d1,d3",
+    "pass",
+    "slide:e3,e2",
+    "work",
+    "slide:b3,b4",
+    "pass",
+    "slide:e2,e1",
+    "work",
+    "slide:d3,e3",
+    "pass",
+    "slide:c2,c4",
+    "pass",
+    "slide:e3,d3",
+    "pass",
+    "slide:e1,c1",
+    "work",
+    "slide:d3,a3",
+    "work",
+    "slide:c1,e1",
+    "pass",
+    "slide:b4,b5",
+    "pass",
+    "slide:e1,c1",
+    "pass",
+    "slide:b5,b3",
+    "work",
+    "slide:c1,c3",
+    "pass",
+    "slide:b3,b2",
+    "work",
+    "slide:c3,c1",
+    "pass",
+    "slide:b2,b4",
+    "work",
+    "slide:c1,e1",
+    "pass",
+    "slide:a3,b3",
+    "pass",
+    "slide:e1,c1",
+    "work",
+    "slide:b3,d3",
+    "work",
+    "slide:c1,e1",
+    "work",
+    "slide:c4,d4",
+    "work",
+    "slide:e1,e2",
+    "work",
+    "slide:d3,c3",
+    "pass",
+    "slide:e2,e3",
+    "work",
+    "slide:d4,d2",
+    "work",
+    "slide:e3,e2",
+    "work",
+    "slide:c3,c4",
+    "pass",
+    "slide:e2,e3",
+    "work",
+    "slide:b4,a4",
+    "work",
+    "slide:e3,a3",
+    "work",
+    "slide:a4,b4",
+    "pass",
+    "slide:a3,e3",
+    "work"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "15158186324601388236",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "slide:c1,c2",
+    "pass",
+    "slide:b5,b3",
+    "work",
+    "slide:c2,c5",
+    "pass",
+    "slide:a5,a3",
+    "pass",
+    "slide:c5,b5",
+    "work",
+    "slide:b3,d3",
+    "work",
+    "slide:e1,e3",
+    "pass",
+    "slide:a3,c3",
+    "work",
+    "slide:b5,b4",
+    "work",
+    "slide:c3,c4",
+    "pass",
+    "slide:e3,e1",
+    "work",
+    "slide:d3,d4",
+    "work",
+    "slide:b4,c4",
+    "work",
+    "slide:d4,d3",
+    "pass",
+    "slide:c4,a4",
+    "work",
+    "slide:d3,d4",
+    "work",
+    "slide:d1,d2",
+    "pass",
+    "slide:d4,a4",
+    "work",
+    "slide:e1,d1",
+    "pass",
+    "slide:a4,a5",
+    "pass",
+    "slide:d2,d3",
+    "work",
+    "slide:a5,a4",
+    "work",
+    "slide:d3,d4",
+    "work",
+    "slide:a4,b4",
+    "work",
+    "slide:d4,d2",
+    "work",
+    "slide:b4,a4",
+    "work",
+    "slide:d2,d3",
+    "pass",
+    "slide:a4,a5",
+    "pass",
+    "slide:d3,c3",
+    "pass",
+    "slide:a5,a3",
+    "pass",
+    "slide:d1,d2",
+    "pass",
+    "slide:a3,a5",
+    "pass",
+    "slide:d2,e2",
+    "work",
+    "slide:a5,a3",
+    "pass",
+    "slide:e2,d2",
+    "pass",
+    "slide:a3,b3",
+    "pass",
+    "slide:c3,c2",
+    "work",
+    "slide:b3,b4",
+    "pass",
+    "slide:d2,d3",
+    "work",
+    "slide:b4,c4",
+    "work",
+    "slide:d3,b3",
+    "work",
+    "slide:c4,b4",
+    "work",
+    "slide:b3,b2",
+    "pass",
+    "slide:b4,a4",
+    "work",
+    "slide:c2,c3",
+    "pass",
+    "slide:a4,d4",
+    "pass",
+    "slide:b2,b5",
+    "work",
+    "slide:d4,a4",
+    "pass",
+    "slide:c3,c2",
+    "pass",
+    "slide:a4,d4",
+    "work",
+    "slide:c2,e2",
+    "pass",
+    "slide:d4,d1",
+    "work",
+    "slide:e2,e1",
+    "work",
+    "slide:d1,d4",
+    "work",
+    "slide:e1,d1",
+    "pass",
+    "slide:d4,d2",
+    "pass",
+    "slide:b5,a5",
+    "work",
+    "slide:d2,e2",
+    "pass",
+    "slide:d1,d2",
+    "pass",
+    "slide:e2,e3",
+    "pass",
+    "slide:a5,b5",
+    "pass",
+    "slide:e3,e1",
+    "pass",
+    "slide:b5,b4",
+    "work",
+    "slide:e1,c1",
+    "pass",
+    "slide:b4,d4",
+    "work",
+    "slide:c1,d1",
+    "pass",
+    "slide:d4,a4",
+    "pass",
+    "slide:d1,c1",
+    "pass",
+    "slide:d2,c2",
+    "work",
+    "slide:c1,e1",
+    "pass",
+    "slide:c2,c4",
+    "work",
+    "slide:e1,c1",
+    "work",
+    "slide:c4,c2",
+    "work",
+    "slide:c1,d1",
+    "pass",
+    "slide:c2,b2",
+    "work",
+    "slide:d1,d3",
+    "pass",
+    "slide:a4,a5",
+    "work",
+    "slide:d3,d1",
+    "work",
+    "slide:b2,b5",
+    "pass",
+    "slide:d1,d3",
+    "work",
+    "slide:b5,b4",
+    "work",
+    "slide:d3,a3",
+    "work",
+    "slide:b4,b3",
+    "work",
+    "slide:a3,a4",
+    "pass",
+    "slide:a5,c5",
+    "work",
+    "slide:a4,c4",
+    "pass",
+    "slide:c5,a5",
+    "work",
+    "slide:c4,c3",
+    "pass",
+    "slide:b3,b5",
+    "work"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_d88c6af87e",
+   "g_b9509ab909",
+   "g_c4c7e3aae8",
+   "g_0ce4f25d88",
+   "g_1aa3aea79a",
+   "g_8fd09722af"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a 6 by 5 square grid. On your turn in the 'main' step you take one action: Slide a runner in a straight line, then in the 'economy' step you take one action (or pass): Work for coin. Automatic effects: flip adjacent, surround. Game-ending rules: wiped out (eliminate, result lose); coin goal (resource threshold, result win). At the turn limit the game is drawn. Rule change: inverted goal: a player who has no runners left on the board wins the game. Rule change: New rule: Once per turn you may pay 3 coin to convert an enemy piece next to one of yours so it becomes yours.",
+    "after": "The board is a 6 by 5 square grid. On your turn in the 'main' step you take one action: Slide a runner in a straight line, then in the 'economy' step you take one action (or pass): Work for coin. Automatic effects: flip adjacent, surround. Game-ending rules: wiped out (eliminate, result lose); coin goal (resource threshold, result win). At the turn limit the game is drawn. Rule change: inverted goal: a player who has no runners left on the board wins the game. Rule change: New rule: Once per turn you may pay 3 coin to convert an enemy piece next to one of yours so it becomes yours. Rule change: the board is changed: The board is a hexagon of 19 cells, 2 steps from centre to edge; every cell touches up to six others."
+   },
+   {
+    "op": "replace",
+    "path": "/regions/0/cells/filter/2/eq/1",
+    "before": 0,
+    "after": -2
+   },
+   {
+    "op": "replace",
+    "path": "/regions/1/cells/filter/2/eq/1",
+    "before": 4,
+    "after": 2
+   },
+   {
+    "op": "replace",
+    "path": "/regions/2/cells/filter/2/eq/1",
+    "before": 0,
+    "after": -2
+   },
+   {
+    "op": "replace",
+    "path": "/regions/3/cells/filter/2/eq/1",
+    "before": 5,
+    "after": 2
+   },
+   {
+    "op": "add",
+    "path": "/regions/4/cells/filter/2/le",
+    "after": [
+     {
+      "y": [
+       "$c"
+      ]
+     },
+     -2
+    ]
+   },
+   {
+    "op": "remove",
+    "path": "/regions/4/cells/filter/2/lt",
+    "before": [
+     {
+      "y": [
+       "$c"
+      ]
+     },
+     2
+    ]
+   },
+   {
+    "op": "replace",
+    "path": "/regions/5/cells/filter/2/ge/1",
+    "before": 3,
+    "after": 2
+   },
+   {
+    "op": "remove",
+    "path": "/topology/adjacency",
+    "before": 8
+   },
+   {
+    "op": "remove",
+    "path": "/topology/height",
+    "before": 5
+   },
+   {
+    "op": "replace",
+    "path": "/topology/kind",
+    "before": "square",
+    "after": "hex"
+   },
+   {
+    "op": "add",
+    "path": "/topology/radius",
+    "after": 2
+   },
+   {
+    "op": "remove",
+    "path": "/topology/width",
+    "before": 6
+   }
+  ]
+ }
+}

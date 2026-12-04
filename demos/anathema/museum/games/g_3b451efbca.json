@@ -1,0 +1,1221 @@
+{
+ "card": {
+  "id": "g_3b451efbca",
+  "name": "Morospire",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "square-grid",
+   "graph",
+   "crossover"
+  ],
+  "players": 2,
+  "summary": "Played on a 6 by 5 grid of squares; a player loses as soon as they have no runners left on the board.",
+  "generation": 7,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_c4c7e3aae8"
+  ],
+  "avg_length": 74.55,
+  "metrics": {
+   "balance": {
+    "value": 0.7,
+    "lo": 0.5090910106974695,
+    "hi": 0.9183998670238467,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.8988095238095237,
+    "lo": 0.6357623818102454,
+    "hi": 0.9827197459353323,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.6666666666666666,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.31064629859229664,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5661242865962043
+   },
+   "replayability": {
+    "value": 0.5085553449677669,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 112,
+  "thumb_ply": 30
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "if": {
+       "cond": {
+        "enemy": [
+         "$to"
+        ]
+       },
+       "then": [
+        {
+         "add_res": {
+          "player": {
+           "owner": [
+            "$to"
+           ]
+          },
+          "res": "solace",
+          "value": 1
+         }
+        }
+       ]
+      }
+     },
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "slide",
+    "label": "Slide a runner in a straight line",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "runner"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "union": [
+        {
+         "union": [
+          {
+           "ray": [
+            "$from",
+            1,
+            0,
+            8
+           ]
+          },
+          {
+           "ray": [
+            "$from",
+            -1,
+            0,
+            8
+           ]
+          }
+         ]
+        },
+        {
+         "union": [
+          {
+           "ray": [
+            "$from",
+            0,
+            1,
+            8
+           ]
+          },
+          {
+           "ray": [
+            "$from",
+            0,
+            -1,
+            8
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "not": [
+        {
+         "friendly": [
+          "$to"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin_b",
+       "value": "#work_gain_b"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Crossover: board and movement from Litany Hold, economy and goals from Omen Gate.",
+   "family": [
+    "movement",
+    "square-grid",
+    "graph",
+    "crossover"
+   ],
+   "id": "g_3b451efbca",
+   "name": "Morospire",
+   "players": 2,
+   "rules_text": "The board is a 6 by 5 square grid. On your turn in the 'main' step you take one action: Slide a runner in a straight line, then in the 'economy' step you take one action (or pass): Work for coin. Automatic effects: flip adjacent, surround. Game-ending rules: wiped out (eliminate, result lose); coin goal (resource threshold, result win). At the turn limit the game is drawn. Rule change: inverted incentive: whenever one of your pieces or cells is taken by your opponent you gain 1 solace, and the first player with 3 solace wins."
+  },
+  "objectives": [
+   {
+    "id": "wiped_out",
+    "kind": "eliminate",
+    "piece": "runner",
+    "result": "lose"
+   },
+   {
+    "id": "coin_goal",
+    "kind": "resource_threshold",
+    "resource": "coin_b",
+    "result": "win",
+    "threshold": "#coin_goal_b"
+   },
+   {
+    "id": "solace_goal",
+    "kind": "resource_threshold",
+    "resource": "solace",
+    "result": "win",
+    "threshold": 3
+   }
+  ],
+  "params": {
+   "coin_goal": 25,
+   "coin_goal_b": 30,
+   "flip_at": 2,
+   "persuade_cost": 2,
+   "surround_at": 3,
+   "work_gain": 2,
+   "work_gain_b": 1
+  },
+  "pieces": {
+   "runner": {
+    "glyphs": [
+     "R",
+     "r"
+    ],
+    "label": "Runner"
+   }
+  },
+  "players": {
+   "colors": [
+    "#b84a62",
+    "#5b6770"
+   ],
+   "names": [
+    "Rose",
+    "Iron"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    },
+    "coin_b": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 3,
+     "max": 999
+    },
+    "solace": {
+     "display": {
+      "kind": "number",
+      "label": "Solace"
+     },
+     "initial": 0,
+     "max": 99
+    }
+   },
+   "zones": {
+    "captured": {
+     "display": {
+      "kind": "number",
+      "label": "Captured"
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        5
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@edge_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@edge_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "edge_runner"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "adjacency": 8,
+   "height": 5,
+   "kind": "square",
+   "width": 6
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "transform": {
+          "at": "$c",
+          "owner": "me"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#flip_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "flip_adjacent",
+    "on": "after_action"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "remove": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#surround_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "surround",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "slide"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "work"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "c9391d5a253d55fb00326595f5afebbc9b3f7904958636549ea29daf78f2dea1",
+ "rules_text": "Morospire is a game for two players. The board is a 6 by 5 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their eight surrounding squares, diagonals included.\nThe players are Rose and Iron, in turn order. Rose moves first. The game uses one kind of piece, the runner. Each player starts with 12 runners. Rose's runners fill the bottom two rows. Iron's runners fill the top two rows. Each player starts with 4 coin, 3 coin, and 0 solace. Each player has a captured pile, empty at the start.\nA turn has two steps, played in order. First, in the main step, take one action (Slide). Last, in the economy step, take one action (Work) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nSlide (slide a runner in a straight line): Choose a starting cell: one of your runners. Choose a destination: one of the cells to the right from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells to the left from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells up from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells down from the starting cell, up to 8 steps away, stopping at the first piece (which is included), provided it does not hold one of your pieces. Then if the destination holds an enemy piece, the owner of the destination gains 1 solace, then move the piece on the starting cell to the destination, capturing any piece already there (it goes to your captured pile).\nWork (work for coin): Gain 1 coin.\n\nAutomatic effects:\nFlip adjacent: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 2: give the piece on that cell to you.\nSurround: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 3: remove the piece on that cell.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nWiped out: a player loses as soon as they have no runners left on the board.\nCoin goal: a player wins as soon as they have at least 30 coin.\nSolace goal: a player wins as soon as they have at least 3 solace.\nIf the game is still going when turn 100 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "inversion",
+  "operator": "objective_inversion",
+  "model_id": null,
+  "prompt": null,
+  "seed": 270658119,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    28,
+    52
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": -0.15000000000000002,
+   "lo": 0.25454550534873477,
+   "hi": 0.45919993351192334,
+   "score": 0.35
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.05,
+    "b": "greedy",
+    "hi": 0.16503877369140957,
+    "lo": 0.013820667386148358,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8389198375233266,
+    "lo": 0.5716504419378944,
+    "n": 40,
+    "score_vs_ref": 0.725
+   },
+   {
+    "budget": 64,
+    "hi": 0.8950001027456229,
+    "lo": 0.6524269365360051,
+    "n": 40,
+    "score_vs_ref": 0.8
+   },
+   {
+    "budget": 160,
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40,
+    "score_vs_ref": 0.975
+   }
+  ],
+  "length_hist": [
+   [
+    24,
+    4
+   ],
+   [
+    32,
+    6
+   ],
+   [
+    40,
+    2
+   ],
+   [
+    48,
+    4
+   ],
+   [
+    64,
+    4
+   ],
+   [
+    72,
+    6
+   ],
+   [
+    80,
+    2
+   ],
+   [
+    88,
+    4
+   ],
+   [
+    120,
+    2
+   ],
+   [
+    128,
+    2
+   ],
+   [
+    136,
+    2
+   ],
+   [
+    144,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 42,
+   "mean": 10.700201207243461
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 3.4464393446710155,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.35 (95% interval 0.25–0.46) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 98% of 40 games against 8 playouts (95% interval 87%–100%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.85 against 64 playouts over 40 games (95% interval 0.71–0.93); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.05 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "42% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.31."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 10.7 legal actions (maximum 42); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 74.5 plies on average (range 27–151)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "12 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 50.0 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 1.00 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6612271089959484656",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "slide:d2,d3",
+    "work",
+    "slide:f4,f3",
+    "work",
+    "slide:d1,d3",
+    "work",
+    "slide:b4,b2",
+    "work",
+    "slide:c1,d1",
+    "work",
+    "slide:c4,b4",
+    "work",
+    "slide:f3,f4",
+    "pass",
+    "slide:a4,a3",
+    "pass",
+    "slide:e2,e3",
+    "work",
+    "slide:a5,a4",
+    "work",
+    "slide:f2,d2",
+    "pass",
+    "slide:b5,a5",
+    "pass",
+    "slide:c2,c3",
+    "work",
+    "slide:c5,b5",
+    "work",
+    "slide:f1,f2",
+    "work",
+    "slide:d4,c4",
+    "pass",
+    "slide:e1,e2",
+    "work",
+    "slide:f4,f3",
+    "work",
+    "slide:d1,f1",
+    "work",
+    "slide:e4,d4",
+    "work",
+    "slide:f1,e1",
+    "work",
+    "slide:c4,c2",
+    "pass",
+    "slide:e2,e3",
+    "pass",
+    "slide:d5,c5",
+    "work",
+    "slide:d3,b3",
+    "work",
+    "slide:c5,d5",
+    "work",
+    "slide:e3,c3",
+    "pass",
+    "slide:a4,b4",
+    "pass",
+    "slide:a3,a4",
+    "work",
+    "slide:d4,f4",
+    "pass",
+    "slide:c2,c1",
+    "pass",
+    "slide:f4,e4",
+    "work",
+    "slide:d2,d4",
+    "work",
+    "slide:f5,f3",
+    "work",
+    "slide:d4,d3"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "wiped_out",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6612271089959484656",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "slide:d2,d3",
+    "work",
+    "slide:f4,f3",
+    "work",
+    "slide:d1,d3",
+    "work",
+    "slide:b4,b2",
+    "work",
+    "slide:c1,d1",
+    "work",
+    "slide:c4,b4",
+    "work",
+    "slide:f3,f4",
+    "pass",
+    "slide:a4,a3",
+    "pass",
+    "slide:e2,e3",
+    "work",
+    "slide:a5,a4",
+    "work",
+    "slide:f2,d2",
+    "pass",
+    "slide:b5,a5",
+    "pass",
+    "slide:c2,c3",
+    "work",
+    "slide:c5,b5",
+    "work",
+    "slide:f1,f2",
+    "work",
+    "slide:d4,c4",
+    "pass",
+    "slide:e1,e2",
+    "work",
+    "slide:f4,f3",
+    "work",
+    "slide:d1,f1",
+    "work",
+    "slide:e4,d4",
+    "work",
+    "slide:f1,e1",
+    "work",
+    "slide:c4,c2",
+    "pass",
+    "slide:e2,e3",
+    "pass",
+    "slide:d5,c5",
+    "work",
+    "slide:d3,b3",
+    "work",
+    "slide:c5,d5",
+    "work",
+    "slide:e3,c3",
+    "pass",
+    "slide:a4,b4",
+    "pass",
+    "slide:a3,a4",
+    "work",
+    "slide:d4,f4",
+    "pass",
+    "slide:c2,c1",
+    "pass",
+    "slide:f4,e4",
+    "work",
+    "slide:d2,d4",
+    "work",
+    "slide:f5,f3",
+    "work",
+    "slide:d4,d3"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "wiped_out",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "10234594111334499050",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "slide:e2,e4",
+    "pass",
+    "slide:b4,b3",
+    "work",
+    "slide:e1,e3",
+    "pass",
+    "slide:b5,b4",
+    "pass",
+    "slide:c2,c3",
+    "work",
+    "slide:e4,d4",
+    "work",
+    "slide:d2,d3",
+    "pass",
+    "slide:b4,b2",
+    "pass",
+    "slide:b1,b2",
+    "pass",
+    "slide:e3,e1",
+    "work",
+    "slide:f2,d2",
+    "work",
+    "slide:f4,f3",
+    "work",
+    "slide:b2,b1",
+    "pass",
+    "slide:f5,f4",
+    "work",
+    "slide:a2,b2",
+    "pass",
+    "slide:a4,a2",
+    "pass",
+    "slide:d2,c2",
+    "work",
+    "slide:d5,c5",
+    "work",
+    "slide:b2,b4",
+    "work",
+    "slide:a5,a4",
+    "pass",
+    "slide:e1,e2",
+    "pass",
+    "slide:e5,e3",
+    "work",
+    "slide:a2,a3",
+    "work",
+    "slide:c5,f5",
+    "work",
+    "slide:a1,a2",
+    "work",
+    "slide:f5,e5",
+    "work",
+    "slide:a2,b2",
+    "work",
+    "slide:a3,b3",
+    "pass",
+    "slide:b2,a2",
+    "work",
+    "slide:f3,f2",
+    "work",
+    "slide:b1,a1",
+    "work",
+    "slide:c4,c5",
+    "work",
+    "slide:c1,b1",
+    "work",
+    "slide:c5,c3",
+    "work",
+    "slide:b1,c1",
+    "work",
+    "slide:b3,b2",
+    "pass",
+    "slide:a1,b1",
+    "work",
+    "slide:e3,e4",
+    "work",
+    "slide:a2,a4"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "solace_goal",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_c4c7e3aae8",
+   "g_0ce4f25d88",
+   "g_1aa3aea79a",
+   "g_8fd09722af"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "replace",
+    "path": "/actions/0/effects",
+    "before": [
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "after": [
+     {
+      "if": {
+       "cond": {
+        "enemy": [
+         "$to"
+        ]
+       },
+       "then": [
+        {
+         "add_res": {
+          "player": {
+           "owner": [
+            "$to"
+           ]
+          },
+          "res": "solace",
+          "value": 1
+         }
+        }
+       ]
+      }
+     },
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ]
+   },
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a 6 by 5 square grid. On your turn in the 'main' step you take one action: Slide a runner in a straight line, then in the 'economy' step you take one action (or pass): Work for coin. Automatic effects: flip adjacent, surround. Game-ending rules: wiped out (eliminate, result lose); coin goal (resource threshold, result win). At the turn limit the game is drawn.",
+    "after": "The board is a 6 by 5 square grid. On your turn in the 'main' step you take one action: Slide a runner in a straight line, then in the 'economy' step you take one action (or pass): Work for coin. Automatic effects: flip adjacent, surround. Game-ending rules: wiped out (eliminate, result lose); coin goal (resource threshold, result win). At the turn limit the game is drawn. Rule change: inverted incentive: whenever one of your pieces or cells is taken by your opponent you gain 1 solace, and the first player with 3 solace wins."
+   },
+   {
+    "op": "add",
+    "path": "/objectives/2",
+    "after": {
+     "id": "solace_goal",
+     "kind": "resource_threshold",
+     "resource": "solace",
+     "result": "win",
+     "threshold": 3
+    }
+   },
+   {
+    "op": "add",
+    "path": "/players/resources/solace",
+    "after": {
+     "display": {
+      "kind": "number",
+      "label": "Solace"
+     },
+     "initial": 0,
+     "max": 99
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,1177 @@
+{
+ "card": {
+  "id": "g_b1fdfade72",
+  "name": "Zaneilspire",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "square-grid",
+   "graph",
+   "crossover"
+  ],
+  "players": 2,
+  "summary": "Played on a 6 by 5 grid of squares; a player wins as soon as they have no runners left on the board.",
+  "generation": 14,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_bfd5936564"
+  ],
+  "avg_length": 153.05,
+  "metrics": {
+   "balance": {
+    "value": 0.8999999999999999,
+    "lo": 0.6915537836942245,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.9761904761904763,
+    "lo": 0.7905671409125943,
+    "hi": 1.0,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.23293041489709246,
+    "n": 18
+   },
+   "novelty": {
+    "value": 0.26903357270800127,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.6063734962938648
+   },
+   "replayability": {
+    "value": 0.5015365776584189,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 382,
+  "thumb_ply": 61
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "slide",
+    "label": "Slide a runner in a straight line",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "runner"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "union": [
+        {
+         "union": [
+          {
+           "ray": [
+            "$from",
+            1,
+            0,
+            8
+           ]
+          },
+          {
+           "ray": [
+            "$from",
+            -1,
+            0,
+            8
+           ]
+          }
+         ]
+        },
+        {
+         "union": [
+          {
+           "ray": [
+            "$from",
+            0,
+            1,
+            8
+           ]
+          },
+          {
+           "ray": [
+            "$from",
+            0,
+            -1,
+            8
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "not": [
+        {
+         "friendly": [
+          "$to"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin_b",
+       "value": "#work_gain_b"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   },
+   {
+    "cost": {
+     "coin": "#persuade_cost"
+    },
+    "effects": [
+     {
+      "transform": {
+       "at": "$to",
+       "owner": "me"
+      }
+     }
+    ],
+    "id": "persuade",
+    "label": "Pay to turn an adjacent enemy piece",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Crossover: board and movement from Litany Hold, economy and goals from Omen Gate.",
+   "family": [
+    "movement",
+    "square-grid",
+    "graph",
+    "crossover"
+   ],
+   "id": "g_b1fdfade72",
+   "name": "Zaneilspire",
+   "players": 2,
+   "rules_text": "The board is a 6 by 5 square grid. On your turn in the 'main' step you take one action: Slide a runner in a straight line, then in the 'economy' step you take one action (or pass): Work for coin. Automatic effects: flip adjacent, surround. Game-ending rules: wiped out (eliminate, result lose); coin goal (resource threshold, result win). At the turn limit the game is drawn. Rule change: inverted goal: a player who has no runners left on the board wins the game. Rule change: New rule: Once per turn you may pay 3 coin to convert an enemy piece next to one of yours so it becomes yours. Rule change: the automatic effect 'stipend' no longer exists. Rule change: the victory rule 'coin_goal' no longer exists. Rule change: the 'economy' step is split in two: first work, then persuade."
+  },
+  "objectives": [
+   {
+    "id": "wiped_out",
+    "kind": "eliminate",
+    "piece": "runner",
+    "result": "win"
+   }
+  ],
+  "params": {
+   "coin_goal": 25,
+   "coin_goal_b": 30,
+   "flip_at": 2,
+   "persuade_cost": 2,
+   "surround_at": 3,
+   "work_gain": 2,
+   "work_gain_b": 1
+  },
+  "pieces": {
+   "runner": {
+    "glyphs": [
+     "R",
+     "r"
+    ],
+    "label": "Runner"
+   }
+  },
+  "players": {
+   "colors": [
+    "#b84a62",
+    "#5b6770"
+   ],
+   "names": [
+    "Rose",
+    "Iron"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    },
+    "coin_b": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 3,
+     "max": 999
+    }
+   },
+   "zones": {
+    "captured": {
+     "display": {
+      "kind": "number",
+      "label": "Captured"
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        5
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@edge_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@edge_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "edge_runner"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "runner"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "adjacency": 8,
+   "height": 5,
+   "kind": "square",
+   "width": 6
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "transform": {
+          "at": "$c",
+          "owner": "me"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#flip_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "flip_adjacent",
+    "on": "after_action"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "remove": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#surround_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "surround",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "slide"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "work"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy_b",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "eaa566f5908f3a923dc2e9d7be30d5f7161c30c043a58dc5a4fa0caa40d18306",
+ "rules_text": "Zaneilspire is a game for two players. The board is a 6 by 5 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their eight surrounding squares, diagonals included.\nThe players are Rose and Iron, in turn order. Rose moves first. The game uses one kind of piece, the runner. Each player starts with 12 runners. Rose's runners fill the bottom two rows. Iron's runners fill the top two rows. Each player starts with 4 coin and 3 coin. Each player has a captured pile, empty at the start.\nA turn has three steps, played in order. First, in the main step, take one action (Slide). Then, in the economy step, take one action (Work) or pass. Last, in the economy b step, take one action (Persuade) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nSlide (slide a runner in a straight line): Choose a starting cell: one of your runners. Choose a destination: one of the cells to the right from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells to the left from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells up from the starting cell, up to 8 steps away, stopping at the first piece (which is included) or one of the cells down from the starting cell, up to 8 steps away, stopping at the first piece (which is included), provided it does not hold one of your pieces. Then move the piece on the starting cell to the destination, capturing any piece already there (it goes to your captured pile).\nWork (work for coin): Gain 1 coin.\nPersuade (pay to turn an adjacent enemy piece): Choose a starting cell: one of your pieces. Choose a destination: one of the cells next to the starting cell, provided it holds an enemy piece. It costs 2 coin. Then give the piece on the destination to you.\n\nAutomatic effects:\nFlip adjacent: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 2: give the piece on that cell to you.\nSurround: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 3: remove the piece on that cell.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nWiped out: a player wins as soon as they have no runners left on the board.\nIf the game is still going when turn 100 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "mutation",
+  "operator": "change_turn_structure",
+  "model_id": null,
+  "prompt": null,
+  "seed": 898762343,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    40,
+    32
+   ],
+   "draws": 8,
+   "n": 80,
+   "diff": 0.050000000000000044,
+   "lo": 0.4411950788935597,
+   "hi": 0.6542231081528878,
+   "score": 0.55
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.05,
+    "b": "random",
+    "hi": 0.16503877369140957,
+    "lo": 0.013820667386148358,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "greedy",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8859919510156239,
+    "lo": 0.6386256282959363,
+    "n": 40,
+    "score_vs_ref": 0.7875
+   },
+   {
+    "budget": 64,
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40,
+    "score_vs_ref": 0.925
+   },
+   {
+    "budget": 160,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   }
+  ],
+  "length_hist": [
+   [
+    30,
+    4
+   ],
+   [
+    60,
+    2
+   ],
+   [
+    75,
+    4
+   ],
+   [
+    90,
+    2
+   ],
+   [
+    105,
+    4
+   ],
+   [
+    120,
+    2
+   ],
+   [
+    150,
+    6
+   ],
+   [
+    165,
+    4
+   ],
+   [
+    180,
+    4
+   ],
+   [
+    210,
+    2
+   ],
+   [
+    255,
+    2
+   ],
+   [
+    300,
+    4
+   ]
+  ],
+  "branching": {
+   "max": 46,
+   "mean": 8.42829140803659
+  },
+  "termination_rate": 0.9,
+  "draw_rate": 0.1,
+  "cycle_rate": 0.0,
+  "opening_entropy": 3.3841837197791893,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.55 (95% interval 0.44–0.65) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 100% of 40 games against 8 playouts (95% interval 91%–100%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.84 against 64 playouts over 40 games (95% interval 0.69–0.92); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "33% of 18 sampled positions have one clearly best move; mean value spread between best and worst move is 0.16."
+   },
+   {
+    "kind": "warning",
+    "text": "Mean branching is 8.4 legal actions (maximum 46); 30% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 153.1 plies on average (range 37–300)."
+   },
+   {
+    "kind": "ok",
+    "text": "10% of strong self-play games are draws; 90% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "12 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 99% of 400 games by a rule, with a draw rate of 1%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 52.2 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.05 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6177304195572547815",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "slide:c2,c3",
+    "pass",
+    "persuade:c3,d4",
+    "slide:b4,c4",
+    "work",
+    "pass",
+    "slide:a2,a3",
+    "pass",
+    "persuade:a3,a4",
+    "slide:e4,e3",
+    "pass",
+    "persuade:e3,d2",
+    "slide:d1,d2",
+    "pass",
+    "pass",
+    "slide:c4,c3",
+    "pass",
+    "persuade:c3,d2",
+    "slide:f2,e2",
+    "pass",
+    "pass",
+    "slide:a4,c4",
+    "work",
+    "pass",
+    "slide:a3,c3",
+    "pass",
+    "pass",
+    "slide:c4,a4",
+    "pass",
+    "pass",
+    "slide:e2,e3",
+    "work",
+    "pass",
+    "slide:a4,a3",
+    "pass",
+    "pass",
+    "slide:e3,e4",
+    "pass",
+    "pass",
+    "slide:b5,b2",
+    "work",
+    "pass",
+    "slide:e1,e3",
+    "pass",
+    "pass",
+    "slide:d4,d3",
+    "pass",
+    "pass",
+    "slide:c1,c3",
+    "pass",
+    "pass",
+    "slide:a5,a4",
+    "work",
+    "pass",
+    "slide:f1,d1",
+    "work",
+    "pass",
+    "slide:d5,d4",
+    "pass",
+    "pass",
+    "slide:b1,b2",
+    "work",
+    "pass",
+    "slide:c3,c2",
+    "pass",
+    "pass",
+    "slide:a1,c1",
+    "pass",
+    "pass",
+    "slide:b2,b5"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "wiped_out",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6177304195572547815",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "slide:c2,c3",
+    "pass",
+    "persuade:c3,d4",
+    "slide:b4,c4",
+    "work",
+    "pass",
+    "slide:a2,a3",
+    "pass",
+    "persuade:a3,a4",
+    "slide:e4,e3",
+    "pass",
+    "persuade:e3,d2",
+    "slide:d1,d2",
+    "pass",
+    "pass",
+    "slide:c4,c3",
+    "pass",
+    "persuade:c3,d2",
+    "slide:f2,e2",
+    "pass",
+    "pass",
+    "slide:a4,c4",
+    "work",
+    "pass",
+    "slide:a3,c3",
+    "pass",
+    "pass",
+    "slide:c4,a4",
+    "pass",
+    "pass",
+    "slide:e2,e3",
+    "work",
+    "pass",
+    "slide:a4,a3",
+    "pass",
+    "pass",
+    "slide:e3,e4",
+    "pass",
+    "pass",
+    "slide:b5,b2",
+    "work",
+    "pass",
+    "slide:e1,e3",
+    "pass",
+    "pass",
+    "slide:d4,d3",
+    "pass",
+    "pass",
+    "slide:c1,c3",
+    "pass",
+    "pass",
+    "slide:a5,a4",
+    "work",
+    "pass",
+    "slide:f1,d1",
+    "work",
+    "pass",
+    "slide:d5,d4",
+    "pass",
+    "pass",
+    "slide:b1,b2",
+    "work",
+    "pass",
+    "slide:c3,c2",
+    "pass",
+    "pass",
+    "slide:a1,c1",
+    "pass",
+    "pass",
+    "slide:b2,b5"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "wiped_out",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "14531791825767186352",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "slide:f2,f3",
+    "work",
+    "persuade:f3,e4",
+    "slide:b4,b3",
+    "pass",
+    "persuade:e4,f3",
+    "slide:e2,e3",
+    "work",
+    "persuade:b3,c4",
+    "slide:f3,f1",
+    "pass",
+    "persuade:f1,e1",
+    "slide:c2,c4",
+    "pass",
+    "pass",
+    "slide:f4,f3",
+    "pass",
+    "pass",
+    "slide:b3,d3",
+    "pass",
+    "pass",
+    "slide:c4,b4",
+    "work",
+    "pass",
+    "slide:a2,a3",
+    "work",
+    "pass",
+    "slide:b4,c4",
+    "work",
+    "pass",
+    "slide:a3,d3",
+    "work",
+    "pass",
+    "slide:a4,a1",
+    "pass",
+    "pass",
+    "slide:b2,b5",
+    "pass",
+    "pass",
+    "slide:d3,b3",
+    "work"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "wiped_out",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_bfd5936564",
+   "g_5f9d7c4f9b",
+   "g_d88c6af87e",
+   "g_b9509ab909",
+   "g_c4c7e3aae8",
+   "g_0ce4f25d88",
+   "g_1aa3aea79a",
+   "g_8fd09722af"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a 6 by 5 square grid. On your turn in the 'main' step you take one action: Slide a runner in a straight line, then in the 'economy' step you take one action (or pass): Work for coin. Automatic effects: flip adjacent, surround. Game-ending rules: wiped out (eliminate, result lose); coin goal (resource threshold, result win). At the turn limit the game is drawn. Rule change: inverted goal: a player who has no runners left on the board wins the game. Rule change: New rule: Once per turn you may pay 3 coin to convert an enemy piece next to one of yours so it becomes yours. Rule change: the automatic effect 'stipend' no longer exists. Rule change: the victory rule 'coin_goal' no longer exists.",
+    "after": "The board is a 6 by 5 square grid. On your turn in the 'main' step you take one action: Slide a runner in a straight line, then in the 'economy' step you take one action (or pass): Work for coin. Automatic effects: flip adjacent, surround. Game-ending rules: wiped out (eliminate, result lose); coin goal (resource threshold, result win). At the turn limit the game is drawn. Rule change: inverted goal: a player who has no runners left on the board wins the game. Rule change: New rule: Once per turn you may pay 3 coin to convert an enemy piece next to one of yours so it becomes yours. Rule change: the automatic effect 'stipend' no longer exists. Rule change: the victory rule 'coin_goal' no longer exists. Rule change: the 'economy' step is split in two: first work, then persuade."
+   },
+   {
+    "op": "replace",
+    "path": "/turn/phases",
+    "before": [
+     {
+      "actions": [
+       "slide"
+      ],
+      "allow_pass": false,
+      "id": "main",
+      "max_actions": 1
+     },
+     {
+      "actions": [
+       "work",
+       "persuade"
+      ],
+      "allow_pass": true,
+      "id": "economy",
+      "max_actions": 1
+     }
+    ],
+    "after": [
+     {
+      "actions": [
+       "slide"
+      ],
+      "allow_pass": false,
+      "id": "main",
+      "max_actions": 1
+     },
+     {
+      "actions": [
+       "work"
+      ],
+      "allow_pass": true,
+      "id": "economy",
+      "max_actions": 1
+     },
+     {
+      "actions": [
+       "persuade"
+      ],
+      "allow_pass": true,
+      "id": "economy_b",
+      "max_actions": 1
+     }
+    ]
+   }
+  ]
+ }
+}

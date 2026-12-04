@@ -1,0 +1,909 @@
+{
+ "card": {
+  "id": "g_1c8d804740",
+  "name": "Tithe Stead",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "graph"
+  ],
+  "players": 2,
+  "summary": "Played on a map of 12 sites joined by roads; a player wins as soon as one of their walkers stands on the sites N10 and N11 for Ochre and the sites N0 and N1 for Teal.",
+  "generation": 3,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 13.15,
+  "metrics": {
+   "balance": {
+    "value": 0.8,
+    "lo": 0.599236551917419,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.7583333333333333,
+    "lo": 0.4511189987285772,
+    "hi": 0.9607565657228572,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.820659062103929,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.344409282700422,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5114395297985775
+   },
+   "replayability": {
+    "value": 0.4271794176732261,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 822,
+  "thumb_ply": 5
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "step",
+    "label": "Step to an adjacent empty cell",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": "#work_gain"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   },
+   {
+    "cost": {
+     "coin": "#persuade_cost"
+    },
+    "effects": [
+     {
+      "transform": {
+       "at": "$to",
+       "owner": "me"
+      }
+     }
+    ],
+    "id": "persuade",
+    "label": "Pay to turn an adjacent enemy piece",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Synthesised movement game from primitive fragments: topo_graph_lattice12, piece_walker, setup_rows_walker, act_step, act_work, act_persuade, trig_surround, cap_coin, obj_reach_walker.",
+   "family": [
+    "movement",
+    "graph"
+   ],
+   "id": "g_1c8d804740",
+   "name": "Tithe Stead",
+   "players": 2,
+   "rules_text": "The board is a lattice of twelve junctions in three rows of four. Each player starts with walkers filling the cells nearest their own side. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, move one of your walkers to an adjacent empty cell. Once per turn you may work to gain 1 coin. Once per turn you may pay 2 coin to convert an enemy piece next to one of yours so it becomes yours. After each action, every enemy piece with at least 2 of your pieces around it is removed. You win at once when one of your walkers reaches the far edge of the board (player 1 the bottom row, player 2 the top). If nobody has won when the turn limit is reached, the player with more coin wins (score: coin)."
+  },
+  "objectives": [
+   {
+    "id": "crossing",
+    "kind": "reach",
+    "piece": "walker",
+    "regions": [
+     "edge_b",
+     "edge_a"
+    ],
+    "result": "win"
+   }
+  ],
+  "params": {
+   "persuade_cost": 2,
+   "surround_at": 2,
+   "work_gain": 1
+  },
+  "pieces": {
+   "walker": {
+    "glyphs": [
+     "W",
+     "w"
+    ],
+    "label": "Walker"
+   }
+  },
+  "players": {
+   "colors": [
+    "#d9b26a",
+    "#3b8686"
+   ],
+   "names": [
+    "Ochre",
+    "Teal"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n10"
+      },
+      {
+       "cell": "n11"
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n2"
+      },
+      {
+       "cell": "n3"
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n10"
+      },
+      {
+       "cell": "n11"
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "res": [
+    "$p",
+    "coin"
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "directed": false,
+   "edges": [
+    [
+     "n0",
+     "n1"
+    ],
+    [
+     "n0",
+     "n4"
+    ],
+    [
+     "n1",
+     "n2"
+    ],
+    [
+     "n1",
+     "n5"
+    ],
+    [
+     "n2",
+     "n3"
+    ],
+    [
+     "n2",
+     "n6"
+    ],
+    [
+     "n3",
+     "n7"
+    ],
+    [
+     "n4",
+     "n5"
+    ],
+    [
+     "n4",
+     "n8"
+    ],
+    [
+     "n5",
+     "n6"
+    ],
+    [
+     "n5",
+     "n9"
+    ],
+    [
+     "n6",
+     "n7"
+    ],
+    [
+     "n6",
+     "n10"
+    ],
+    [
+     "n7",
+     "n11"
+    ],
+    [
+     "n8",
+     "n9"
+    ],
+    [
+     "n9",
+     "n10"
+    ],
+    [
+     "n10",
+     "n11"
+    ]
+   ],
+   "kind": "graph",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "N0",
+     "x": 7.5,
+     "y": 4.0
+    },
+    {
+     "id": "n1",
+     "label": "N1",
+     "x": 7.03,
+     "y": 5.75
+    },
+    {
+     "id": "n2",
+     "label": "N2",
+     "x": 5.75,
+     "y": 7.03
+    },
+    {
+     "id": "n3",
+     "label": "N3",
+     "x": 4.0,
+     "y": 7.5
+    },
+    {
+     "id": "n4",
+     "label": "N4",
+     "x": 2.25,
+     "y": 7.03
+    },
+    {
+     "id": "n5",
+     "label": "N5",
+     "x": 0.97,
+     "y": 5.75
+    },
+    {
+     "id": "n6",
+     "label": "N6",
+     "x": 0.5,
+     "y": 4.0
+    },
+    {
+     "id": "n7",
+     "label": "N7",
+     "x": 0.97,
+     "y": 2.25
+    },
+    {
+     "id": "n8",
+     "label": "N8",
+     "x": 2.25,
+     "y": 0.97
+    },
+    {
+     "id": "n9",
+     "label": "N9",
+     "x": 4.0,
+     "y": 0.5
+    },
+    {
+     "id": "n10",
+     "label": "N10",
+     "x": 5.75,
+     "y": 0.97
+    },
+    {
+     "id": "n11",
+     "label": "N11",
+     "x": 7.03,
+     "y": 2.25
+    }
+   ]
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": 1
+      }
+     }
+    ],
+    "id": "stipend",
+    "on": "turn_start"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "remove": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#surround_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "surround",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "step"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "work",
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "dec2728f4f43c6e6a3f2b7d4e6c3a1e574d64a7b2cdad8370e8df70b4115cf77",
+ "rules_text": "Tithe Stead is a game for two players. The board is a map of 12 sites joined by roads. N0 is joined to N1 and N4. N1 is joined to N0, N2, and N5. N2 is joined to N1, N3, and N6. N3 is joined to N2 and N7. N4 is joined to N0, N5, and N8. N5 is joined to N1, N4, N6, and N9. N6 is joined to N2, N5, N7, and N10. N7 is joined to N3, N6, and N11. N8 is joined to N4 and N9. N9 is joined to N5, N8, and N10. N10 is joined to N6, N9, and N11. N11 is joined to N7 and N10. The edge b region is the sites N10 and N11. The edge a region is the sites N0 and N1.\nThe players are Ochre and Teal, in turn order. Ochre moves first. The game uses one kind of piece, the walker. Each player starts with 2 walkers. Ochre's walkers start among N0 and N1. Teal's walkers start among N10 and N11. Each player starts with 4 coin.\nA turn has two steps, played in order. First, in the main step, take one action (Step). Last, in the economy step, take one action (Work or Persuade) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nStep (step to an adjacent empty site): Choose a starting site: one of your walkers. Choose a destination: one of the sites next to the starting site, provided it is empty. Then move the piece on the starting site to the destination, destroying any piece already there.\nWork (work for coin): Gain 1 coin.\nPersuade (pay to turn an adjacent enemy piece): Choose a starting site: one of your pieces. Choose a destination: one of the sites next to the starting site, provided it holds an enemy piece. It costs 2 coin. Then give the piece on the destination to you.\n\nAutomatic effects:\nStipend: At the start of your turn, gain 1 coin.\nSurround: After you take any action, for each piece of your opponent's that is such that the number of sites next to it that hold one of your pieces is at least 2: remove the piece on that site.\nEach player's score is their coin.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCrossing: a player wins as soon as one of their walkers stands on the sites N10 and N11 for Ochre and the sites N0 and N1 for Teal.\nIf the game is still going when turn 100 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 786655593,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    32,
+    48
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": -0.09999999999999998,
+   "lo": 0.2996182759587095,
+   "hi": 0.5095453499483961,
+   "score": 0.4
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.8,
+    "b": "random",
+    "hi": 0.8950001027456229,
+    "lo": 0.6524269365360051,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "greedy",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8389198375233266,
+    "lo": 0.5716504419378944,
+    "n": 40,
+    "score_vs_ref": 0.725
+   },
+   {
+    "budget": 64,
+    "hi": 0.8950001027456229,
+    "lo": 0.6524269365360051,
+    "n": 40,
+    "score_vs_ref": 0.8
+   },
+   {
+    "budget": 160,
+    "hi": 0.9604204713173936,
+    "lo": 0.7694822477247771,
+    "n": 40,
+    "score_vs_ref": 0.9
+   }
+  ],
+  "length_hist": [
+   [
+    6,
+    2
+   ],
+   [
+    8,
+    2
+   ],
+   [
+    10,
+    12
+   ],
+   [
+    12,
+    14
+   ],
+   [
+    16,
+    4
+   ],
+   [
+    18,
+    4
+   ],
+   [
+    20,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 8,
+   "mean": 3.2129277566539924
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 2.0609640474436812,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.40 (95% interval 0.30–0.51) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 90% of 40 games against 8 playouts (95% interval 77%–96%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.70 against 64 playouts over 40 games (95% interval 0.55–0.82); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "42% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.39."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 3.2 legal actions (maximum 8); 2% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 13.2 plies on average (range 7–21)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "6 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 40.1 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.80 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "5080641530694859931",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:n1,n5",
+    "work",
+    "step:n10,n6",
+    "persuade:n6,n5",
+    "step:n0,n4",
+    "persuade:n4,n5",
+    "step:n6,n2",
+    "work",
+    "step:n5,n9",
+    "work",
+    "step:n2,n1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 7
+     },
+     {
+      "result": "win",
+      "score": 6
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "5080641530694859931",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:n1,n5",
+    "work",
+    "step:n10,n6",
+    "persuade:n6,n5",
+    "step:n0,n4",
+    "persuade:n4,n5",
+    "step:n6,n2",
+    "work",
+    "step:n5,n9",
+    "work",
+    "step:n2,n1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 7
+     },
+     {
+      "result": "win",
+      "score": 6
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "7098274792623137054",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:n0,n4",
+    "work",
+    "step:n11,n7",
+    "pass",
+    "step:n4,n8",
+    "work",
+    "step:n10,n9",
+    "persuade:n9,n8",
+    "step:n1,n5",
+    "persuade:n5,n9",
+    "step:n7,n6",
+    "persuade:n6,n5",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 8
+     },
+     {
+      "result": "win",
+      "score": 3
+     }
+    ],
+    "reason": "no_moves",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

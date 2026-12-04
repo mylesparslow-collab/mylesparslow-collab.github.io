@@ -1,0 +1,787 @@
+{
+ "card": {
+  "id": "g_12ac9f951e",
+  "name": "Chord Wick",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "connection",
+   "placement",
+   "hex-grid",
+   "classic"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 37 cells; a player wins as soon as they build an unbroken chain of adjacent cells of their own pieces that connects their two sides (Red must join the lower-left edge to the upper-right edge; Blue must join the top edge to the bottom edge).",
+  "generation": 2,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "ref-span-hex"
+  ],
+  "avg_length": 27.85,
+  "metrics": {
+   "balance": {
+    "value": 0.925,
+    "lo": 0.714959871255705,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.8214285714285714,
+    "lo": 0.5786913201733619,
+    "hi": 0.963682126915838,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.9892280071813285,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.12760416666666669,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.6566382395918191
+   },
+   "replayability": {
+    "value": 0.6872589051745355,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 497,
+  "thumb_ply": 11
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     },
+     {
+      "set_attr": {
+       "at": "$at",
+       "attr": "ripe",
+       "value": 0
+      }
+     }
+    ],
+    "id": "place",
+    "label": "Place a stone",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "empty": [
+          "$at"
+         ]
+        },
+        {
+         "ge": [
+          {
+           "attr": [
+            "$at",
+            "ripe"
+           ]
+          },
+          5
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "cell_attrs": {
+   "ripe": {
+    "display": {
+     "kind": "bar",
+     "label": "Rest"
+    },
+    "initial": 5,
+    "max": 5,
+    "min": 0
+   }
+  },
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 40
+  },
+  "meta": {
+   "description": "A Hex-style connection game on a hexagon-shaped board: each player tries to join their own pair of opposite edges with an unbroken chain of stones.",
+   "family": [
+    "connection",
+    "placement",
+    "hex-grid",
+    "classic"
+   ],
+   "id": "g_12ac9f951e",
+   "name": "Chord Wick",
+   "players": 2,
+   "rules_text": "The board is a hexagon of 37 cells. Players take turns placing one stone of their colour on any empty cell; stones never move and are never removed. Red wins by building a chain of adjacent red stones that touches both the west edge and the east edge. Blue wins by building a chain of adjacent blue stones that touches both the north edge and the south edge. Corner cells count for both edges they sit on. If the board fills up and neither chain exists, the game is a draw. Rule change: 'Place a stone' needs rest: after a cell is used by it, that cell cannot take part again until 5 turn changes have passed."
+  },
+  "objectives": [
+   {
+    "id": "chain",
+    "kind": "connect",
+    "result": "win",
+    "sides": [
+     [
+      "west",
+      "east"
+     ],
+     [
+      "north",
+      "south"
+     ]
+    ]
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "R",
+     "b"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#c8442c",
+    "#2f6f8f"
+   ],
+   "names": [
+    "Red",
+    "Blue"
+   ]
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "west"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "east"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "north"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "south"
+   }
+  ],
+  "topology": {
+   "kind": "hex",
+   "radius": 3
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "add_attr": {
+          "at": "$tk",
+          "attr": "ripe",
+          "value": 1
+         }
+        }
+       ],
+       "in": "cells",
+       "var": "$tk"
+      }
+     }
+    ],
+    "id": "tick_ripe",
+    "on": "turn_start"
+   }
+  ],
+  "turn": {
+   "phases": [
+    {
+     "actions": [
+      "place"
+     ],
+     "id": "place",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "13c24524cf4ed929b3ebc1503364679595041ebb4b465c5c5c2b4a09c05547bd",
+ "rules_text": "Chord Wick is a game for two players. The board is a hexagon of 37 cells, 7 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so d4 is the centre. Each cell also tracks its rest (from 0 to 5). The west region is the lower-left edge. The east region is the upper-right edge. The north region is the top edge. The south region is the bottom edge.\nThe players are Red and Blue, in turn order. Red moves first. The game uses one kind of piece, the stone.\nOn your turn you take one action (Place). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace (place a stone): Choose a cell, provided it is empty and has a rest of at least 5. Then place a stone on the chosen cell, then set the rest of the chosen cell to 0.\n\nAutomatic effects:\nTick ripe: At the start of your turn, for each cell: increase the rest of that cell by 1.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nChain: a player wins as soon as they build an unbroken chain of adjacent cells of their own pieces that connects their two sides (Red must join the lower-left edge to the upper-right edge; Blue must join the top edge to the bottom edge).\nBoard full: the game is drawn as soon as the number of cells that are empty is 0.\nIf the game is still going when turn 40 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "mutation",
+  "operator": "add_temporal_delay",
+  "model_id": null,
+  "prompt": null,
+  "seed": 783860259,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    30,
+    24
+   ],
+   "draws": 26,
+   "n": 80,
+   "diff": 0.03749999999999998,
+   "lo": 0.42904357591268794,
+   "hi": 0.6425200643721475,
+   "score": 0.5375
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.5875,
+    "b": "random",
+    "hi": 0.7257554475239686,
+    "lo": 0.4339107722665062,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.9875,
+    "b": "random",
+    "hi": 0.9986936123590933,
+    "lo": 0.8908753264735523,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.9625,
+    "b": "greedy",
+    "hi": 0.9912921575958701,
+    "lo": 0.8526578612966399,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8581288136090369,
+    "lo": 0.5980603857923198,
+    "n": 40,
+    "score_vs_ref": 0.75
+   },
+   {
+    "budget": 64,
+    "hi": 0.9804281379909284,
+    "lo": 0.8179029609614458,
+    "n": 40,
+    "score_vs_ref": 0.9375
+   },
+   {
+    "budget": 160,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   }
+  ],
+  "length_hist": [
+   [
+    18,
+    2
+   ],
+   [
+    20,
+    6
+   ],
+   [
+    22,
+    8
+   ],
+   [
+    24,
+    4
+   ],
+   [
+    26,
+    4
+   ],
+   [
+    30,
+    4
+   ],
+   [
+    36,
+    12
+   ]
+  ],
+  "branching": {
+   "max": 37,
+   "mean": 22.771992818671453
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.3,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.321928094887363,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.54 (95% interval 0.43–0.64) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 100% of 40 games against 8 playouts (95% interval 91%–100%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.68 against 64 playouts over 40 games (95% interval 0.52–0.80); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.99 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.96 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "8% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.66."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 22.8 legal actions (maximum 37); 1% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 27.9 plies on average (range 18–37)."
+   },
+   {
+    "kind": "ok",
+    "text": "30% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "20 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 32%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 21.6 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.59 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "13029307636145738318",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:d4",
+    "place:e4",
+    "place:a6",
+    "place:c2",
+    "place:f3",
+    "place:f4",
+    "place:b3",
+    "place:c3",
+    "place:d1",
+    "place:a7",
+    "place:c4",
+    "place:e6",
+    "place:e3",
+    "place:d2",
+    "place:e1",
+    "place:b4",
+    "place:b5",
+    "place:c7",
+    "place:e5",
+    "place:g3",
+    "place:g2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "13029307636145738318",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:d4",
+    "place:e4",
+    "place:a6",
+    "place:c2",
+    "place:f3",
+    "place:f4",
+    "place:b3",
+    "place:c3",
+    "place:d1",
+    "place:a7",
+    "place:c4",
+    "place:e6",
+    "place:e3",
+    "place:d2",
+    "place:e1",
+    "place:b4",
+    "place:b5",
+    "place:c7",
+    "place:e5",
+    "place:g3",
+    "place:g2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "2909099848853469824",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:f2",
+    "place:d2",
+    "place:g3",
+    "place:b4",
+    "place:e6",
+    "place:d6",
+    "place:e1",
+    "place:a6",
+    "place:a7",
+    "place:b6",
+    "place:c2",
+    "place:g1",
+    "place:g4",
+    "place:d3",
+    "place:e3",
+    "place:b5",
+    "place:c7",
+    "place:b7",
+    "place:f1",
+    "place:d7",
+    "place:d1",
+    "place:e4",
+    "place:d5",
+    "place:g2",
+    "place:e5",
+    "place:d4",
+    "place:f3",
+    "place:a4",
+    "place:b3",
+    "place:a5",
+    "place:f5",
+    "place:e2",
+    "place:c6",
+    "place:c3",
+    "place:f4",
+    "place:c5",
+    "place:c4"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "draw",
+      "score": 0
+     },
+     {
+      "result": "draw",
+      "score": 0
+     }
+    ],
+    "reason": "board_full",
+    "terminal": true,
+    "winner": null
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "ref-span-hex"
+  ],
+  "children": [
+   "g_d4a640bef0",
+   "g_e4a23cbfd4"
+  ],
+  "diff_from_parent": [
+   {
+    "op": "add",
+    "path": "/actions/0/effects/1",
+    "after": {
+     "set_attr": {
+      "at": "$at",
+      "attr": "ripe",
+      "value": 0
+     }
+    }
+   },
+   {
+    "op": "add",
+    "path": "/actions/0/params/0/where/and",
+    "after": [
+     {
+      "empty": [
+       "$at"
+      ]
+     },
+     {
+      "ge": [
+       {
+        "attr": [
+         "$at",
+         "ripe"
+        ]
+       },
+       5
+      ]
+     }
+    ]
+   },
+   {
+    "op": "remove",
+    "path": "/actions/0/params/0/where/empty",
+    "before": [
+     "$at"
+    ]
+   },
+   {
+    "op": "add",
+    "path": "/cell_attrs",
+    "after": {
+     "ripe": {
+      "display": {
+       "kind": "bar",
+       "label": "Rest"
+      },
+      "initial": 5,
+      "max": 5,
+      "min": 0
+     }
+    }
+   },
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a hexagon of 37 cells. Players take turns placing one stone of their colour on any empty cell; stones never move and are never removed. Red wins by building a chain of adjacent red stones that touches both the west edge and the east edge. Blue wins by building a chain of adjacent blue stones that touches both the north edge and the south edge. Corner cells count for both edges they sit on. If the board fills up and neither chain exists, the game is a draw.",
+    "after": "The board is a hexagon of 37 cells. Players take turns placing one stone of their colour on any empty cell; stones never move and are never removed. Red wins by building a chain of adjacent red stones that touches both the west edge and the east edge. Blue wins by building a chain of adjacent blue stones that touches both the north edge and the south edge. Corner cells count for both edges they sit on. If the board fills up and neither chain exists, the game is a draw. Rule change: 'Place a stone' needs rest: after a cell is used by it, that cell cannot take part again until 5 turn changes have passed."
+   },
+   {
+    "op": "add",
+    "path": "/triggers",
+    "after": [
+     {
+      "effects": [
+       {
+        "for_each": {
+         "do": [
+          {
+           "add_attr": {
+            "at": "$tk",
+            "attr": "ripe",
+            "value": 1
+           }
+          }
+         ],
+         "in": "cells",
+         "var": "$tk"
+        }
+       }
+      ],
+      "id": "tick_ripe",
+      "on": "turn_start"
+     }
+    ]
+   }
+  ]
+ }
+}

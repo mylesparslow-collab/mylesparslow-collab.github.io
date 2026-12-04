@@ -158,12 +158,12 @@ WRAPW = {'legal': 176, 'research': 290, 'business': 170, 'creative': 150, 'desig
 
 # The corridor: Legal on the W lane, Research on the E lane, two capsules on it.
 LW, RE = CX - h, CX + h
-Y1 = CY - 215          # Skippy L06 / Atlas R05
-Y2 = 76                # Citation Gate L11 / citation audit R16
-TOP = 30               # Legal's run along the top
+Y1 = 549               # Skippy L06 / Atlas R05
+Y2 = 58                # Citation Gate L11 / citation audit R16
+TOP = 16               # Legal's run along the top
 LX = 185               # Legal's west column
 ROUTE['legal'] = [P(LW, CY), P(LW, TOP + 30), P(LW - 30, TOP), P(LX + 30, TOP), P(LX, TOP + 30), P(LX, 905)]
-PINS['legal'] = {0: P(LW, CY - 55), 5: P(LW, Y1), 9: P(LW, Y2), 10: P(LX, 105), BY['legal']['n'] - 1: P(LX, 905)}
+PINS['legal'] = {0: P(LW, CY - 48), 5: P(LW, Y1), 9: P(LW, Y2), 10: P(LX, 105), BY['legal']['n'] - 1: P(LX, 905)}
 SIDES['legal'] = ['W'] * 11 + ['E'] * (BY['legal']['n'] - 11)
 
 ROUTE['research'] = [P(RE, CY + 175), P(RE, Y2), P(RE, Y2 - 23)]
@@ -182,16 +182,24 @@ SIDES['business'] = ['N'] * 3 + ['NW'] * (BY['business']['n'] - 3)
 c_turn = P(BC_x + 60, C0[1])
 C_low = CY + 150
 c_down = along(c_turn, 'SE', (C_low - C0[1]) / S2)
-C_end = 1890
-ROUTE['creative'] = [C0, c_turn, c_down, P(C_end, C_low)]
-PINS['creative'] = {0: P(CX + 120, C0[1]), 3: P(BC_x, C0[1]), 4: P(c_down[0] + 70, C_low), 15: P(C_end, C_low)}
-SIDES['creative'] = ['S', 'N', 'S', 'N', 'S', 'N', 'S', 'N', 'S', 'N', 'S', 'N', 'S', 'N', 'S', 'N']
+# Creative then turns NE up the empty band between Business and the river, labels on the NW side.
+c_up = P(c_down[0] + 97, C_low)
+C_top = 350
+c_end = along(c_up, 'NE', (C_low - C_top) / S2)
+ROUTE['creative'] = [C0, c_turn, c_down, c_up, c_end]
+ce = CASE['clayexplainers']['k']   # the Ad studio interchange: last station on the short run east of the hub
+PINS['creative'] = {0: P(CX + 120, C0[1]), ce: P(BC_x, C0[1]), ce + 1: P(c_down[0] + 70, C_low), BY['creative']['n'] - 1: c_end}
+SIDES['creative'] = ['S'] * (ce + 2) + ['NW'] * (BY['creative']['n'] - ce - 2)
+# the stations on the short run east of the hub wrap narrow so their labels fit side by side
+WRAPW['creative'] = [80] * (ce + 1) + [230] * (BY['creative']['n'] - ce - 1)
 
 D_low = CY + 245
 d_bend = along(P(CX, CY), 'SE', (D_low - CY) / S2)
-ROUTE['design'] = [P(CX, CY), d_bend, P(d_bend[0] + 640, D_low)]
-PINS['design'] = {0: P(d_bend[0] + 60, D_low), BY['design']['n'] - 1: P(d_bend[0] + 640, D_low)}
-SIDES['design'] = ['S'] * BY['design']['n']
+D_end = d_bend[0] + 1030
+ROUTE['design'] = [P(CX, CY), d_bend, P(D_end, D_low)]
+PINS['design'] = {0: P(d_bend[0] + 60, D_low), BY['design']['n'] - 1: P(D_end, D_low)}
+SIDES['design'] = ['S', 'N'] * (BY['design']['n'] // 2) + ['S'] * (BY['design']['n'] % 2)
+WRAPW['design'] = 150
 
 # The one geographic flourish: a river through the empty upper right, never under a label.
 RIVER_W = 15
@@ -352,7 +360,8 @@ def layout():
     opp = {'N': 'S', 'S': 'N', 'E': 'W', 'W': 'E', 'NE': 'SW', 'SW': 'NE', 'NW': 'SE', 'SE': 'NW'}
     fails = []
     for s in stations:
-        lines = wrap(unesc(s['it']['title']), WRAPW[s['slug']])
+        ww = WRAPW[s['slug']]
+        lines = wrap(unesc(s['it']['title']), ww[s['it']['k']] if isinstance(ww, list) else ww)
         w = max(tw(l) for l in lines) * 1.04 + 2
         hh = LH * len(lines)
         s['lines'] = lines
@@ -818,6 +827,7 @@ def ask_html(r, it):
     else:
         subj, lead, body, cta = ('About ' + name, 'Questions about %s?' % it['title'],
                                  'Happy to talk through how it was made and which AI did which part.', 'Email me')
+    body = it.get('ask_body') or body
     href = 'mailto:%s?subject=%s' % (contact_mail(), quote(subj))
     return ('<aside class="ask" aria-label="Contact about %s"><p class="ask__t"><b>%s</b> %s</p>'
             '<a class="ask__a" href="%s">%s &rarr;</a></aside>') % (qa(name), lead, body, qa(href), cta)

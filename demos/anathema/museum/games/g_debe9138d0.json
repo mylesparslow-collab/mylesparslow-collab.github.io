@@ -1,0 +1,887 @@
+{
+ "card": {
+  "id": "g_debe9138d0",
+  "name": "The Squall Span",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "territory",
+   "square-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a 5 by 6 grid of squares; a player wins as soon as they build an unbroken chain of adjacent cells made of cells that is owned by them that connects their two sides (Ember must join the left edge to the right edge; Slate must join the bottom row to the top row).",
+  "generation": 6,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_e29ea10ef0"
+  ],
+  "avg_length": 14.3,
+  "metrics": {
+   "balance": {
+    "value": 0.5,
+    "lo": 0.3361246371508475,
+    "hi": 0.7096934923846794,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.8273809523809523,
+    "lo": 0.5904794015242215,
+    "hi": 0.9490390794773123,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.9166666666666666,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.324850721045516,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5836286226190789
+   },
+   "replayability": {
+    "value": 0.39045538336264446,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 109,
+  "thumb_ply": 6
+ },
+ "spec": {
+  "actions": [
+   {
+    "cost": {
+     "coin": "#claim_cost"
+    },
+    "effects": [
+     {
+      "claim": {
+       "at": "$at"
+      }
+     }
+    ],
+    "id": "claim_paid",
+    "label": "Pay coin to claim an unclaimed cell next to your territory",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "eq": [
+          {
+           "attr": [
+            "$at",
+            "owner"
+           ]
+          },
+          "none"
+         ]
+        },
+        {
+         "or": [
+          {
+           "eq": [
+            {
+             "count": [
+              "$o",
+              "cells",
+              {
+               "eq": [
+                {
+                 "attr": [
+                  "$o",
+                  "owner"
+                 ]
+                },
+                "me"
+               ]
+              }
+             ]
+            },
+            0
+           ]
+          },
+          {
+           "any": [
+            "$n",
+            {
+             "neighbors": [
+              "$at"
+             ]
+            },
+            {
+             "eq": [
+              {
+               "attr": [
+                "$n",
+                "owner"
+               ]
+              },
+              "me"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": "#work_gain"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   }
+  ],
+  "agdl": "0.1",
+  "cell_attrs": {
+   "owner": {
+    "display": {
+     "kind": "owner"
+    },
+    "type": "player"
+   }
+  },
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 70
+  },
+  "meta": {
+   "description": "Synthesised territory game from primitive fragments: topo_square_5x6_a4, act_claim_paid, act_work, trig_income_cells, cap_territory, obj_connect_land.",
+   "family": [
+    "territory",
+    "square-grid"
+   ],
+   "id": "g_debe9138d0",
+   "name": "The Squall Span",
+   "players": 2,
+   "rules_text": "The board is a 5 by 6 grid of squares; cells touch orthogonally. Your turn has 2 steps in order: a main action, then an optional economy action. Each player starts with 4 coin and holds one cell. At the start of your turn you collect 1 coin plus 1 coin for every 2 cells you hold. On your turn, pay 1 coin to claim an unclaimed cell next to a cell you hold. Once per turn you may work to gain 2 coin. At the start of your turn you collect 1 coin for every cell you hold. You win by holding an unbroken chain of cells that joins two opposite edges of the board (the left and right edges for player 1, the top and bottom for player 2). If nobody has won when the turn limit is reached, the player holding more cells wins (score: cells held). Rule change: the 'main' and 'economy' steps are merged into one."
+  },
+  "objectives": [
+   {
+    "id": "land_bridge",
+    "kind": "connect",
+    "result": "win",
+    "sides": [
+     [
+      "edge_c",
+      "edge_d"
+     ],
+     [
+      "edge_a",
+      "edge_b"
+     ]
+    ],
+    "through": {
+     "eq": [
+      {
+       "attr": [
+        "$c",
+        "owner"
+       ]
+      },
+      "$p"
+     ]
+    }
+   }
+  ],
+  "params": {
+   "claim_cost": 1,
+   "work_gain": 2
+  },
+  "players": {
+   "colors": [
+    "#e0632b",
+    "#7d8ea3"
+   ],
+   "names": [
+    "Ember",
+    "Slate"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        5
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    "$o",
+    "cells",
+    {
+     "eq": [
+      {
+       "attr": [
+        "$o",
+        "owner"
+       ]
+      },
+      "$p"
+     ]
+    }
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "claim": {
+       "at": {
+        "nth": [
+         "cells",
+         0
+        ]
+       },
+       "owner": {
+        "player": 0
+       }
+      }
+     },
+     {
+      "claim": {
+       "at": {
+        "nth": [
+         "cells",
+         {
+          "sub": [
+           {
+            "count": [
+             "cells"
+            ]
+           },
+           1
+          ]
+         }
+        ]
+       },
+       "owner": {
+        "player": 1
+       }
+      }
+     }
+    ],
+    "id": "claim_starts"
+   }
+  ],
+  "topology": {
+   "adjacency": 4,
+   "height": 6,
+   "kind": "square",
+   "width": 5
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "add": [
+         1,
+         {
+          "div": [
+           {
+            "count": [
+             "$o",
+             "cells",
+             {
+              "eq": [
+               {
+                "attr": [
+                 "$o",
+                 "owner"
+                ]
+               },
+               "me"
+              ]
+             }
+            ]
+           },
+           2
+          ]
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "id": "income",
+    "on": "turn_start"
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "count": [
+         "$o",
+         "cells",
+         {
+          "eq": [
+           {
+            "attr": [
+             "$o",
+             "owner"
+            ]
+           },
+           "me"
+          ]
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "id": "income_cells",
+    "on": "turn_start",
+    "when": {
+     "gt": [
+      "turn",
+      0
+     ]
+    }
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "claim_paid",
+      "work"
+     ],
+     "allow_pass": true,
+     "id": "main",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "fe79a562d8497cb1477aa4938620428beb8a1e04362d1c345fabaf2de5aea4ea",
+ "rules_text": "The Squall Span is a game for two players. The board is a 5 by 6 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their four neighbours that share a side. Each cell also tracks which player holds it. The edge c region is the left edge. The edge d region is the right edge. The edge a region is the bottom row. The edge b region is the top row.\nThe players are Ember and Slate, in turn order. Ember moves first. Ember holds a1 at the start. Slate holds e6 at the start. Each player starts with 4 coin.\nOn your turn you take one action (Claim paid or Work) or pass. After the last step your turn ends and the next player begins.\n\nThe actions available:\nClaim paid (pay coin to claim an unclaimed cell next to your territory): Choose a cell, provided it is unowned and is such that the number of cells that are owned by you is 0 or at least one cell next to it is owned by you. It costs 1 coin. Then claim the chosen cell for yourself.\nWork (work for coin): Gain 2 coin.\n\nAutomatic effects:\nIncome: At the start of your turn, gain coin equal to 1 plus the number of cells that are owned by you divided by 2, rounded down.\nIncome cells: At the start of your turn, if the number of turns completed so far is more than 0, gain coin equal to the number of cells that are owned by you.\nEach player's score is the number of cells that are owned by them.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nLand bridge: a player wins as soon as they build an unbroken chain of adjacent cells made of cells that is owned by them that connects their two sides (Ember must join the left edge to the right edge; Slate must join the bottom row to the top row).\nIf the game is still going when turn 70 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "mutation",
+  "operator": "change_turn_structure",
+  "model_id": null,
+  "prompt": null,
+  "seed": 158610361,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    60,
+    20
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.25,
+   "lo": 0.6451532538076603,
+   "hi": 0.8319376814245762,
+   "score": 0.75
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.775,
+    "b": "random",
+    "hi": 0.8768390867645925,
+    "lo": 0.6249690325769,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.825,
+    "b": "greedy",
+    "hi": 0.9125458625396408,
+    "lo": 0.6805000966821229,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.9125458625396408,
+    "lo": 0.6805000966821229,
+    "n": 40,
+    "score_vs_ref": 0.825
+   },
+   {
+    "budget": 64,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   },
+   {
+    "budget": 160,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   }
+  ],
+  "length_hist": [
+   [
+    8,
+    6
+   ],
+   [
+    10,
+    12
+   ],
+   [
+    12,
+    2
+   ],
+   [
+    14,
+    8
+   ],
+   [
+    16,
+    4
+   ],
+   [
+    18,
+    2
+   ],
+   [
+    20,
+    2
+   ],
+   [
+    22,
+    2
+   ],
+   [
+    24,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 10,
+   "mean": 5.814685314685315
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 2.6282129458410015,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.75 (95% interval 0.65–0.83) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 100% of 40 games against 8 playouts (95% interval 91%–100%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.65 against 64 playouts over 40 games (95% interval 0.50–0.78); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.82 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "25% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.31."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 5.8 legal actions (maximum 10); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 14.3 plies on average (range 9–25)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "8 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 34.4 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.78 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "5022058058463358474",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim_paid:b1",
+    "work",
+    "work",
+    "claim_paid:e5",
+    "claim_paid:c1",
+    "work",
+    "claim_paid:d1",
+    "work",
+    "claim_paid:d2",
+    "claim_paid:e4",
+    "claim_paid:e2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 6
+     },
+     {
+      "result": "loss",
+      "score": 3
+     }
+    ],
+    "reason": "land_bridge",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "5022058058463358474",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim_paid:b1",
+    "work",
+    "work",
+    "claim_paid:e5",
+    "claim_paid:c1",
+    "work",
+    "claim_paid:d1",
+    "work",
+    "claim_paid:d2",
+    "claim_paid:e4",
+    "claim_paid:e2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 6
+     },
+     {
+      "result": "loss",
+      "score": 3
+     }
+    ],
+    "reason": "land_bridge",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "13619800784547817133",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim_paid:b1",
+    "claim_paid:d6",
+    "claim_paid:b2",
+    "claim_paid:e5",
+    "claim_paid:c1",
+    "claim_paid:e4",
+    "claim_paid:d1",
+    "work",
+    "claim_paid:a2",
+    "claim_paid:e3",
+    "claim_paid:e1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 7
+     },
+     {
+      "result": "loss",
+      "score": 5
+     }
+    ],
+    "reason": "land_bridge",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_e29ea10ef0"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a 5 by 6 grid of squares; cells touch orthogonally. Your turn has 2 steps in order: a main action, then an optional economy action. Each player starts with 4 coin and holds one cell. At the start of your turn you collect 1 coin plus 1 coin for every 2 cells you hold. On your turn, pay 1 coin to claim an unclaimed cell next to a cell you hold. Once per turn you may work to gain 2 coin. At the start of your turn you collect 1 coin for every cell you hold. You win by holding an unbroken chain of cells that joins two opposite edges of the board (the left and right edges for player 1, the top and bottom for player 2). If nobody has won when the turn limit is reached, the player holding more cells wins (score: cells held).",
+    "after": "The board is a 5 by 6 grid of squares; cells touch orthogonally. Your turn has 2 steps in order: a main action, then an optional economy action. Each player starts with 4 coin and holds one cell. At the start of your turn you collect 1 coin plus 1 coin for every 2 cells you hold. On your turn, pay 1 coin to claim an unclaimed cell next to a cell you hold. Once per turn you may work to gain 2 coin. At the start of your turn you collect 1 coin for every cell you hold. You win by holding an unbroken chain of cells that joins two opposite edges of the board (the left and right edges for player 1, the top and bottom for player 2). If nobody has won when the turn limit is reached, the player holding more cells wins (score: cells held). Rule change: the 'main' and 'economy' steps are merged into one."
+   },
+   {
+    "op": "replace",
+    "path": "/turn/phases",
+    "before": [
+     {
+      "actions": [
+       "claim_paid"
+      ],
+      "allow_pass": false,
+      "id": "main",
+      "max_actions": 1
+     },
+     {
+      "actions": [
+       "work"
+      ],
+      "allow_pass": true,
+      "id": "economy",
+      "max_actions": 1
+     }
+    ],
+    "after": [
+     {
+      "actions": [
+       "claim_paid",
+       "work"
+      ],
+      "allow_pass": true,
+      "id": "main",
+      "max_actions": 1
+     }
+    ]
+   }
+  ]
+ }
+}

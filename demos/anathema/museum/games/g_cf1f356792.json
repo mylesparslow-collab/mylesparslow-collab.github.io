@@ -1,0 +1,983 @@
+{
+ "card": {
+  "id": "g_cf1f356792",
+  "name": "Chord Spire",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "territory",
+   "hex-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 19 cells; a player wins as soon as they have at least 30 coin.",
+  "generation": 2,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_51ba3c90f6"
+  ],
+  "avg_length": 29.3,
+  "metrics": {
+   "balance": {
+    "value": 0.9,
+    "lo": 0.6915537836942247,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.863095238095238,
+    "lo": 0.5698005702863218,
+    "hi": 1.0,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 1.0,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.26638563590754827,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5860507767302067
+   },
+   "replayability": {
+    "value": 0.5085553449677669,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 349,
+  "thumb_ply": 12
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "claim": {
+       "at": "$at"
+      }
+     }
+    ],
+    "id": "claim",
+    "label": "Claim an unclaimed cell next to your territory",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "eq": [
+          {
+           "attr": [
+            "$at",
+            "owner"
+           ]
+          },
+          "none"
+         ]
+        },
+        {
+         "or": [
+          {
+           "eq": [
+            {
+             "count": [
+              "$o",
+              "cells",
+              {
+               "eq": [
+                {
+                 "attr": [
+                  "$o",
+                  "owner"
+                 ]
+                },
+                "me"
+               ]
+              }
+             ]
+            },
+            0
+           ]
+          },
+          {
+           "any": [
+            "$n",
+            {
+             "neighbors": [
+              "$at"
+             ]
+            },
+            {
+             "eq": [
+              {
+               "attr": [
+                "$n",
+                "owner"
+               ]
+              },
+              "me"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": "#harvest_gain"
+      }
+     },
+     {
+      "add_attr": {
+       "at": "$at",
+       "attr": "stock",
+       "value": -1
+      }
+     }
+    ],
+    "id": "harvest",
+    "label": "Harvest one of your cells",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "eq": [
+          {
+           "attr": [
+            "$at",
+            "owner"
+           ]
+          },
+          "me"
+         ]
+        },
+        {
+         "gt": [
+          {
+           "attr": [
+            "$at",
+            "stock"
+           ]
+          },
+          0
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "cost": {
+     "coin": "#seize_cost"
+    },
+    "effects": [
+     {
+      "claim": {
+       "at": "$at"
+      }
+     }
+    ],
+    "id": "seize_plain",
+    "label": "Seize an enemy cell next to your territory",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "eq": [
+          {
+           "attr": [
+            "$at",
+            "owner"
+           ]
+          },
+          "opponent"
+         ]
+        },
+        {
+         "any": [
+          "$n",
+          {
+           "neighbors": [
+            "$at"
+           ]
+          },
+          {
+           "eq": [
+            {
+             "attr": [
+              "$n",
+              "owner"
+             ]
+            },
+            "me"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "cell_attrs": {
+   "owner": {
+    "display": {
+     "kind": "owner"
+    },
+    "type": "player"
+   },
+   "stock": {
+    "display": {
+     "kind": "bar",
+     "label": "Stock"
+    },
+    "initial": 2,
+    "max": 3,
+    "min": 0
+   }
+  },
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 70
+  },
+  "meta": {
+   "description": "Synthesised territory game from primitive fragments: topo_hex_r2, act_claim, act_harvest, act_seize_plain, cap_territory, obj_coin_goal.",
+   "family": [
+    "territory",
+    "hex-grid"
+   ],
+   "id": "g_cf1f356792",
+   "name": "Chord Spire",
+   "players": 2,
+   "rules_text": "The board is a hexagon of 19 cells, 2 steps from centre to edge; every cell touches up to six others. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, claim an unclaimed cell next to a cell you already hold. Each cell holds a stock of up to 3. Once per turn you may harvest one of your cells that has stock, gaining 3 coin and lowering its stock by 1. Every 2 turns every cell regrows 1 stock. Instead of claiming you may pay 2 coin to seize an enemy cell next to one of yours. The first player to hold 30 coin wins. If nobody has won when the turn limit is reached, the player holding more cells wins (score: cells held). Rule change: the 'main' and 'economy' steps are merged into one."
+  },
+  "objectives": [
+   {
+    "id": "coin_goal",
+    "kind": "resource_threshold",
+    "resource": "coin",
+    "result": "win",
+    "threshold": "#coin_goal"
+   }
+  ],
+  "params": {
+   "coin_goal": 30,
+   "harvest_gain": 3,
+   "regrow_every": 2,
+   "seize_cost": 2
+  },
+  "players": {
+   "colors": [
+    "#b84a62",
+    "#5b6770"
+   ],
+   "names": [
+    "Rose",
+    "Iron"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -2
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -2
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "le": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    "$o",
+    "cells",
+    {
+     "eq": [
+      {
+       "attr": [
+        "$o",
+        "owner"
+       ]
+      },
+      "$p"
+     ]
+    }
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "claim": {
+       "at": {
+        "nth": [
+         "cells",
+         0
+        ]
+       },
+       "owner": {
+        "player": 0
+       }
+      }
+     },
+     {
+      "claim": {
+       "at": {
+        "nth": [
+         "cells",
+         {
+          "sub": [
+           {
+            "count": [
+             "cells"
+            ]
+           },
+           1
+          ]
+         }
+        ]
+       },
+       "owner": {
+        "player": 1
+       }
+      }
+     }
+    ],
+    "id": "claim_starts"
+   }
+  ],
+  "topology": {
+   "kind": "hex",
+   "radius": 2
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "add_attr": {
+          "at": "$c",
+          "attr": "stock",
+          "value": 1
+         }
+        }
+       ],
+       "in": "cells",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "regrow",
+    "on": "turn_start",
+    "when": {
+     "eq": [
+      {
+       "mod": [
+        "turn",
+        "#regrow_every"
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "claim",
+      "seize_plain",
+      "harvest"
+     ],
+     "allow_pass": true,
+     "id": "main",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "155082b87c1cbec4474ab9a36ab3531a5f0b692558d9404e811fba57ef2eac52",
+ "rules_text": "Chord Spire is a game for two players. The board is a hexagon of 19 cells, 5 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so c3 is the centre. Each cell also tracks which player holds it and its stock (from 0 to 3).\nThe players are Rose and Iron, in turn order. Rose moves first. Rose holds c1 at the start. Iron holds c5 at the start. Each player starts with 4 coin.\nOn your turn you take one action (Claim, Seize plain, or Harvest) or pass. After the last step your turn ends and the next player begins.\n\nThe actions available:\nClaim (claim an unclaimed cell next to your territory): Choose a cell, provided it is unowned and is such that the number of cells that are owned by you is 0 or at least one cell next to it is owned by you. Then claim the chosen cell for yourself.\nHarvest (harvest one of your cells): Choose a cell, provided it is owned by you and has a stock of more than 0. Then gain 3 coin, then decrease the stock of the chosen cell by 1.\nSeize plain (seize an enemy cell next to your territory): Choose a cell, provided it is owned by your opponent and is such that at least one cell next to it is owned by you. It costs 2 coin. Then claim the chosen cell for yourself.\n\nAutomatic effects:\nRegrow: At the start of your turn, if the remainder of the number of turns completed so far divided by 2 is 0, for each cell: increase the stock of that cell by 1.\nEach player's score is the number of cells that are owned by them.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCoin goal: a player wins as soon as they have at least 30 coin.\nIf the game is still going when turn 70 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "mutation",
+  "operator": "change_turn_structure",
+  "model_id": null,
+  "prompt": null,
+  "seed": 134532298,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    36,
+    44
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": -0.04999999999999999,
+   "lo": 0.34577689184711236,
+   "hi": 0.5588049211064404,
+   "score": 0.45
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.625,
+    "b": "random",
+    "hi": 0.7577702083276672,
+    "lo": 0.4703243913730111,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.95,
+    "b": "random",
+    "hi": 0.9861793326138516,
+    "lo": 0.8349612263085903,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "greedy",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8768390867645925,
+    "lo": 0.6249690325769,
+    "n": 40,
+    "score_vs_ref": 0.775
+   },
+   {
+    "budget": 64,
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40,
+    "score_vs_ref": 0.875
+   },
+   {
+    "budget": 160,
+    "hi": 0.9861793326138516,
+    "lo": 0.8349612263085903,
+    "n": 40,
+    "score_vs_ref": 0.95
+   }
+  ],
+  "length_hist": [
+   [
+    21,
+    4
+   ],
+   [
+    24,
+    8
+   ],
+   [
+    27,
+    12
+   ],
+   [
+    30,
+    6
+   ],
+   [
+    33,
+    6
+   ],
+   [
+    36,
+    2
+   ],
+   [
+    42,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 19,
+   "mean": 11.146757679180887
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 3.4464393446710155,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.45 (95% interval 0.35–0.56) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 95% of 40 games against 8 playouts (95% interval 83%–99%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.75 against 64 playouts over 40 games (95% interval 0.60–0.86); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.95 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "42% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.61."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 11.1 legal actions (maximum 19); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 29.3 plies on average (range 23–42)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "12 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 74% of 400 games by a rule, with a draw rate of 2%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 39.2 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.62 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "16198174698120926728",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim:c2",
+    "claim:d4",
+    "harvest:c2",
+    "claim:e3",
+    "claim:b2",
+    "claim:b5",
+    "claim:a3",
+    "pass",
+    "harvest:a3",
+    "harvest:c5",
+    "claim:d1",
+    "harvest:c5",
+    "harvest:d1",
+    "harvest:e3",
+    "claim:a4",
+    "harvest:d4",
+    "harvest:a3",
+    "claim:c4",
+    "harvest:a4",
+    "harvest:d4",
+    "harvest:c1",
+    "harvest:c4",
+    "harvest:c1",
+    "harvest:d4",
+    "harvest:b2",
+    "claim:b4",
+    "claim:b3",
+    "harvest:b4",
+    "harvest:b2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 7
+     },
+     {
+      "result": "loss",
+      "score": 6
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "16198174698120926728",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim:c2",
+    "claim:d4",
+    "harvest:c2",
+    "claim:e3",
+    "claim:b2",
+    "claim:b5",
+    "claim:a3",
+    "pass",
+    "harvest:a3",
+    "harvest:c5",
+    "claim:d1",
+    "harvest:c5",
+    "harvest:d1",
+    "harvest:e3",
+    "claim:a4",
+    "harvest:d4",
+    "harvest:a3",
+    "claim:c4",
+    "harvest:a4",
+    "harvest:d4",
+    "harvest:c1",
+    "harvest:c4",
+    "harvest:c1",
+    "harvest:d4",
+    "harvest:b2",
+    "claim:b4",
+    "claim:b3",
+    "harvest:b4",
+    "harvest:b2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 7
+     },
+     {
+      "result": "loss",
+      "score": 6
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8965985926473265923",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim:c2",
+    "claim:b5",
+    "claim:d2",
+    "claim:b4",
+    "harvest:d2",
+    "harvest:b4",
+    "claim:d1",
+    "claim:c3",
+    "harvest:c1",
+    "seize_plain:d2",
+    "claim:b3",
+    "harvest:b5",
+    "harvest:c1",
+    "harvest:c5",
+    "claim:e1",
+    "claim:a5",
+    "harvest:e1",
+    "seize_plain:b3",
+    "harvest:c2",
+    "claim:b2",
+    "harvest:c2",
+    "harvest:a5",
+    "harvest:d1",
+    "pass",
+    "harvest:e1",
+    "claim:a4",
+    "seize_plain:d2",
+    "claim:d3",
+    "seize_plain:c3",
+    "harvest:c5",
+    "harvest:c3",
+    "harvest:a5",
+    "harvest:e1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 6
+     },
+     {
+      "result": "loss",
+      "score": 8
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_51ba3c90f6"
+  ],
+  "children": [
+   "g_e97075010e"
+  ],
+  "diff_from_parent": [
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a hexagon of 19 cells, 2 steps from centre to edge; every cell touches up to six others. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, claim an unclaimed cell next to a cell you already hold. Each cell holds a stock of up to 3. Once per turn you may harvest one of your cells that has stock, gaining 3 coin and lowering its stock by 1. Every 2 turns every cell regrows 1 stock. Instead of claiming you may pay 2 coin to seize an enemy cell next to one of yours. The first player to hold 30 coin wins. If nobody has won when the turn limit is reached, the player holding more cells wins (score: cells held).",
+    "after": "The board is a hexagon of 19 cells, 2 steps from centre to edge; every cell touches up to six others. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, claim an unclaimed cell next to a cell you already hold. Each cell holds a stock of up to 3. Once per turn you may harvest one of your cells that has stock, gaining 3 coin and lowering its stock by 1. Every 2 turns every cell regrows 1 stock. Instead of claiming you may pay 2 coin to seize an enemy cell next to one of yours. The first player to hold 30 coin wins. If nobody has won when the turn limit is reached, the player holding more cells wins (score: cells held). Rule change: the 'main' and 'economy' steps are merged into one."
+   },
+   {
+    "op": "replace",
+    "path": "/turn/phases",
+    "before": [
+     {
+      "actions": [
+       "claim",
+       "seize_plain"
+      ],
+      "allow_pass": false,
+      "id": "main",
+      "max_actions": 1
+     },
+     {
+      "actions": [
+       "harvest"
+      ],
+      "allow_pass": true,
+      "id": "economy",
+      "max_actions": 1
+     }
+    ],
+    "after": [
+     {
+      "actions": [
+       "claim",
+       "seize_plain",
+       "harvest"
+      ],
+      "allow_pass": true,
+      "id": "main",
+      "max_actions": 1
+     }
+    ]
+   }
+  ]
+ }
+}

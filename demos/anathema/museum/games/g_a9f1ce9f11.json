@@ -1,0 +1,769 @@
+{
+ "card": {
+  "id": "g_a9f1ce9f11",
+  "name": "Mirayimere",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "placement",
+   "hex-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 61 cells; a player wins as soon as they have at least 25 coin.",
+  "generation": 10,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 32.8,
+  "metrics": {
+   "balance": {
+    "value": 0.8500000000000001,
+    "lo": 0.6451312357920356,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.7464285714285713,
+    "lo": 0.4718066176759115,
+    "hi": 0.9353333195192416,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.8333333333333334,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.3653731787094856,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5407630878398421
+   },
+   "replayability": {
+    "value": 0.6659847956919891,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 760,
+  "thumb_ply": 13
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place",
+    "label": "Place a stone",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$at"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": "#work_gain"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   },
+   {
+    "cost": {
+     "coin": "#persuade_cost"
+    },
+    "effects": [
+     {
+      "transform": {
+       "at": "$to",
+       "owner": "me"
+      }
+     }
+    ],
+    "id": "persuade",
+    "label": "Pay to turn an adjacent enemy piece",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 67
+  },
+  "meta": {
+   "description": "Synthesised placement game from primitive fragments: topo_hex_r4, piece_stone, act_place, act_work, act_persuade, cap_coin, obj_coin_goal, obj_board_full.",
+   "family": [
+    "placement",
+    "hex-grid"
+   ],
+   "id": "g_a9f1ce9f11",
+   "name": "Mirayimere",
+   "players": 2,
+   "rules_text": "The board is a hexagon of 61 cells, 4 steps from centre to edge; every cell touches up to six others. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, place one of your stones on any empty cell. Stones never move. Once per turn you may work to gain 2 coin. Once per turn you may pay 2 coin to convert an enemy piece next to one of yours so it becomes yours. The first player to hold 25 coin wins. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the player with more coin wins (score: coin)."
+  },
+  "objectives": [
+   {
+    "id": "coin_goal",
+    "kind": "resource_threshold",
+    "resource": "coin",
+    "result": "win",
+    "threshold": "#coin_goal"
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "params": {
+   "coin_goal": 25,
+   "persuade_cost": 2,
+   "work_gain": 2
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "X",
+     "o"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#c9a227",
+    "#4f8a4b"
+   ],
+   "names": [
+    "Amber",
+    "Moss"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 3,
+     "max": 999
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -4
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -4
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "le": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "res": [
+    "$p",
+    "coin"
+   ]
+  },
+  "topology": {
+   "kind": "hex",
+   "radius": 4
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": 1
+      }
+     }
+    ],
+    "id": "stipend",
+    "on": "turn_start"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "work",
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "aa0e9efd7bea0003fa66326509c115fd2cde687c232b95c713a06e3b8e22d62b",
+ "rules_text": "Mirayimere is a game for two players. The board is a hexagon of 61 cells, 9 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so e5 is the centre.\nThe players are Amber and Moss, in turn order. Amber moves first. The game uses one kind of piece, the stone. Each player starts with 3 coin.\nA turn has two steps, played in order. First, in the main step, take one action (Place). Last, in the economy step, take one action (Work or Persuade) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace (place a stone): Choose a cell, provided it is empty. Then place a stone on the chosen cell.\nWork (work for coin): Gain 2 coin.\nPersuade (pay to turn an adjacent enemy piece): Choose a starting cell: one of your pieces. Choose a destination: one of the cells next to the starting cell, provided it holds an enemy piece. It costs 2 coin. Then give the piece on the destination to you.\n\nAutomatic effects:\nStipend: At the start of your turn, gain 1 coin.\nEach player's score is their coin.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCoin goal: a player wins as soon as they have at least 25 coin.\nBoard full: the game is drawn as soon as the number of cells that are empty is 0.\nIf the game is still going when turn 67 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 523143487,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    36,
+    24
+   ],
+   "draws": 20,
+   "n": 80,
+   "diff": 0.07499999999999996,
+   "lo": 0.4656928984656886,
+   "hi": 0.6774343821039822,
+   "score": 0.575
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.95,
+    "b": "random",
+    "hi": 0.9861793326138516,
+    "lo": 0.8349612263085903,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.025,
+    "b": "greedy",
+    "hi": 0.12881368963474085,
+    "lo": 0.0044268315026814165,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.670645298873211,
+    "lo": 0.3749736210669248,
+    "n": 40,
+    "score_vs_ref": 0.525
+   },
+   {
+    "budget": 64,
+    "hi": 0.9210615800666404,
+    "lo": 0.6947938391251911,
+    "n": 40,
+    "score_vs_ref": 0.8375
+   },
+   {
+    "budget": 160,
+    "hi": 0.9604204713173936,
+    "lo": 0.7694822477247771,
+    "n": 40,
+    "score_vs_ref": 0.9
+   }
+  ],
+  "length_hist": [
+   [
+    27,
+    4
+   ],
+   [
+    30,
+    24
+   ],
+   [
+    36,
+    10
+   ],
+   [
+    42,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 61,
+   "mean": 28.3765243902439
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.221928094887363,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.57 (95% interval 0.47–0.68) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 90% of 40 games against 8 playouts (95% interval 77%–96%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.70 against 64 playouts over 40 games (95% interval 0.55–0.82); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.95 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.03 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "17% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.46."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 28.4 legal actions (maximum 61); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 32.8 plies on average (range 28–44)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "19 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 86%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 31.3 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 1.00 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "13658808970429761462",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:g5",
+    "work",
+    "place:d4",
+    "pass",
+    "place:c6",
+    "work",
+    "place:a9",
+    "work",
+    "place:h3",
+    "pass",
+    "place:e5",
+    "work",
+    "place:c4",
+    "pass",
+    "place:d8",
+    "work",
+    "place:g3",
+    "work",
+    "place:e7",
+    "persuade:d4,c4",
+    "place:g4",
+    "work",
+    "place:f5",
+    "work",
+    "place:d9",
+    "pass",
+    "place:h4",
+    "pass",
+    "place:d6",
+    "work",
+    "place:b7",
+    "persuade:h4,g4",
+    "place:f3",
+    "work",
+    "place:d5",
+    "persuade:d5,d6"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 25
+     },
+     {
+      "result": "loss",
+      "score": 14
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "13658808970429761462",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:g5",
+    "work",
+    "place:d4",
+    "pass",
+    "place:c6",
+    "work",
+    "place:a9",
+    "work",
+    "place:h3",
+    "pass",
+    "place:e5",
+    "work",
+    "place:c4",
+    "pass",
+    "place:d8",
+    "work",
+    "place:g3",
+    "work",
+    "place:e7",
+    "persuade:d4,c4",
+    "place:g4",
+    "work",
+    "place:f5",
+    "work",
+    "place:d9",
+    "pass",
+    "place:h4",
+    "pass",
+    "place:d6",
+    "work",
+    "place:b7",
+    "persuade:h4,g4",
+    "place:f3",
+    "work",
+    "place:d5",
+    "persuade:d5,d6"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 25
+     },
+     {
+      "result": "loss",
+      "score": 14
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "2828892446904675753",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:b5",
+    "work",
+    "place:g6",
+    "work",
+    "place:a9",
+    "work",
+    "place:c6",
+    "work",
+    "place:a5",
+    "work",
+    "place:d3",
+    "pass",
+    "place:b8",
+    "work",
+    "place:i3",
+    "work",
+    "place:a6",
+    "work",
+    "place:d2",
+    "pass",
+    "place:c8",
+    "work",
+    "place:b4",
+    "pass",
+    "place:g2",
+    "work",
+    "place:e3",
+    "persuade:b4,a5"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 25
+     },
+     {
+      "result": "loss",
+      "score": 14
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

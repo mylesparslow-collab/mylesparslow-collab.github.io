@@ -1,0 +1,804 @@
+{
+ "card": {
+  "id": "g_cbad11c257",
+  "name": "Ashartide",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "placement",
+   "hex-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 37 cells; a player wins as soon as they build an unbroken chain of adjacent cells of their own pieces that connects their two sides (Rose must join the lower-left edge to the upper-right edge; Iron must join the top edge to the bottom edge).",
+  "generation": 3,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 23.4,
+  "metrics": {
+   "balance": {
+    "value": 0.65,
+    "lo": 0.4648832368871636,
+    "hi": 0.8671894537877056,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.6339285714285714,
+    "lo": 0.38502126762206956,
+    "hi": 0.864639982021163,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.7070707070707071,
+    "n": 22
+   },
+   "novelty": {
+    "value": 0.3497479852295086,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.4685920031667146
+   },
+   "replayability": {
+    "value": 0.6659847956919891,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 205,
+  "thumb_ply": 9
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place_near",
+    "label": "Place a stone next to your own",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "empty": [
+          "$at"
+         ]
+        },
+        {
+         "or": [
+          {
+           "eq": [
+            {
+             "count": [
+              {
+               "pieces": [
+                "me"
+               ]
+              }
+             ]
+            },
+            0
+           ]
+          },
+          {
+           "any": [
+            "$n",
+            {
+             "neighbors": [
+              "$at"
+             ]
+            },
+            {
+             "friendly": [
+              "$n"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 43
+  },
+  "meta": {
+   "description": "Synthesised placement game from primitive fragments: topo_hex_r3, piece_stone, act_place_near, trig_flip_adjacent, trig_surround, cap_draw, obj_connect, obj_board_full.",
+   "family": [
+    "placement",
+    "hex-grid"
+   ],
+   "id": "g_cbad11c257",
+   "name": "Ashartide",
+   "players": 2,
+   "rules_text": "The board is a hexagon of 37 cells, 3 steps from centre to edge; every cell touches up to six others. On your turn, place one of your stones on an empty cell next to one of your own stones (your first stone may go anywhere). After each action, every enemy piece with at least 3 of your pieces around it changes sides and becomes yours. After each action, every enemy piece with at least 3 of your pieces around it is removed. Player 1 wins by joining the left and right edges with an unbroken chain of their stones; player 2 wins by joining the top and bottom edges. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the game is drawn."
+  },
+  "objectives": [
+   {
+    "id": "chain",
+    "kind": "connect",
+    "result": "win",
+    "sides": [
+     [
+      "edge_c",
+      "edge_d"
+     ],
+     [
+      "edge_a",
+      "edge_b"
+     ]
+    ]
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "params": {
+   "flip_at": 3,
+   "surround_at": 3
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "X",
+     "o"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#b84a62",
+    "#5b6770"
+   ],
+   "names": [
+    "Rose",
+    "Iron"
+   ]
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "le": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "topology": {
+   "kind": "hex",
+   "radius": 3
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "transform": {
+          "at": "$c",
+          "owner": "me"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#flip_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "flip_adjacent",
+    "on": "after_action"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "remove": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#surround_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "surround",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place_near"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "d0b3811a7bf4071fd78b9dea12a82185e9a91bac33249b2d13b45bd7f02aef0d",
+ "rules_text": "Ashartide is a game for two players. The board is a hexagon of 37 cells, 7 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so d4 is the centre. The edge c region is the lower-left edge. The edge d region is the upper-right edge. The edge a region is the top edge. The edge b region is the bottom edge.\nThe players are Rose and Iron, in turn order. Rose moves first. The game uses one kind of piece, the stone.\nOn your turn you take one action (Place near). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace near (place a stone next to your own): Choose a cell, provided it is empty and is such that the number of your pieces is 0 or at least one cell next to it holds one of your pieces. Then place a stone on the chosen cell.\n\nAutomatic effects:\nFlip adjacent: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 3: give the piece on that cell to you.\nSurround: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 3: remove the piece on that cell.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nChain: a player wins as soon as they build an unbroken chain of adjacent cells of their own pieces that connects their two sides (Rose must join the lower-left edge to the upper-right edge; Iron must join the top edge to the bottom edge).\nBoard full: the game is drawn as soon as the number of cells that are empty is 0.\nIf the game is still going when turn 43 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 244245006,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    18,
+    46
+   ],
+   "draws": 16,
+   "n": 80,
+   "diff": -0.175,
+   "lo": 0.2324416184435818,
+   "hi": 0.4335947268938528,
+   "score": 0.325
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.5375,
+    "b": "random",
+    "hi": 0.681838642436014,
+    "lo": 0.38658973747418945,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.9125,
+    "b": "greedy",
+    "hi": 0.9674737029866396,
+    "lo": 0.7852384760255988,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.7682594455628946,
+    "lo": 0.4826446141078515,
+    "n": 40,
+    "score_vs_ref": 0.6375
+   },
+   {
+    "budget": 64,
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40,
+    "score_vs_ref": 0.875
+   },
+   {
+    "budget": 160,
+    "hi": 0.9530519088452606,
+    "lo": 0.7540413502268423,
+    "n": 40,
+    "score_vs_ref": 0.8875
+   }
+  ],
+  "length_hist": [
+   [
+    18,
+    16
+   ],
+   [
+    21,
+    10
+   ],
+   [
+    24,
+    8
+   ],
+   [
+    27,
+    4
+   ],
+   [
+    42,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 37,
+   "mean": 9.344017094017094
+  },
+  "termination_rate": 0.95,
+  "draw_rate": 0.05,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.221928094887363,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.33 (95% interval 0.23–0.43) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 89% of 40 games against 8 playouts (95% interval 75%–95%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.57 against 64 playouts over 40 games (95% interval 0.42–0.71); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.91 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "9% of 22 sampled positions have one clearly best move; mean value spread between best and worst move is 0.26."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 9.3 legal actions (maximum 37); 3% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 23.4 plies on average (range 19–43)."
+   },
+   {
+    "kind": "ok",
+    "text": "5% of strong self-play games are draws; 95% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "19 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 69% of 400 games by a rule, with a draw rate of 38%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 29.1 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.54 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "5136144375309233341",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:d1",
+    "place_near:g3",
+    "place_near:e1",
+    "place_near:g2",
+    "place_near:f1",
+    "place_near:g1",
+    "place_near:e2",
+    "place_near:g4",
+    "place_near:d2",
+    "place_near:f4",
+    "place_near:e3",
+    "place_near:e5",
+    "place_near:d4",
+    "place_near:f2",
+    "place_near:d3",
+    "place_near:f5",
+    "place_near:c5",
+    "place_near:d6",
+    "place_near:c3",
+    "place_near:c6",
+    "place_near:e4",
+    "place_near:d5",
+    "place_near:b6",
+    "place_near:f3",
+    "place_near:b5",
+    "place_near:d7"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "5136144375309233341",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:d1",
+    "place_near:g3",
+    "place_near:e1",
+    "place_near:g2",
+    "place_near:f1",
+    "place_near:g1",
+    "place_near:e2",
+    "place_near:g4",
+    "place_near:d2",
+    "place_near:f4",
+    "place_near:e3",
+    "place_near:e5",
+    "place_near:d4",
+    "place_near:f2",
+    "place_near:d3",
+    "place_near:f5",
+    "place_near:c5",
+    "place_near:d6",
+    "place_near:c3",
+    "place_near:c6",
+    "place_near:e4",
+    "place_near:d5",
+    "place_near:b6",
+    "place_near:f3",
+    "place_near:b5",
+    "place_near:d7"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "430950738231213962",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:d3",
+    "place_near:e2",
+    "place_near:c4",
+    "place_near:f2",
+    "place_near:b4",
+    "place_near:f3",
+    "place_near:c3",
+    "place_near:g2",
+    "place_near:e3",
+    "place_near:e1",
+    "place_near:c5",
+    "place_near:f4",
+    "place_near:b6",
+    "place_near:d4",
+    "place_near:d5",
+    "place_near:f5",
+    "place_near:a6",
+    "place_near:d3",
+    "place_near:b3",
+    "place_near:g4",
+    "place_near:a7",
+    "place_near:e6",
+    "place_near:a4",
+    "place_near:d6",
+    "place_near:b5",
+    "place_near:e5",
+    "place_near:e4",
+    "place_near:d7"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

@@ -1,0 +1,963 @@
+{
+ "card": {
+  "id": "g_f2a734999d",
+  "name": "Omen-Reach",
+  "status": "CURATED",
+  "origin": "generated",
+  "families": [
+   "connection",
+   "placement",
+   "hex-grid",
+   "classic",
+   "square-grid",
+   "crossover"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 37 cells; a player wins as soon as their score reaches 10.",
+  "generation": 3,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_92a449e1ca",
+   "ref-span-hex"
+  ],
+  "avg_length": 34.4,
+  "metrics": {
+   "balance": {
+    "value": 0.8,
+    "lo": 0.599236551917419,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.6785714285714286,
+    "lo": 0.36258443570551185,
+    "hi": 0.9118685059169478,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.8473837209302326,
+    "n": 22
+   },
+   "novelty": {
+    "value": 0.4261831275720164,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5049286212327833
+   },
+   "replayability": {
+    "value": 0.6234365767268961,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 19,
+  "thumb_ply": 14
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place",
+    "label": "Place a stone",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$at"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "cost": {
+     "coin": "#persuade_cost"
+    },
+    "effects": [
+     {
+      "transform": {
+       "at": "$to",
+       "owner": "me"
+      }
+     }
+    ],
+    "id": "persuade",
+    "label": "Pay to turn an adjacent enemy piece",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 40
+  },
+  "meta": {
+   "description": "Crossover: board and movement from Span, economy and goals from Brenegate.",
+   "family": [
+    "connection",
+    "placement",
+    "hex-grid",
+    "classic",
+    "square-grid",
+    "crossover"
+   ],
+   "id": "g_f2a734999d",
+   "name": "Omen-Reach",
+   "players": 2,
+   "rules_text": "The board is a hexagonal board of 37 cells. On your turn in the 'place' step you take one action: Place a stone, then in the 'economy' step you take one action (or pass): Pay to turn an adjacent enemy piece. Automatic effects: stipend, piece income. Game-ending rules: score goal (score threshold, result win); board full (condition, result draw). At the turn limit the game is won by the higher score."
+  },
+  "objectives": [
+   {
+    "id": "score_goal",
+    "kind": "score_threshold",
+    "result": "win",
+    "threshold": 10
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "params": {
+   "persuade_cost": 2
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "R",
+     "b"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#c8442c",
+    "#2f6f8f"
+   ],
+   "names": [
+    "Red",
+    "Blue"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 5,
+     "max": 999
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "west"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "east"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "north"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "south"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "topology": {
+   "kind": "hex",
+   "radius": 3
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": 1
+      }
+     }
+    ],
+    "id": "stipend",
+    "on": "turn_start"
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "div": [
+         {
+          "count": [
+           {
+            "pieces": [
+             "me"
+            ]
+           }
+          ]
+         },
+         3
+        ]
+       }
+      }
+     }
+    ],
+    "id": "piece_income",
+    "on": "turn_start",
+    "when": {
+     "gt": [
+      "turn",
+      0
+     ]
+    }
+   }
+  ],
+  "turn": {
+   "phases": [
+    {
+     "actions": [
+      "place"
+     ],
+     "id": "place",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "29feed278580ff549892bdb70bdb6d292f8a28613901dc594904babcddaf12af",
+ "rules_text": "Omen-Reach is a game for two players. The board is a hexagon of 37 cells, 7 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so d4 is the centre.\nThe players are Red and Blue, in turn order. Red moves first. The game uses one kind of piece, the stone. Each player starts with 5 coin.\nA turn has two steps, played in order. First, in the place step, take one action (Place). Last, in the economy step, take one action (Persuade) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace (place a stone): Choose a cell, provided it is empty. Then place a stone on the chosen cell.\nPersuade (pay to turn an adjacent enemy piece): Choose a starting cell: one of your pieces. Choose a destination: one of the cells next to the starting cell, provided it holds an enemy piece. It costs 2 coin. Then give the piece on the destination to you.\n\nAutomatic effects:\nStipend: At the start of your turn, gain 1 coin.\nPiece income: At the start of your turn, if the number of turns completed so far is more than 0, gain coin equal to the number of your pieces divided by 3, rounded down.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nScore goal: a player wins as soon as their score reaches 10.\nBoard full: the game is drawn as soon as the number of cells that are empty is 0.\nIf the game is still going when turn 40 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "crossover",
+  "operator": "crossover",
+  "model_id": null,
+  "prompt": null,
+  "seed": 218397798,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    32,
+    48
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": -0.09999999999999998,
+   "lo": 0.2996182759587095,
+   "hi": 0.5095453499483961,
+   "score": 0.4
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.125,
+    "b": "greedy",
+    "hi": 0.2611211983885109,
+    "lo": 0.054595002509454024,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.778654711268237,
+    "lo": 0.495058808372577,
+    "n": 40,
+    "score_vs_ref": 0.65
+   },
+   {
+    "budget": 64,
+    "hi": 0.799154977682173,
+    "lo": 0.5201774618987768,
+    "n": 40,
+    "score_vs_ref": 0.675
+   },
+   {
+    "budget": 160,
+    "hi": 0.9125458625396408,
+    "lo": 0.6805000966821229,
+    "n": 40,
+    "score_vs_ref": 0.825
+   }
+  ],
+  "length_hist": [
+   [
+    28,
+    2
+   ],
+   [
+    30,
+    2
+   ],
+   [
+    32,
+    4
+   ],
+   [
+    34,
+    10
+   ],
+   [
+    36,
+    22
+   ]
+  ],
+  "branching": {
+   "max": 37,
+   "mean": 16.3125
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.021928094887363,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.40 (95% interval 0.30–0.51) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 82% of 40 games against 8 playouts (95% interval 68%–91%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.70 against 64 playouts over 40 games (95% interval 0.55–0.82); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.12 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "45% of 22 sampled positions have one clearly best move; mean value spread between best and worst move is 0.57."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 16.3 legal actions (maximum 37); 15% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 34.4 plies on average (range 28–36)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "17 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 28.4 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.97 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6008765836508757544",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:c7",
+    "pass",
+    "place:f5",
+    "pass",
+    "place:d7",
+    "pass",
+    "place:g4",
+    "pass",
+    "place:a7",
+    "pass",
+    "place:f4",
+    "pass",
+    "place:b4",
+    "pass",
+    "place:c3",
+    "persuade:c3,b4",
+    "place:c6",
+    "pass",
+    "place:d1",
+    "pass",
+    "place:a6",
+    "pass",
+    "place:b6",
+    "persuade:b6,a7",
+    "place:f1",
+    "persuade:a6,a7",
+    "place:e4",
+    "persuade:b6,a6",
+    "place:b7",
+    "persuade:a7,b6",
+    "place:d3",
+    "persuade:a6,a7"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 6
+     },
+     {
+      "result": "win",
+      "score": 10
+     }
+    ],
+    "reason": "score_goal",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6008765836508757544",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:c7",
+    "pass",
+    "place:f5",
+    "pass",
+    "place:d7",
+    "pass",
+    "place:g4",
+    "pass",
+    "place:a7",
+    "pass",
+    "place:f4",
+    "pass",
+    "place:b4",
+    "pass",
+    "place:c3",
+    "persuade:c3,b4",
+    "place:c6",
+    "pass",
+    "place:d1",
+    "pass",
+    "place:a6",
+    "pass",
+    "place:b6",
+    "persuade:b6,a7",
+    "place:f1",
+    "persuade:a6,a7",
+    "place:e4",
+    "persuade:b6,a6",
+    "place:b7",
+    "persuade:a7,b6",
+    "place:d3",
+    "persuade:a6,a7"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 6
+     },
+     {
+      "result": "win",
+      "score": 10
+     }
+    ],
+    "reason": "score_goal",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "5912538771432581381",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:d5",
+    "pass",
+    "place:d6",
+    "persuade:d6,d5",
+    "place:e6",
+    "persuade:e6,d6",
+    "place:c6",
+    "persuade:d5,d6",
+    "place:d2",
+    "persuade:e6,d6",
+    "place:c7",
+    "persuade:c6,d6",
+    "place:d3",
+    "persuade:e6,d6",
+    "place:a6",
+    "persuade:c7,d6",
+    "place:e5",
+    "persuade:e5,d6",
+    "place:b5",
+    "persuade:d5,e5",
+    "place:g2",
+    "persuade:d6,c6",
+    "place:f4",
+    "persuade:e5,d6",
+    "place:c3",
+    "persuade:c6,d6",
+    "place:d7",
+    "persuade:d7,d6",
+    "place:f5",
+    "persuade:e6,e5",
+    "place:f2",
+    "persuade:d5,e5",
+    "place:a5",
+    "persuade:c6,d5",
+    "place:e1",
+    "persuade:f4,f5"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 8
+     },
+     {
+      "result": "win",
+      "score": 10
+     }
+    ],
+    "reason": "score_goal",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_92a449e1ca",
+   "ref-span-hex"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "add",
+    "path": "/actions/1",
+    "after": {
+     "cost": {
+      "coin": "#persuade_cost"
+     },
+     "effects": [
+      {
+       "transform": {
+        "at": "$to",
+        "owner": "me"
+       }
+      }
+     ],
+     "id": "persuade",
+     "label": "Pay to turn an adjacent enemy piece",
+     "params": [
+      {
+       "in": {
+        "pieces": [
+         "me"
+        ]
+       },
+       "name": "from",
+       "type": "cell"
+      },
+      {
+       "in": {
+        "neighbors": [
+         "$from"
+        ]
+       },
+       "name": "to",
+       "type": "cell",
+       "where": {
+        "enemy": [
+         "$to"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "op": "replace",
+    "path": "/limits/at_cap",
+    "before": "draw",
+    "after": "highest_score"
+   },
+   {
+    "op": "replace",
+    "path": "/meta/description",
+    "before": "A Hex-style connection game on a hexagon-shaped board: each player tries to join their own pair of opposite edges with an unbroken chain of stones.",
+    "after": "Crossover: board and movement from Span, economy and goals from Brenegate."
+   },
+   {
+    "op": "add",
+    "path": "/meta/family/4",
+    "after": "square-grid"
+   },
+   {
+    "op": "add",
+    "path": "/meta/family/5",
+    "after": "crossover"
+   },
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a hexagon of 37 cells. Players take turns placing one stone of their colour on any empty cell; stones never move and are never removed. Red wins by building a chain of adjacent red stones that touches both the west edge and the east edge. Blue wins by building a chain of adjacent blue stones that touches both the north edge and the south edge. Corner cells count for both edges they sit on. If the board fills up and neither chain exists, the game is a draw.",
+    "after": "The board is a hexagonal board of 37 cells. On your turn in the 'place' step you take one action: Place a stone, then in the 'economy' step you take one action (or pass): Pay to turn an adjacent enemy piece. Automatic effects: stipend, piece income. Game-ending rules: score goal (score threshold, result win); board full (condition, result draw). At the turn limit the game is won by the higher score."
+   },
+   {
+    "op": "replace",
+    "path": "/objectives/0/id",
+    "before": "chain",
+    "after": "score_goal"
+   },
+   {
+    "op": "replace",
+    "path": "/objectives/0/kind",
+    "before": "connect",
+    "after": "score_threshold"
+   },
+   {
+    "op": "remove",
+    "path": "/objectives/0/sides",
+    "before": [
+     [
+      "west",
+      "east"
+     ],
+     [
+      "north",
+      "south"
+     ]
+    ]
+   },
+   {
+    "op": "add",
+    "path": "/objectives/0/threshold",
+    "after": 10
+   },
+   {
+    "op": "add",
+    "path": "/params",
+    "after": {
+     "persuade_cost": 2
+    }
+   },
+   {
+    "op": "add",
+    "path": "/players/resources",
+    "after": {
+     "coin": {
+      "display": {
+       "kind": "number",
+       "label": "Coin"
+      },
+      "initial": 5,
+      "max": 999
+     }
+    }
+   },
+   {
+    "op": "add",
+    "path": "/score",
+    "after": {
+     "count": [
+      {
+       "pieces": [
+        "$p"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "op": "add",
+    "path": "/triggers",
+    "after": [
+     {
+      "effects": [
+       {
+        "add_res": {
+         "res": "coin",
+         "value": 1
+        }
+       }
+      ],
+      "id": "stipend",
+      "on": "turn_start"
+     },
+     {
+      "effects": [
+       {
+        "add_res": {
+         "res": "coin",
+         "value": {
+          "div": [
+           {
+            "count": [
+             {
+              "pieces": [
+               "me"
+              ]
+             }
+            ]
+           },
+           3
+          ]
+         }
+        }
+       }
+      ],
+      "id": "piece_income",
+      "on": "turn_start",
+      "when": {
+       "gt": [
+        "turn",
+        0
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "op": "add",
+    "path": "/turn/phases/1",
+    "after": {
+     "actions": [
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   }
+  ]
+ }
+}

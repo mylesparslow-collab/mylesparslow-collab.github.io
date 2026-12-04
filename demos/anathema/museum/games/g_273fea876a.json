@@ -1,0 +1,896 @@
+{
+ "card": {
+  "id": "g_273fea876a",
+  "name": "Rite Mere",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "territory",
+   "hex-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 61 cells; a player wins as soon as they build an unbroken chain of adjacent cells made of cells that is owned by them that connects their two sides (Rose must join the lower-left edge to the upper-right edge; Iron must join the top edge to the bottom edge).",
+  "generation": 15,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 39.6,
+  "metrics": {
+   "balance": {
+    "value": 0.3500000000000001,
+    "lo": 0.21441272881955853,
+    "hi": 0.5451508395766267,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.7976190476190474,
+    "lo": 0.501475007829266,
+    "hi": 0.9610439929928203,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.7253787878787878,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.3601021824719511,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5946511171969376
+   },
+   "replayability": {
+    "value": 0.35283301745165024,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 506,
+  "thumb_ply": 16
+ },
+ "spec": {
+  "actions": [
+   {
+    "cost": {
+     "coin": "#claim_cost"
+    },
+    "effects": [
+     {
+      "claim": {
+       "at": "$at"
+      }
+     }
+    ],
+    "id": "claim_paid",
+    "label": "Pay coin to claim an unclaimed cell next to your territory",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "eq": [
+          {
+           "attr": [
+            "$at",
+            "owner"
+           ]
+          },
+          "none"
+         ]
+        },
+        {
+         "or": [
+          {
+           "eq": [
+            {
+             "count": [
+              "$o",
+              "cells",
+              {
+               "eq": [
+                {
+                 "attr": [
+                  "$o",
+                  "owner"
+                 ]
+                },
+                "me"
+               ]
+              }
+             ]
+            },
+            0
+           ]
+          },
+          {
+           "any": [
+            "$n",
+            {
+             "neighbors": [
+              "$at"
+             ]
+            },
+            {
+             "eq": [
+              {
+               "attr": [
+                "$n",
+                "owner"
+               ]
+              },
+              "me"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "cell_attrs": {
+   "owner": {
+    "display": {
+     "kind": "owner"
+    },
+    "type": "player"
+   }
+  },
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 70
+  },
+  "meta": {
+   "description": "Synthesised territory game from primitive fragments: topo_hex_r4, act_claim_paid, cap_territory, obj_connect_land.",
+   "family": [
+    "territory",
+    "hex-grid"
+   ],
+   "id": "g_273fea876a",
+   "name": "Rite Mere",
+   "players": 2,
+   "rules_text": "The board is a hexagon of 61 cells, 4 steps from centre to edge; every cell touches up to six others. Each player starts with 5 coin and holds one cell. At the start of your turn you collect 1 coin plus 1 coin for every 2 cells you hold. On your turn, pay 2 coin to claim an unclaimed cell next to a cell you hold. You win by holding an unbroken chain of cells that joins two opposite edges of the board (the left and right edges for player 1, the top and bottom for player 2). If nobody has won when the turn limit is reached, the player holding more cells wins (score: cells held)."
+  },
+  "objectives": [
+   {
+    "id": "land_bridge",
+    "kind": "connect",
+    "result": "win",
+    "sides": [
+     [
+      "edge_c",
+      "edge_d"
+     ],
+     [
+      "edge_a",
+      "edge_b"
+     ]
+    ],
+    "through": {
+     "eq": [
+      {
+       "attr": [
+        "$c",
+        "owner"
+       ]
+      },
+      "$p"
+     ]
+    }
+   }
+  ],
+  "params": {
+   "claim_cost": 2
+  },
+  "players": {
+   "colors": [
+    "#b84a62",
+    "#5b6770"
+   ],
+   "names": [
+    "Rose",
+    "Iron"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 5,
+     "max": 999
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -4
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -4
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "le": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    "$o",
+    "cells",
+    {
+     "eq": [
+      {
+       "attr": [
+        "$o",
+        "owner"
+       ]
+      },
+      "$p"
+     ]
+    }
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "claim": {
+       "at": {
+        "nth": [
+         "cells",
+         0
+        ]
+       },
+       "owner": {
+        "player": 0
+       }
+      }
+     },
+     {
+      "claim": {
+       "at": {
+        "nth": [
+         "cells",
+         {
+          "sub": [
+           {
+            "count": [
+             "cells"
+            ]
+           },
+           1
+          ]
+         }
+        ]
+       },
+       "owner": {
+        "player": 1
+       }
+      }
+     }
+    ],
+    "id": "claim_starts"
+   }
+  ],
+  "topology": {
+   "kind": "hex",
+   "radius": 4
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "add": [
+         1,
+         {
+          "div": [
+           {
+            "count": [
+             "$o",
+             "cells",
+             {
+              "eq": [
+               {
+                "attr": [
+                 "$o",
+                 "owner"
+                ]
+               },
+               "me"
+              ]
+             }
+            ]
+           },
+           2
+          ]
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "id": "income",
+    "on": "turn_start"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "claim_paid"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "98753a87355ee76e50c586912ac111e83afa98880554d47118395654dd545375",
+ "rules_text": "Rite Mere is a game for two players. The board is a hexagon of 61 cells, 9 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so e5 is the centre. Each cell also tracks which player holds it. The edge c region is the lower-left edge. The edge d region is the upper-right edge. The edge a region is the top edge. The edge b region is the bottom edge.\nThe players are Rose and Iron, in turn order. Rose moves first. Rose holds e1 at the start. Iron holds e9 at the start. Each player starts with 5 coin.\nOn your turn you take one action (Claim paid). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nClaim paid (pay coin to claim an unclaimed cell next to your territory): Choose a cell, provided it is unowned and is such that the number of cells that are owned by you is 0 or at least one cell next to it is owned by you. It costs 2 coin. Then claim the chosen cell for yourself.\n\nAutomatic effects:\nIncome: At the start of your turn, gain coin equal to 1 plus the number of cells that are owned by you divided by 2, rounded down.\nEach player's score is the number of cells that are owned by them.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nLand bridge: a player wins as soon as they build an unbroken chain of adjacent cells made of cells that is owned by them that connects their two sides (Rose must join the lower-left edge to the upper-right edge; Iron must join the top edge to the bottom edge).\nIf the game is still going when turn 70 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 287147529,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    66,
+    14
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.32499999999999996,
+   "lo": 0.7274245802116867,
+   "hi": 0.8927936355902207,
+   "score": 0.825
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.675,
+    "b": "random",
+    "hi": 0.799154977682173,
+    "lo": 0.5201774618987768,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.675,
+    "b": "greedy",
+    "hi": 0.799154977682173,
+    "lo": 0.5201774618987768,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8389198375233266,
+    "lo": 0.5716504419378944,
+    "n": 40,
+    "score_vs_ref": 0.725
+   },
+   {
+    "budget": 64,
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40,
+    "score_vs_ref": 0.875
+   },
+   {
+    "budget": 160,
+    "hi": 0.9861793326138516,
+    "lo": 0.8349612263085903,
+    "n": 40,
+    "score_vs_ref": 0.95
+   }
+  ],
+  "length_hist": [
+   [
+    20,
+    2
+   ],
+   [
+    24,
+    4
+   ],
+   [
+    28,
+    6
+   ],
+   [
+    32,
+    4
+   ],
+   [
+    36,
+    10
+   ],
+   [
+    40,
+    4
+   ],
+   [
+    44,
+    4
+   ],
+   [
+    48,
+    2
+   ],
+   [
+    68,
+    4
+   ]
+  ],
+  "branching": {
+   "max": 20,
+   "mean": 9.458333333333334
+  },
+  "termination_rate": 0.9,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 2.508694969562842,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.82 (95% interval 0.73–0.89) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 95% of 40 games against 8 playouts (95% interval 83%–99%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.68 against 64 playouts over 40 games (95% interval 0.52–0.80); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.68 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "8% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.30."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 9.5 legal actions (maximum 20); 3% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 39.6 plies on average (range 23–70)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 90% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "7 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 92% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 28.2 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.68 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "12852641217445767554",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim_paid:d2",
+    "claim_paid:f8",
+    "claim_paid:e2",
+    "claim_paid:g7",
+    "claim_paid:f2",
+    "claim_paid:e8",
+    "claim_paid:f1",
+    "claim_paid:d8",
+    "claim_paid:e3",
+    "claim_paid:h6",
+    "claim_paid:g1",
+    "claim_paid:d9",
+    "claim_paid:c3",
+    "claim_paid:h5",
+    "claim_paid:h1",
+    "claim_paid:d7",
+    "claim_paid:h2",
+    "claim_paid:g6",
+    "claim_paid:d4",
+    "claim_paid:h4",
+    "claim_paid:g2",
+    "claim_paid:i3",
+    "claim_paid:e4",
+    "claim_paid:i2",
+    "claim_paid:i1",
+    "claim_paid:c8",
+    "claim_paid:f4",
+    "claim_paid:g5",
+    "claim_paid:g4",
+    "claim_paid:e6",
+    "claim_paid:d3",
+    "claim_paid:i4",
+    "claim_paid:g3",
+    "claim_paid:b8",
+    "claim_paid:b4",
+    "claim_paid:f7",
+    "claim_paid:f3",
+    "claim_paid:d6",
+    "claim_paid:e5",
+    "claim_paid:f6",
+    "claim_paid:c5",
+    "claim_paid:c7",
+    "claim_paid:a5"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 23
+     },
+     {
+      "result": "loss",
+      "score": 22
+     }
+    ],
+    "reason": "land_bridge",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "12852641217445767554",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim_paid:d2",
+    "claim_paid:f8",
+    "claim_paid:e2",
+    "claim_paid:g7",
+    "claim_paid:f2",
+    "claim_paid:e8",
+    "claim_paid:f1",
+    "claim_paid:d8",
+    "claim_paid:e3",
+    "claim_paid:h6",
+    "claim_paid:g1",
+    "claim_paid:d9",
+    "claim_paid:c3",
+    "claim_paid:h5",
+    "claim_paid:h1",
+    "claim_paid:d7",
+    "claim_paid:h2",
+    "claim_paid:g6",
+    "claim_paid:d4",
+    "claim_paid:h4",
+    "claim_paid:g2",
+    "claim_paid:i3",
+    "claim_paid:e4",
+    "claim_paid:i2",
+    "claim_paid:i1",
+    "claim_paid:c8",
+    "claim_paid:f4",
+    "claim_paid:g5",
+    "claim_paid:g4",
+    "claim_paid:e6",
+    "claim_paid:d3",
+    "claim_paid:i4",
+    "claim_paid:g3",
+    "claim_paid:b8",
+    "claim_paid:b4",
+    "claim_paid:f7",
+    "claim_paid:f3",
+    "claim_paid:d6",
+    "claim_paid:e5",
+    "claim_paid:f6",
+    "claim_paid:c5",
+    "claim_paid:c7",
+    "claim_paid:a5"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 23
+     },
+     {
+      "result": "loss",
+      "score": 22
+     }
+    ],
+    "reason": "land_bridge",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "11227335587072277543",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "claim_paid:f1",
+    "claim_paid:d9",
+    "claim_paid:g1",
+    "claim_paid:c9",
+    "claim_paid:g2",
+    "claim_paid:c8",
+    "claim_paid:d2",
+    "claim_paid:b8",
+    "claim_paid:f3",
+    "claim_paid:c7",
+    "claim_paid:f4",
+    "claim_paid:d7",
+    "claim_paid:c3",
+    "claim_paid:e7",
+    "claim_paid:c4",
+    "claim_paid:c6",
+    "claim_paid:h2",
+    "claim_paid:e8",
+    "claim_paid:h1",
+    "claim_paid:f8",
+    "claim_paid:e5",
+    "claim_paid:d6",
+    "claim_paid:d5",
+    "claim_paid:e6",
+    "claim_paid:b5",
+    "claim_paid:f6",
+    "claim_paid:e3",
+    "claim_paid:b9",
+    "claim_paid:h3",
+    "claim_paid:d8",
+    "claim_paid:a6",
+    "claim_paid:a8",
+    "claim_paid:d4",
+    "claim_paid:a7",
+    "claim_paid:g3",
+    "claim_paid:g5",
+    "claim_paid:b6",
+    "claim_paid:f5",
+    "claim_paid:d3",
+    "claim_paid:g7",
+    "claim_paid:g4",
+    "claim_paid:c5",
+    "claim_paid:e4",
+    "claim_paid:h6",
+    "claim_paid:f2",
+    "claim_paid:i5",
+    "claim_paid:h4",
+    "claim_paid:a9",
+    "claim_paid:b7",
+    "claim_paid:i4",
+    "claim_paid:i2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 27
+     },
+     {
+      "result": "loss",
+      "score": 26
+     }
+    ],
+    "reason": "land_bridge",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

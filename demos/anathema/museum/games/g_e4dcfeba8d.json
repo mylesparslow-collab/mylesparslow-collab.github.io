@@ -1,0 +1,586 @@
+{
+ "card": {
+  "id": "g_e4dcfeba8d",
+  "name": "Turncoat",
+  "status": "EVALUATED",
+  "origin": "model",
+  "families": [
+   "placement",
+   "territory",
+   "flipping",
+   "square-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a 5 by 5 grid of squares; the game ends and the highest score wins (tied leaders draw) as soon as the number of cells that are empty is 0.",
+  "generation": null,
+  "experiment_id": null,
+  "parents": [],
+  "avg_length": 25.0,
+  "metrics": {
+   "balance": {
+    "value": 0.8500000000000001,
+    "lo": 0.6451312357920356,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.8035714285714286,
+    "lo": 0.5842557947944047,
+    "hi": 0.9341215773769052,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.8799999999999999,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.5297788981352123,
+    "n": 275
+   },
+   "elegance": {
+    "value": 0.7475182059745482
+   },
+   "replayability": {
+    "value": 0.6872589051745355,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 119,
+  "thumb_ply": 10
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "if": {
+          "cond": {
+           "and": [
+            {
+             "enemy": [
+              "$n"
+             ]
+            },
+            {
+             "ge": [
+              {
+               "count": [
+                "$m",
+                {
+                 "neighbors": [
+                  "$n"
+                 ]
+                },
+                {
+                 "friendly": [
+                  "$m"
+                 ]
+                }
+               ]
+              },
+              2
+             ]
+            }
+           ]
+          },
+          "then": [
+           {
+            "transform": {
+             "at": "$n",
+             "owner": "me"
+            }
+           }
+          ]
+         }
+        }
+       ],
+       "in": {
+        "neighbors": [
+         "$at"
+        ]
+       },
+       "var": "$n"
+      }
+     }
+    ],
+    "id": "place",
+    "label": "Place a stone",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$at"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 60
+  },
+  "meta": {
+   "description": "A 5x5 placement game where every stone is vulnerable: a stone that is pinched by two enemy stones switches sides, so nothing on the board is ever safely yours.",
+   "family": [
+    "placement",
+    "territory",
+    "flipping",
+    "square-grid"
+   ],
+   "id": "g_e4dcfeba8d",
+   "name": "Turncoat",
+   "players": 2,
+   "rules_text": "Turncoat is a game for two players. The board is a 5 by 5 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their four neighbours that share a side.\nThe players are Amber and Indigo, in turn order. Amber moves first. The game uses one kind of piece, the stone.\nOn your turn you take one action (Place). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace (place a stone): Choose a cell, provided it is empty. Then place a stone on the chosen cell, then for each cell next to the chosen cell: if that cell holds an enemy piece and the number of cells next to that cell that hold one of your pieces is at least 2, give the piece on that cell to you.\nEach player's score is the number of cells that hold a piece of them.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nBoard full: the game ends and the highest score wins (tied leaders draw) as soon as the number of cells that are empty is 0.\nIf the game is still going when turn 60 is reached, the player with the highest score wins (tied leaders draw)."
+  },
+  "objectives": [
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "highest_score",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "A",
+     "I"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#d9822b",
+    "#3b4fa0"
+   ],
+   "names": [
+    "Amber",
+    "Indigo"
+   ]
+  },
+  "score": {
+   "count": [
+    "$c",
+    "cells",
+    {
+     "eq": [
+      {
+       "owner": [
+        "$c"
+       ]
+      },
+      "$p"
+     ]
+    }
+   ]
+  },
+  "topology": {
+   "adjacency": 4,
+   "height": 5,
+   "kind": "square",
+   "width": 5
+  },
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place"
+     ],
+     "id": "play",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "20dd3a20a4dcbf6049cf45299a62e24b1355ac66fc331eb6325d5892ea250fba",
+ "rules_text": "Turncoat is a game for two players. The board is a 5 by 5 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their four neighbours that share a side.\nThe players are Amber and Indigo, in turn order. Amber moves first. The game uses one kind of piece, the stone.\nOn your turn you take one action (Place). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace (place a stone): Choose a cell, provided it is empty. Then place a stone on the chosen cell, then for each cell next to the chosen cell: if that cell holds an enemy piece and the number of cells next to that cell that hold one of your pieces is at least 2, give the piece on that cell to you.\nEach player's score is the number of cells that hold a piece of them.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nBoard full: the game ends and the highest score wins (tied leaders draw) as soon as the number of cells that are empty is 0.\nIf the game is still going when turn 60 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "language-model proposal revised against a critic",
+  "operator": null,
+  "model_id": "claude-cli:sonnet",
+  "prompt": "Reference example (a valid, finished game):\n{\"agdl\":\"0.1\",\"meta\":{\"name\":\"Span\",\"id\":\"ref-span-hex\",\"family\":[\"connection\",\"placement\",\"hex-grid\",\"classic\"],\"description\":\"A Hex-style connection game on a hexagon-shaped board: each player tries to join their own pair of opposite edges with an unbroken chain of stones.\",\"rules_text\":\"The board is a hexagon of 37 cells. Players take turns placing one stone of their colour on any empty cell; stones never move and are never removed. Red wins by building a chain of adjacent red stones that touches both the west edge and the east edge. Blue wins by building a chain of adjacent blue stones that touches both the north edge and the south edge. Corner cells count for both edges they sit on. If the board fills up and neither chain exists, the game is a draw.\",\"players\":2},\"topology\":{\"kind\":\"hex\",\"radius\":3},\"regions\":[{\"id\":\"west\",\"cells\":{\"filter\":[\"$c\",\"cells\",{\"eq\":[{\"x\":[\"$c\"]},-3]}]}},{\"id\":\"east\",\"cells\":{\"filter\":[\"$c\",\"cells\",{\"eq\":[{\"x\":[\"$c\"]},3]}]}},{\"id\":\"north\",\"cells\":{\"filter\":[\"$c\",\"cells\",{\"eq\":[{\"y\":[\"$c\"]},-3]}]}},{\"id\":\"south\",\"cells\":{\"filter\":[\"$c\",\"cells\",{\"eq\":[{\"y\":[\"$c\"]},3]}]}}],\"players\":{\"names\":[\"Red\",\"Blue\"],\"colors\":[\"#c8442c\",\"#2f6f8f\"]},\"pieces\":{\"stone\":{\"glyphs\":[\"R\",\"b\"],\"label\":\"Stone\"}},\"turn\":{\"phases\":[{\"id\":\"place\",\"actions\":[\"place\"],\"max_actions\":1}]},\"actions\":[{\"id\":\"place\",\"label\":\"Place a stone\",\"params\":[{\"name\":\"at\",\"type\":\"cell\",\"where\":{\"empty\":[\"$at\"]}}],\"effects\":[{\"place\":{\"piece\":\"stone\",\"at\":\"$at\"}}]}],\"objectives\":[{\"id\":\"chain\",\"kind\":\"connect\",\"sides\":[[\"west\",\"east\"],[\"north\",\"south\"]],\"result\":\"win\"},{\"id\":\"board_full\",\"kind\":\"condition\",\"scope\":\"game\",\"when\":{\"eq\":[{\"count\":[\"$c\",\"cells\",{\"empty\":[\"$c\"]}]},0]},\"result\":\"draw\"}],\"limits\":{\"max_turns\":40,\"at_cap\":\"draw\"}}\n\nInvent a NEW game, mechanically different from the example.\nDesign constraint: No piece is ever permanently owned: every piece changes hands under some rule.\nRequirements: compile cleanly, include meta.rules_text written for players, players=2, limits.max_turns, at least one objective or a score decided at the turn cap. Reply with the JSON object only.",
+  "seed": 100,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    46,
+    34
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.07499999999999996,
+   "lo": 0.4656928984656886,
+   "hi": 0.6774343821039822,
+   "score": 0.575
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.525,
+    "b": "greedy",
+    "hi": 0.670645298873211,
+    "lo": 0.3749736210669248,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.9293881228267964,
+    "lo": 0.709276756335103,
+    "n": 40,
+    "score_vs_ref": 0.85
+   },
+   {
+    "budget": 64,
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40,
+    "score_vs_ref": 0.975
+   },
+   {
+    "budget": 160,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   }
+  ],
+  "length_hist": [
+   [
+    24,
+    40
+   ]
+  ],
+  "branching": {
+   "max": 25,
+   "mean": 13.0
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.321928094887363,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.57 (95% interval 0.47–0.68) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 100% of 40 games against 8 playouts (95% interval 91%–100%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.62 against 64 playouts over 40 games (95% interval 0.47–0.76); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.53 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "33% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.58."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 13.0 legal actions (maximum 25); 4% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 25.0 plies on average (range 25–25)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "20 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 11.3 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 1.00 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6560253461467406916",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:d1",
+    "place:c2",
+    "place:b5",
+    "place:e1",
+    "place:b4",
+    "place:b2",
+    "place:e2",
+    "place:d2",
+    "place:a1",
+    "place:c4",
+    "place:b3",
+    "place:c1",
+    "place:a3",
+    "place:a2",
+    "place:d4",
+    "place:c3",
+    "place:d3",
+    "place:a4",
+    "place:c5",
+    "place:b1",
+    "place:a5",
+    "place:e5",
+    "place:d5",
+    "place:e4",
+    "place:e3"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 13
+     },
+     {
+      "result": "loss",
+      "score": 12
+     }
+    ],
+    "reason": "board_full",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6560253461467406916",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:d1",
+    "place:c2",
+    "place:b5",
+    "place:e1",
+    "place:b4",
+    "place:b2",
+    "place:e2",
+    "place:d2",
+    "place:a1",
+    "place:c4",
+    "place:b3",
+    "place:c1",
+    "place:a3",
+    "place:a2",
+    "place:d4",
+    "place:c3",
+    "place:d3",
+    "place:a4",
+    "place:c5",
+    "place:b1",
+    "place:a5",
+    "place:e5",
+    "place:d5",
+    "place:e4",
+    "place:e3"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 13
+     },
+     {
+      "result": "loss",
+      "score": 12
+     }
+    ],
+    "reason": "board_full",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "7352384633257681594",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:e4",
+    "place:e5",
+    "place:b4",
+    "place:d4",
+    "place:c4",
+    "place:c3",
+    "place:d1",
+    "place:a4",
+    "place:e2",
+    "place:b5",
+    "place:e1",
+    "place:a5",
+    "place:d2",
+    "place:c1",
+    "place:b2",
+    "place:b1",
+    "place:c5",
+    "place:d3",
+    "place:e3",
+    "place:c2",
+    "place:b3",
+    "place:a3",
+    "place:d5",
+    "place:a2",
+    "place:a1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 11
+     },
+     {
+      "result": "win",
+      "score": 14
+     }
+    ],
+    "reason": "board_full",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

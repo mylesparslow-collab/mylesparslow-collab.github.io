@@ -1,0 +1,739 @@
+{
+ "card": {
+  "id": "g_7218245c2f",
+  "name": "Fenunward",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "placement",
+   "hex-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 61 cells; the game ends and the highest score wins (tied leaders draw) as soon as every player is such that the number of stones in that player's reserve pile is 0.",
+  "generation": 2,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 20.0,
+  "metrics": {
+   "balance": {
+    "value": 0.825,
+    "lo": 0.6221171522552376,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.5363095238095238,
+    "lo": 0.35925253440765936,
+    "hi": 0.7856154053316506,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 1.0,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.3115494131536912,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.4037472899367702
+   },
+   "replayability": {
+    "value": 0.6659847956919891,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 872,
+  "thumb_ply": 8
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "from_zone": "reserve",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place_reserve",
+    "label": "Place a stone from your reserve",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$at"
+       ]
+      }
+     }
+    ],
+    "when": {
+     "gt": [
+      {
+       "zone": [
+        "me",
+        "reserve",
+        "stone"
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 67
+  },
+  "meta": {
+   "description": "Synthesised placement game from primitive fragments: topo_hex_r4, piece_stone, act_place_reserve, trig_surround, cap_draw, obj_score_goal, obj_connect, obj_board_full.",
+   "family": [
+    "placement",
+    "hex-grid"
+   ],
+   "id": "g_7218245c2f",
+   "name": "Fenunward",
+   "players": 2,
+   "rules_text": "The board is a hexagon of 61 cells, 4 steps from centre to edge; every cell touches up to six others. Each player has a reserve of 10 stones. On your turn, place a stone from your reserve on any empty cell. When both reserves are empty the game ends and the higher score wins. After each action, every enemy piece with at least 2 of your pieces around it is removed. The first player whose score reaches 12 wins. Player 1 wins by joining the left and right edges with an unbroken chain of their stones; player 2 wins by joining the top and bottom edges. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the game is drawn."
+  },
+  "objectives": [
+   {
+    "id": "reserves_spent",
+    "kind": "condition",
+    "result": "highest_score",
+    "scope": "game",
+    "when": {
+     "all_players": [
+      "$q",
+      {
+       "eq": [
+        {
+         "zone": [
+          "$q",
+          "reserve",
+          "stone"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "score_goal",
+    "kind": "score_threshold",
+    "result": "win",
+    "threshold": 12
+   },
+   {
+    "id": "chain",
+    "kind": "connect",
+    "result": "win",
+    "sides": [
+     [
+      "edge_c",
+      "edge_d"
+     ],
+     [
+      "edge_a",
+      "edge_b"
+     ]
+    ]
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "params": {
+   "surround_at": 2
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "X",
+     "o"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#e0632b",
+    "#7d8ea3"
+   ],
+   "names": [
+    "Ember",
+    "Slate"
+   ],
+   "zones": {
+    "reserve": {
+     "initial": {
+      "stone": 10
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -4
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -4
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "le": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "topology": {
+   "kind": "hex",
+   "radius": 4
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "remove": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#surround_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "surround",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place_reserve"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "e796b2c2fc68ade9dda4594586cd3e3c5d04e42b14f6db31145f39487c8793a3",
+ "rules_text": "Fenunward is a game for two players. The board is a hexagon of 61 cells, 9 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so e5 is the centre. The edge c region is the lower-left edge. The edge d region is the upper-right edge. The edge a region is the top edge. The edge b region is the bottom edge.\nThe players are Ember and Slate, in turn order. Ember moves first. The game uses one kind of piece, the stone. Each player starts with 10 stones in their reserve pile.\nOn your turn you take one action (Place reserve). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace reserve (place a stone from your reserve): Choose a cell, provided it is empty. You may only do this when the number of stones in your reserve pile is more than 0. Then place a stone on the chosen cell, taking it from your reserve pile.\n\nAutomatic effects:\nSurround: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 2: remove the piece on that cell.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nReserves spent: the game ends and the highest score wins (tied leaders draw) as soon as every player is such that the number of stones in that player's reserve pile is 0.\nScore goal: a player wins as soon as their score reaches 12.\nChain: a player wins as soon as they build an unbroken chain of adjacent cells of their own pieces that connects their two sides (Ember must join the lower-left edge to the upper-right edge; Slate must join the top edge to the bottom edge).\nBoard full: the game is drawn as soon as the number of cells that are empty is 0.\nIf the game is still going when turn 67 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 438146529,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    34,
+    20
+   ],
+   "draws": 26,
+   "n": 80,
+   "diff": 0.08750000000000002,
+   "lo": 0.47804040345890164,
+   "hi": 0.6889414238723812,
+   "score": 0.5875
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.95,
+    "b": "random",
+    "hi": 0.9861793326138516,
+    "lo": 0.8349612263085903,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.1375,
+    "b": "greedy",
+    "hi": 0.2760347914732836,
+    "lo": 0.062490869394749265,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.681838642436014,
+    "lo": 0.38658973747418945,
+    "n": 40,
+    "score_vs_ref": 0.5375
+   },
+   {
+    "budget": 64,
+    "hi": 0.8859919510156239,
+    "lo": 0.6386256282959363,
+    "n": 40,
+    "score_vs_ref": 0.7875
+   },
+   {
+    "budget": 160,
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40,
+    "score_vs_ref": 0.875
+   }
+  ],
+  "length_hist": [
+   [
+    20,
+    40
+   ]
+  ],
+  "branching": {
+   "max": 61,
+   "mean": 52.66
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.3,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.221928094887363,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.59 (95% interval 0.48–0.69) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 88% of 40 games against 8 playouts (95% interval 74%–95%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.57 against 64 playouts over 40 games (95% interval 0.42–0.71); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.97 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.14 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "8% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.70."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 52.7 legal actions (maximum 61); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 20.0 plies on average (range 20–20)."
+   },
+   {
+    "kind": "ok",
+    "text": "30% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "19 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 23%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 27.2 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.95 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "9422528309634796309",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:g1",
+    "place_reserve:c4",
+    "place_reserve:i4",
+    "place_reserve:f7",
+    "place_reserve:d6",
+    "place_reserve:e6",
+    "place_reserve:c5",
+    "place_reserve:f5",
+    "place_reserve:d8",
+    "place_reserve:e7",
+    "place_reserve:b4",
+    "place_reserve:i5",
+    "place_reserve:h6",
+    "place_reserve:g4",
+    "place_reserve:f1",
+    "place_reserve:b9",
+    "place_reserve:c7",
+    "place_reserve:e5",
+    "place_reserve:g7",
+    "place_reserve:c9"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "draw",
+      "score": 8
+     },
+     {
+      "result": "draw",
+      "score": 8
+     }
+    ],
+    "reason": "reserves_spent",
+    "terminal": true,
+    "winner": null
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "9422528309634796309",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:g1",
+    "place_reserve:c4",
+    "place_reserve:i4",
+    "place_reserve:f7",
+    "place_reserve:d6",
+    "place_reserve:e6",
+    "place_reserve:c5",
+    "place_reserve:f5",
+    "place_reserve:d8",
+    "place_reserve:e7",
+    "place_reserve:b4",
+    "place_reserve:i5",
+    "place_reserve:h6",
+    "place_reserve:g4",
+    "place_reserve:f1",
+    "place_reserve:b9",
+    "place_reserve:c7",
+    "place_reserve:e5",
+    "place_reserve:g7",
+    "place_reserve:c9"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "draw",
+      "score": 8
+     },
+     {
+      "result": "draw",
+      "score": 8
+     }
+    ],
+    "reason": "reserves_spent",
+    "terminal": true,
+    "winner": null
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "16422703832542102732",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:g2",
+    "place_reserve:e2",
+    "place_reserve:f3",
+    "place_reserve:g7",
+    "place_reserve:h6",
+    "place_reserve:f8",
+    "place_reserve:b6",
+    "place_reserve:g4",
+    "place_reserve:d3",
+    "place_reserve:i5",
+    "place_reserve:i1",
+    "place_reserve:d6",
+    "place_reserve:g3",
+    "place_reserve:b9",
+    "place_reserve:h3",
+    "place_reserve:f2",
+    "place_reserve:d9",
+    "place_reserve:a9",
+    "place_reserve:f5",
+    "place_reserve:e3"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "draw",
+      "score": 8
+     },
+     {
+      "result": "draw",
+      "score": 8
+     }
+    ],
+    "reason": "reserves_spent",
+    "terminal": true,
+    "winner": null
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

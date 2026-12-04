@@ -1,0 +1,823 @@
+{
+ "card": {
+  "id": "g_c0ee1fadd1",
+  "name": "Tororarlune",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "placement",
+   "graph"
+  ],
+  "players": 2,
+  "summary": "Played on a map of 10 sites joined by roads; a player wins as soon as their score reaches 10.",
+  "generation": 6,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 6.8,
+  "metrics": {
+   "balance": {
+    "value": 0.5,
+    "lo": 0.3361246371508475,
+    "hi": 0.7096934923846794,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.151984126984127,
+    "lo": 0.12222222222222223,
+    "hi": 0.4590374865093474,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.5833333333333334,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.4564616174785667,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.10538952664795774
+   },
+   "replayability": {
+    "value": 0.46642486669825556,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 273,
+  "thumb_ply": 3
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place",
+    "label": "Place a stone",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$at"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": "#work_gain"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   },
+   {
+    "cost": {
+     "coin": "#persuade_cost"
+    },
+    "effects": [
+     {
+      "transform": {
+       "at": "$to",
+       "owner": "me"
+      }
+     }
+    ],
+    "id": "persuade",
+    "label": "Pay to turn an adjacent enemy piece",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 16
+  },
+  "meta": {
+   "description": "Synthesised placement game from primitive fragments: topo_graph_ring10, piece_stone, act_place, act_work, act_persuade, trig_piece_income, trig_windfall, cap_coin, obj_score_goal, obj_board_full.",
+   "family": [
+    "placement",
+    "graph"
+   ],
+   "id": "g_c0ee1fadd1",
+   "name": "Tororarlune",
+   "players": 2,
+   "rules_text": "The board is a ring of ten junctions joined by roads, with two shortcuts across the middle. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, place one of your stones on any empty cell. Stones never move. Once per turn you may work to gain 1 coin. Once per turn you may pay 4 coin to convert an enemy piece next to one of yours so it becomes yours. At the start of your turn you collect 1 coin for every 3 pieces you have on the board. Every third turn the player to move receives a random windfall of 0 to 3 coin. The first player whose score reaches 10 wins. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the player with more coin wins (score: coin)."
+  },
+  "objectives": [
+   {
+    "id": "score_goal",
+    "kind": "score_threshold",
+    "result": "win",
+    "threshold": 10
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "params": {
+   "persuade_cost": 4,
+   "work_gain": 1
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "X",
+     "o"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#e0632b",
+    "#7d8ea3"
+   ],
+   "names": [
+    "Ember",
+    "Slate"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n2"
+      },
+      {
+       "cell": "n3"
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n6"
+      },
+      {
+       "cell": "n7"
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "res": [
+    "$p",
+    "coin"
+   ]
+  },
+  "topology": {
+   "directed": false,
+   "edges": [
+    [
+     "n0",
+     "n1"
+    ],
+    [
+     "n1",
+     "n2"
+    ],
+    [
+     "n2",
+     "n3"
+    ],
+    [
+     "n3",
+     "n4"
+    ],
+    [
+     "n4",
+     "n5"
+    ],
+    [
+     "n5",
+     "n6"
+    ],
+    [
+     "n6",
+     "n7"
+    ],
+    [
+     "n7",
+     "n8"
+    ],
+    [
+     "n8",
+     "n9"
+    ],
+    [
+     "n9",
+     "n0"
+    ],
+    [
+     "n0",
+     "n5"
+    ],
+    [
+     "n2",
+     "n7"
+    ]
+   ],
+   "kind": "graph",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "N0",
+     "x": 7.5,
+     "y": 4.0
+    },
+    {
+     "id": "n1",
+     "label": "N1",
+     "x": 6.83,
+     "y": 6.06
+    },
+    {
+     "id": "n2",
+     "label": "N2",
+     "x": 5.08,
+     "y": 7.33
+    },
+    {
+     "id": "n3",
+     "label": "N3",
+     "x": 2.92,
+     "y": 7.33
+    },
+    {
+     "id": "n4",
+     "label": "N4",
+     "x": 1.17,
+     "y": 6.06
+    },
+    {
+     "id": "n5",
+     "label": "N5",
+     "x": 0.5,
+     "y": 4.0
+    },
+    {
+     "id": "n6",
+     "label": "N6",
+     "x": 1.17,
+     "y": 1.94
+    },
+    {
+     "id": "n7",
+     "label": "N7",
+     "x": 2.92,
+     "y": 0.67
+    },
+    {
+     "id": "n8",
+     "label": "N8",
+     "x": 5.08,
+     "y": 0.67
+    },
+    {
+     "id": "n9",
+     "label": "N9",
+     "x": 6.83,
+     "y": 1.94
+    }
+   ]
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": 1
+      }
+     }
+    ],
+    "id": "stipend",
+    "on": "turn_start"
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "div": [
+         {
+          "count": [
+           {
+            "pieces": [
+             "me"
+            ]
+           }
+          ]
+         },
+         3
+        ]
+       }
+      }
+     }
+    ],
+    "id": "piece_income",
+    "on": "turn_start",
+    "when": {
+     "gt": [
+      "turn",
+      0
+     ]
+    }
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "rand": [
+         4
+        ]
+       }
+      }
+     }
+    ],
+    "id": "windfall",
+    "on": "turn_start",
+    "when": {
+     "eq": [
+      {
+       "mod": [
+        "turn",
+        3
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "work",
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "f1aac4e5556a63498ce8c1a8f55e1ac4b2b27d41bfe64e966adbe6df01a54f41",
+ "rules_text": "Tororarlune is a game for two players. The board is a map of 10 sites joined by roads. N0 is joined to N1, N9, and N5. N1 is joined to N0 and N2. N2 is joined to N1, N3, and N7. N3 is joined to N2 and N4. N4 is joined to N3 and N5. N5 is joined to N4, N6, and N0. N6 is joined to N5 and N7. N7 is joined to N6, N8, and N2. N8 is joined to N7 and N9. N9 is joined to N8 and N0.\nThe players are Ember and Slate, in turn order. Ember moves first. The game uses one kind of piece, the stone. Each player starts with 4 coin.\nA turn has two steps, played in order. First, in the main step, take one action (Place). Last, in the economy step, take one action (Work or Persuade) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace (place a stone): Choose a site, provided it is empty. Then place a stone on the chosen site.\nWork (work for coin): Gain 1 coin.\nPersuade (pay to turn an adjacent enemy piece): Choose a starting site: one of your pieces. Choose a destination: one of the sites next to the starting site, provided it holds an enemy piece. It costs 4 coin. Then give the piece on the destination to you.\n\nAutomatic effects:\nStipend: At the start of your turn, gain 1 coin.\nPiece income: At the start of your turn, if the number of turns completed so far is more than 0, gain coin equal to the number of your pieces divided by 3, rounded down.\nWindfall: At the start of your turn, if the remainder of the number of turns completed so far divided by 3 is 0, gain coin equal to a random whole number from 0 up to 4 minus 1.\nEach player's score is their coin.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nScore goal: a player wins as soon as their score reaches 10.\nBoard full: the game is drawn as soon as the number of sites that are empty is 0.\nIf the game is still going when turn 16 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 440236724,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    60,
+    20
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.25,
+   "lo": 0.6451532538076603,
+   "hi": 0.8319376814245762,
+   "score": 0.75
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.775,
+    "b": "random",
+    "hi": 0.8768390867645925,
+    "lo": 0.6249690325769,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.775,
+    "b": "random",
+    "hi": 0.8768390867645925,
+    "lo": 0.6249690325769,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.425,
+    "b": "greedy",
+    "hi": 0.5780493145800892,
+    "lo": 0.28509392559950375,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.7149060744004961,
+    "lo": 0.42195068541991076,
+    "n": 40,
+    "score_vs_ref": 0.575
+   },
+   {
+    "budget": 64,
+    "hi": 0.7365167431570807,
+    "lo": 0.445958936603462,
+    "n": 40,
+    "score_vs_ref": 0.6
+   },
+   {
+    "budget": 160,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   }
+  ],
+  "length_hist": [
+   [
+    4,
+    10
+   ],
+   [
+    6,
+    8
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    12,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 10,
+   "mean": 5.514705882352941
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 3.008694969562842,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.75 (95% interval 0.65–0.83) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 160 playouts wins 50% of 40 games against 8 playouts (95% interval 35%–65%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.50 against 64 playouts over 40 games (95% interval 0.35–0.65); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.78 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.42 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "25% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.27."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 5.5 legal actions (maximum 10); 0% of decisions are forced."
+   },
+   {
+    "kind": "warning",
+    "text": "Strong self-play games last 6.8 plies on average (range 4–12)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "10 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 10%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 36.5 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.78 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "1430239319308571484",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:n2",
+    "pass",
+    "place:n3",
+    "work",
+    "place:n5",
+    "work",
+    "place:n7",
+    "persuade:n7,n2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 10
+     },
+     {
+      "result": "loss",
+      "score": 3
+     }
+    ],
+    "reason": "score_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "1430239319308571484",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:n2",
+    "pass",
+    "place:n3",
+    "work",
+    "place:n5",
+    "work",
+    "place:n7",
+    "persuade:n7,n2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 10
+     },
+     {
+      "result": "loss",
+      "score": 3
+     }
+    ],
+    "reason": "score_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "7762659817808002969",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:n4",
+    "work",
+    "place:n1",
+    "work",
+    "place:n8",
+    "work"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 10
+     },
+     {
+      "result": "loss",
+      "score": 6
+     }
+    ],
+    "reason": "score_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

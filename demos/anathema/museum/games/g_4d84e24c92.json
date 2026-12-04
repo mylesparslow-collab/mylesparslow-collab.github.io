@@ -1,0 +1,948 @@
+{
+ "card": {
+  "id": "g_4d84e24c92",
+  "name": "Lumeofall",
+  "status": "CURATED",
+  "origin": "generated",
+  "families": [
+   "connection",
+   "placement",
+   "hex-grid",
+   "classic",
+   "crossover"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 37 cells; a player loses as soon as the number of their pieces minus the number of the player after they's pieces is at least 5.",
+  "generation": 13,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_a17b061de1"
+  ],
+  "avg_length": 26.6,
+  "metrics": {
+   "balance": {
+    "value": 1.0,
+    "lo": 0.7859483017223945,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.6047619047619048,
+    "lo": 0.4059479562135259,
+    "hi": 0.8356673562470962,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 1.0,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.392966360856269,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.43581088216360925
+   },
+   "replayability": {
+    "value": 0.6872589051745355,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 300,
+  "thumb_ply": 11
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place",
+    "label": "Place a stone",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$at"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 43
+  },
+  "meta": {
+   "description": "Crossover: board and movement from Salenathorn, economy and goals from Saliwake.",
+   "family": [
+    "connection",
+    "placement",
+    "hex-grid",
+    "classic",
+    "crossover"
+   ],
+   "id": "g_4d84e24c92",
+   "name": "Lumeofall",
+   "players": 2,
+   "rules_text": "The board is a hexagonal board of 37 cells. On your turn in the 'place' step you take one action: Place a stone. Automatic effects: surround. Game-ending rules: score goal (score threshold, result win); board full (condition, result draw). At the turn limit the game is won by the higher score. Rule change: inverted incentive: a player whose pieces outnumber their opponent's by 5 or more is overextended and loses."
+  },
+  "objectives": [
+   {
+    "id": "overextended",
+    "kind": "condition",
+    "result": "lose",
+    "when": {
+     "ge": [
+      {
+       "sub": [
+        {
+         "count": [
+          {
+           "pieces": [
+            "$p"
+           ]
+          }
+         ]
+        },
+        {
+         "count": [
+          {
+           "pieces": [
+            {
+             "next": [
+              "$p"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      5
+     ]
+    }
+   },
+   {
+    "id": "score_goal",
+    "kind": "score_threshold",
+    "result": "win",
+    "threshold": 12
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "params": {
+   "surround_at": 3
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "R",
+     "b"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#c8442c",
+    "#2f6f8f"
+   ],
+   "names": [
+    "Red",
+    "Blue"
+   ]
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "west"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "east"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "north"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "south"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "le": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "topology": {
+   "kind": "hex",
+   "radius": 3
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "remove": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#surround_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "surround",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "phases": [
+    {
+     "actions": [
+      "place"
+     ],
+     "id": "place",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "5dcc77ead89bcf74cb20945b7f5fc952299f681f8e94d234b3b30eaa29fd5d57",
+ "rules_text": "Lumeofall is a game for two players. The board is a hexagon of 37 cells, 7 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so d4 is the centre.\nThe players are Red and Blue, in turn order. Red moves first. The game uses one kind of piece, the stone.\nOn your turn you take one action (Place). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace (place a stone): Choose a cell, provided it is empty. Then place a stone on the chosen cell.\n\nAutomatic effects:\nSurround: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 3: remove the piece on that cell.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nOverextended: a player loses as soon as the number of their pieces minus the number of the player after they's pieces is at least 5.\nScore goal: a player wins as soon as their score reaches 12.\nBoard full: the game is drawn as soon as the number of cells that are empty is 0.\nIf the game is still going when turn 43 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "inversion",
+  "operator": "objective_inversion",
+  "model_id": null,
+  "prompt": null,
+  "seed": 87198210,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    40,
+    40
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.0,
+   "lo": 0.39297415086119725,
+   "hi": 0.6070258491388028,
+   "score": 0.5
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.75,
+    "b": "random",
+    "hi": 0.8581288136090369,
+    "lo": 0.5980603857923198,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.85,
+    "b": "greedy",
+    "hi": 0.9293881228267964,
+    "lo": 0.709276756335103,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.778654711268237,
+    "lo": 0.495058808372577,
+    "n": 40,
+    "score_vs_ref": 0.65
+   },
+   {
+    "budget": 64,
+    "hi": 0.8581288136090369,
+    "lo": 0.5980603857923198,
+    "n": 40,
+    "score_vs_ref": 0.75
+   },
+   {
+    "budget": 160,
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40,
+    "score_vs_ref": 0.875
+   }
+  ],
+  "length_hist": [
+   [
+    20,
+    4
+   ],
+   [
+    22,
+    6
+   ],
+   [
+    24,
+    4
+   ],
+   [
+    26,
+    8
+   ],
+   [
+    28,
+    10
+   ],
+   [
+    30,
+    6
+   ],
+   [
+    32,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 37,
+   "mean": 25.43609022556391
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.05,
+  "opening_entropy": 4.321928094887363,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.50 (95% interval 0.39–0.61) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 88% of 40 games against 8 playouts (95% interval 74%–95%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.50 against 64 playouts over 40 games (95% interval 0.35–0.65); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.85 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "33% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.75."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 25.4 legal actions (maximum 37); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 26.6 plies on average (range 21–33)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "5% of strong self-play games repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "20 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 31.9 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.75 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "4291388397337291395",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:e4",
+    "place:c5",
+    "place:c7",
+    "place:f4",
+    "place:c6",
+    "place:d4",
+    "place:f5",
+    "place:a4",
+    "place:g3",
+    "place:d1",
+    "place:e6",
+    "place:g4",
+    "place:f3",
+    "place:f4",
+    "place:d7",
+    "place:e1",
+    "place:b5",
+    "place:f4",
+    "place:c3",
+    "place:e5",
+    "place:a6"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 11
+     },
+     {
+      "result": "win",
+      "score": 6
+     }
+    ],
+    "reason": "overextended",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "4291388397337291395",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:e4",
+    "place:c5",
+    "place:c7",
+    "place:f4",
+    "place:c6",
+    "place:d4",
+    "place:f5",
+    "place:a4",
+    "place:g3",
+    "place:d1",
+    "place:e6",
+    "place:g4",
+    "place:f3",
+    "place:f4",
+    "place:d7",
+    "place:e1",
+    "place:b5",
+    "place:f4",
+    "place:c3",
+    "place:e5",
+    "place:a6"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 11
+     },
+     {
+      "result": "win",
+      "score": 6
+     }
+    ],
+    "reason": "overextended",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "16021964428946468899",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place:f5",
+    "place:f1",
+    "place:d6",
+    "place:f2",
+    "place:c5",
+    "place:a7",
+    "place:d2",
+    "place:b4",
+    "place:d4",
+    "place:d1",
+    "place:e2",
+    "place:c2",
+    "place:g4",
+    "place:d3",
+    "place:e4",
+    "place:e1",
+    "place:e6",
+    "place:c4",
+    "place:c3",
+    "place:a5",
+    "place:f3",
+    "place:a4",
+    "place:e3",
+    "place:g2",
+    "place:e2",
+    "place:d2",
+    "place:c4",
+    "place:b7",
+    "place:e5",
+    "place:a6"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 11
+     },
+     {
+      "result": "win",
+      "score": 12
+     }
+    ],
+    "reason": "score_goal",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_a17b061de1",
+   "g_45c1075069",
+   "g_89bd3a01dd",
+   "g_9a9dccc814",
+   "ref-span-hex"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a hexagonal board of 37 cells. On your turn in the 'place' step you take one action: Place a stone. Automatic effects: surround. Game-ending rules: score goal (score threshold, result win); board full (condition, result draw). At the turn limit the game is won by the higher score.",
+    "after": "The board is a hexagonal board of 37 cells. On your turn in the 'place' step you take one action: Place a stone. Automatic effects: surround. Game-ending rules: score goal (score threshold, result win); board full (condition, result draw). At the turn limit the game is won by the higher score. Rule change: inverted incentive: a player whose pieces outnumber their opponent's by 5 or more is overextended and loses."
+   },
+   {
+    "op": "replace",
+    "path": "/objectives",
+    "before": [
+     {
+      "id": "score_goal",
+      "kind": "score_threshold",
+      "result": "win",
+      "threshold": 12
+     },
+     {
+      "id": "board_full",
+      "kind": "condition",
+      "result": "draw",
+      "scope": "game",
+      "when": {
+       "eq": [
+        {
+         "count": [
+          "$c",
+          "cells",
+          {
+           "empty": [
+            "$c"
+           ]
+          }
+         ]
+        },
+        0
+       ]
+      }
+     }
+    ],
+    "after": [
+     {
+      "id": "overextended",
+      "kind": "condition",
+      "result": "lose",
+      "when": {
+       "ge": [
+        {
+         "sub": [
+          {
+           "count": [
+            {
+             "pieces": [
+              "$p"
+             ]
+            }
+           ]
+          },
+          {
+           "count": [
+            {
+             "pieces": [
+              {
+               "next": [
+                "$p"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        5
+       ]
+      }
+     },
+     {
+      "id": "score_goal",
+      "kind": "score_threshold",
+      "result": "win",
+      "threshold": 12
+     },
+     {
+      "id": "board_full",
+      "kind": "condition",
+      "result": "draw",
+      "scope": "game",
+      "when": {
+       "eq": [
+        {
+         "count": [
+          "$c",
+          "cells",
+          {
+           "empty": [
+            "$c"
+           ]
+          }
+         ]
+        },
+        0
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

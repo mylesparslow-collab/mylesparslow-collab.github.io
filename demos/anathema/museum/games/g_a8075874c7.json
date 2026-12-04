@@ -1,0 +1,849 @@
+{
+ "card": {
+  "id": "g_a8075874c7",
+  "name": "Hespospire",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "placement",
+   "graph"
+  ],
+  "players": 2,
+  "summary": "Played on a map of 10 sites joined by roads; a player wins as soon as they build an unbroken chain of adjacent sites of their own pieces that connects their two sides (Ochre must join the sites N2 and N3 to the sites N6 and N7; Teal must join the sites N0 and N1 to the sites N8 and N9).",
+  "generation": 14,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 8.5,
+  "metrics": {
+   "balance": {
+    "value": 0.6499999999999999,
+    "lo": 0.4648832368871634,
+    "hi": 0.8671894537877052,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.515079365079365,
+    "lo": 0.27220157727348887,
+    "hi": 0.7777408629663529,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.9166666666666666,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.39180874390298476,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.3682882631443386
+   },
+   "replayability": {
+    "value": 0.48597515971116334,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 586,
+  "thumb_ply": 3
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place_near",
+    "label": "Place a stone next to your own",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "empty": [
+          "$at"
+         ]
+        },
+        {
+         "or": [
+          {
+           "eq": [
+            {
+             "count": [
+              {
+               "pieces": [
+                "me"
+               ]
+              }
+             ]
+            },
+            0
+           ]
+          },
+          {
+           "any": [
+            "$n",
+            {
+             "neighbors": [
+              "$at"
+             ]
+            },
+            {
+             "friendly": [
+              "$n"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": "#work_gain"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   },
+   {
+    "cost": {
+     "coin": "#persuade_cost"
+    },
+    "effects": [
+     {
+      "transform": {
+       "at": "$to",
+       "owner": "me"
+      }
+     }
+    ],
+    "id": "persuade",
+    "label": "Pay to turn an adjacent enemy piece",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 16
+  },
+  "meta": {
+   "description": "Synthesised placement game from primitive fragments: topo_graph_petersen, piece_stone, act_place_near, act_work, act_persuade, cap_draw, obj_connect, obj_coin_goal, obj_board_full.",
+   "family": [
+    "placement",
+    "graph"
+   ],
+   "id": "g_a8075874c7",
+   "name": "Hespospire",
+   "players": 2,
+   "rules_text": "The board is a web of ten junctions: an outer pentagon, an inner star and five spokes between them. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, place one of your stones on an empty cell next to one of your own stones (your first stone may go anywhere). Once per turn you may work to gain 2 coin. Once per turn you may pay 2 coin to convert an enemy piece next to one of yours so it becomes yours. Player 1 wins by joining the left and right edges with an unbroken chain of their stones; player 2 wins by joining the top and bottom edges. The first player to hold 20 coin wins. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the game is drawn."
+  },
+  "objectives": [
+   {
+    "id": "chain",
+    "kind": "connect",
+    "result": "win",
+    "sides": [
+     [
+      "edge_c",
+      "edge_d"
+     ],
+     [
+      "edge_a",
+      "edge_b"
+     ]
+    ]
+   },
+   {
+    "id": "coin_goal",
+    "kind": "resource_threshold",
+    "resource": "coin",
+    "result": "win",
+    "threshold": "#coin_goal"
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "params": {
+   "coin_goal": 20,
+   "persuade_cost": 2,
+   "work_gain": 2
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "X",
+     "o"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#d9b26a",
+    "#3b8686"
+   ],
+   "names": [
+    "Ochre",
+    "Teal"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 2,
+     "max": 999
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n2"
+      },
+      {
+       "cell": "n3"
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n6"
+      },
+      {
+       "cell": "n7"
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "topology": {
+   "directed": false,
+   "edges": [
+    [
+     "n0",
+     "n1"
+    ],
+    [
+     "n1",
+     "n2"
+    ],
+    [
+     "n2",
+     "n3"
+    ],
+    [
+     "n3",
+     "n4"
+    ],
+    [
+     "n4",
+     "n0"
+    ],
+    [
+     "n0",
+     "n5"
+    ],
+    [
+     "n1",
+     "n6"
+    ],
+    [
+     "n2",
+     "n7"
+    ],
+    [
+     "n3",
+     "n8"
+    ],
+    [
+     "n4",
+     "n9"
+    ],
+    [
+     "n5",
+     "n7"
+    ],
+    [
+     "n7",
+     "n9"
+    ],
+    [
+     "n9",
+     "n6"
+    ],
+    [
+     "n6",
+     "n8"
+    ],
+    [
+     "n8",
+     "n5"
+    ]
+   ],
+   "kind": "graph",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "N0",
+     "x": 7.5,
+     "y": 4.0
+    },
+    {
+     "id": "n1",
+     "label": "N1",
+     "x": 6.83,
+     "y": 6.06
+    },
+    {
+     "id": "n2",
+     "label": "N2",
+     "x": 5.08,
+     "y": 7.33
+    },
+    {
+     "id": "n3",
+     "label": "N3",
+     "x": 2.92,
+     "y": 7.33
+    },
+    {
+     "id": "n4",
+     "label": "N4",
+     "x": 1.17,
+     "y": 6.06
+    },
+    {
+     "id": "n5",
+     "label": "N5",
+     "x": 0.5,
+     "y": 4.0
+    },
+    {
+     "id": "n6",
+     "label": "N6",
+     "x": 1.17,
+     "y": 1.94
+    },
+    {
+     "id": "n7",
+     "label": "N7",
+     "x": 2.92,
+     "y": 0.67
+    },
+    {
+     "id": "n8",
+     "label": "N8",
+     "x": 5.08,
+     "y": 0.67
+    },
+    {
+     "id": "n9",
+     "label": "N9",
+     "x": 6.83,
+     "y": 1.94
+    }
+   ]
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": 1
+      }
+     }
+    ],
+    "id": "stipend",
+    "on": "turn_start"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place_near"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "work",
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "9ea313cb21c755fc92e65a08736b606fa82675fb75fe3f064353b2dd828c3d0e",
+ "rules_text": "Hespospire is a game for two players. The board is a map of 10 sites joined by roads. N0 is joined to N1, N4, and N5. N1 is joined to N0, N2, and N6. N2 is joined to N1, N3, and N7. N3 is joined to N2, N4, and N8. N4 is joined to N3, N0, and N9. N5 is joined to N0, N7, and N8. N6 is joined to N1, N9, and N8. N7 is joined to N2, N5, and N9. N8 is joined to N3, N6, and N5. N9 is joined to N4, N7, and N6. The edge c region is the sites N2 and N3. The edge d region is the sites N6 and N7. The edge a region is the sites N0 and N1. The edge b region is the sites N8 and N9.\nThe players are Ochre and Teal, in turn order. Ochre moves first. The game uses one kind of piece, the stone. Each player starts with 2 coin.\nA turn has two steps, played in order. First, in the main step, take one action (Place near). Last, in the economy step, take one action (Work or Persuade) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace near (place a stone next to your own): Choose a site, provided it is empty and is such that the number of your pieces is 0 or at least one site next to it holds one of your pieces. Then place a stone on the chosen site.\nWork (work for coin): Gain 2 coin.\nPersuade (pay to turn an adjacent enemy piece): Choose a starting site: one of your pieces. Choose a destination: one of the sites next to the starting site, provided it holds an enemy piece. It costs 2 coin. Then give the piece on the destination to you.\n\nAutomatic effects:\nStipend: At the start of your turn, gain 1 coin.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nChain: a player wins as soon as they build an unbroken chain of adjacent sites of their own pieces that connects their two sides (Ochre must join the sites N2 and N3 to the sites N6 and N7; Teal must join the sites N0 and N1 to the sites N8 and N9).\nCoin goal: a player wins as soon as they have at least 20 coin.\nBoard full: the game is drawn as soon as the number of sites that are empty is 0.\nIf the game is still going when turn 16 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 556088814,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    54,
+    26
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.17500000000000004,
+   "lo": 0.5664052731061474,
+   "hi": 0.7675583815564183,
+   "score": 0.675
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.925,
+    "b": "random",
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.925,
+    "b": "random",
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.675,
+    "b": "greedy",
+    "hi": 0.799154977682173,
+    "lo": 0.5201774618987768,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.7577702083276672,
+    "lo": 0.4703243913730111,
+    "n": 40,
+    "score_vs_ref": 0.625
+   },
+   {
+    "budget": 64,
+    "hi": 0.9604204713173936,
+    "lo": 0.7694822477247771,
+    "n": 40,
+    "score_vs_ref": 0.9
+   },
+   {
+    "budget": 160,
+    "hi": 0.8768390867645925,
+    "lo": 0.6249690325769,
+    "n": 40,
+    "score_vs_ref": 0.775
+   }
+  ],
+  "length_hist": [
+   [
+    5,
+    2
+   ],
+   [
+    6,
+    16
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    8,
+    2
+   ],
+   [
+    9,
+    2
+   ],
+   [
+    10,
+    4
+   ],
+   [
+    11,
+    2
+   ],
+   [
+    13,
+    2
+   ],
+   [
+    14,
+    6
+   ]
+  ],
+  "branching": {
+   "max": 10,
+   "mean": 4.929411764705883
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 2.9609640474436816,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.68 (95% interval 0.57–0.77) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 78% of 40 games against 8 playouts (95% interval 62%–88%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.57 against 64 playouts over 40 games (95% interval 0.42–0.71); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.93 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.68 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "42% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.34."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 4.9 legal actions (maximum 10); 0% of decisions are forced."
+   },
+   {
+    "kind": "warning",
+    "text": "Strong self-play games last 8.5 plies on average (range 5–14)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "10 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 14%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 32.8 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.93 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "15276362318599659522",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:n2",
+    "work",
+    "place_near:n1",
+    "persuade:n1,n2",
+    "place_near:n7",
+    "persuade:n7,n2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "15276362318599659522",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:n2",
+    "work",
+    "place_near:n1",
+    "persuade:n1,n2",
+    "place_near:n7",
+    "persuade:n7,n2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "10774715360545571611",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_near:n2",
+    "work",
+    "place_near:n1",
+    "persuade:n1,n2",
+    "place_near:n6",
+    "persuade:n6,n1",
+    "place_near:n7",
+    "persuade:n2,n1",
+    "place_near:n9",
+    "persuade:n6,n1",
+    "place_near:n5",
+    "pass",
+    "place_near:n4",
+    "persuade:n1,n2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "chain",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

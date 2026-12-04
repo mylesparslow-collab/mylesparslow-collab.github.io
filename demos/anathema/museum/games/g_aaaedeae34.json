@@ -1,0 +1,1536 @@
+{
+ "card": {
+  "id": "g_aaaedeae34",
+  "name": "Miracrest",
+  "status": "CURATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "square-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a 5 by 5 grid of squares; a player wins as soon as one of their walkers stands on the top row for Rose and the bottom row for Iron.",
+  "generation": 7,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_79eaf717ca"
+  ],
+  "avg_length": 31.55,
+  "metrics": {
+   "balance": {
+    "value": 0.75,
+    "lo": 0.5538835740306237,
+    "hi": 0.96902549073714,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.8690476190476191,
+    "lo": 0.5764224498978046,
+    "hi": 0.9973618660769825,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 1.0,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.3883347893221754,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5116134401765365
+   },
+   "replayability": {
+    "value": 0.5483401387967102,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 926,
+  "thumb_ply": 13
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "if": {
+       "cond": {
+        "enemy": [
+         "$to"
+        ]
+       },
+       "then": [
+        {
+         "add_res": {
+          "player": {
+           "owner": [
+            "$to"
+           ]
+          },
+          "res": "solace",
+          "value": 1
+         }
+        }
+       ]
+      }
+     },
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "strike",
+    "label": "Step to an adjacent cell, capturing an enemy there",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "not": [
+        {
+         "friendly": [
+          "$to"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "let": {
+       "do": [
+        {
+         "transform": {
+          "at": "$b",
+          "owner": "me"
+         }
+        },
+        {
+         "transform": {
+          "at": "$a",
+          "owner": "$o"
+         }
+        }
+       ],
+       "value": {
+        "owner": [
+         "$b"
+        ]
+       },
+       "var": "$o"
+      }
+     }
+    ],
+    "id": "swap",
+    "label": "Trade places with an adjacent enemy walker",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "a",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$a"
+       ]
+      },
+      "name": "b",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$b"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "if": {
+       "cond": {
+        "on_board": [
+         {
+          "offset": [
+           "$from",
+           {
+            "mul": [
+             2,
+             "$dx"
+            ]
+           },
+           {
+            "mul": [
+             2,
+             "$dy"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "else": [
+        {
+         "remove": {
+          "at": {
+           "offset": [
+            "$from",
+            "$dx",
+            "$dy"
+           ]
+          }
+         }
+        }
+       ],
+       "then": [
+        {
+         "if": {
+          "cond": {
+           "enemy": [
+            {
+             "offset": [
+              "$from",
+              {
+               "mul": [
+                2,
+                "$dx"
+               ]
+              },
+              {
+               "mul": [
+                2,
+                "$dy"
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          "then": [
+           {
+            "add_res": {
+             "player": {
+              "owner": [
+               {
+                "offset": [
+                 "$from",
+                 {
+                  "mul": [
+                   2,
+                   "$dx"
+                  ]
+                 },
+                 {
+                  "mul": [
+                   2,
+                   "$dy"
+                  ]
+                 }
+                ]
+               }
+              ]
+             },
+             "res": "solace",
+             "value": 1
+            }
+           }
+          ]
+         }
+        },
+        {
+         "move": {
+          "from": {
+           "offset": [
+            "$from",
+            "$dx",
+            "$dy"
+           ]
+          },
+          "to": {
+           "offset": [
+            "$from",
+            {
+             "mul": [
+              2,
+              "$dx"
+             ]
+            },
+            {
+             "mul": [
+              2,
+              "$dy"
+             ]
+            }
+           ]
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "if": {
+       "cond": {
+        "enemy": [
+         {
+          "offset": [
+           "$from",
+           "$dx",
+           "$dy"
+          ]
+         }
+        ]
+       },
+       "then": [
+        {
+         "add_res": {
+          "player": {
+           "owner": [
+            {
+             "offset": [
+              "$from",
+              "$dx",
+              "$dy"
+             ]
+            }
+           ]
+          },
+          "res": "solace",
+          "value": 1
+         }
+        }
+       ]
+      }
+     },
+     {
+      "move": {
+       "from": "$from",
+       "to": {
+        "offset": [
+         "$from",
+         "$dx",
+         "$dy"
+        ]
+       }
+      }
+     }
+    ],
+    "id": "push",
+    "label": "Shove an adjacent enemy walker",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "name": "dx",
+      "range": [
+       -1,
+       1
+      ],
+      "type": "int"
+     },
+     {
+      "name": "dy",
+      "range": [
+       -1,
+       1
+      ],
+      "type": "int",
+      "where": {
+       "and": [
+        {
+         "adjacent": [
+          "$from",
+          {
+           "offset": [
+            "$from",
+            "$dx",
+            "$dy"
+           ]
+          }
+         ]
+        },
+        {
+         "enemy": [
+          {
+           "offset": [
+            "$from",
+            "$dx",
+            "$dy"
+           ]
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "empty": [
+            {
+             "offset": [
+              "$from",
+              {
+               "mul": [
+                2,
+                "$dx"
+               ]
+              },
+              {
+               "mul": [
+                2,
+                "$dy"
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "not": [
+            {
+             "on_board": [
+              {
+               "offset": [
+                "$from",
+                {
+                 "mul": [
+                  2,
+                  "$dx"
+                 ]
+                },
+                {
+                 "mul": [
+                  2,
+                  "$dy"
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Synthesised movement game from primitive fragments: topo_square_5x5_a4, piece_walker, setup_rows_walker, act_strike, act_swap, trig_flip_adjacent, cap_draw, obj_reach_walker, obj_eliminate_walker.",
+   "family": [
+    "movement",
+    "square-grid"
+   ],
+   "id": "g_aaaedeae34",
+   "name": "Miracrest",
+   "players": 2,
+   "rules_text": "The board is a 5 by 5 grid of squares; cells touch orthogonally. Each player starts with walkers filling the cells nearest their own side. On your turn, move one of your walkers to an adjacent cell that is empty or holds an enemy walker, which is captured. Instead of stepping you may trade places between one of your walkers and an adjacent enemy walker. After each action, every enemy piece with at least 2 of your pieces around it changes sides and becomes yours. You win at once when one of your walkers reaches the far edge of the board (player 1 the bottom row, player 2 the top). A player with no walkers left on the board loses. If nobody has won when the turn limit is reached, the game is drawn. Rule change: inverted goal: a player who has no walkers left on the board wins the game. Rule change: New rule: Instead of stepping you may shove: one of your walkers moves into an adjacent enemy walker's cell, pushing it one cell further along the same line. If that cell is off the board the pushed walker is removed. Rule change: inverted incentive: whenever one of your pieces or cells is taken by your opponent you gain 1 solace, and the first player with 4 solace wins."
+  },
+  "objectives": [
+   {
+    "id": "crossing",
+    "kind": "reach",
+    "piece": "walker",
+    "regions": [
+     "edge_b",
+     "edge_a"
+    ],
+    "result": "win"
+   },
+   {
+    "id": "wiped_out",
+    "kind": "eliminate",
+    "piece": "walker",
+    "result": "win"
+   },
+   {
+    "id": "solace_goal",
+    "kind": "resource_threshold",
+    "resource": "solace",
+    "result": "win",
+    "threshold": 4
+   }
+  ],
+  "params": {
+   "flip_at": 2
+  },
+  "pieces": {
+   "walker": {
+    "glyphs": [
+     "W",
+     "w"
+    ],
+    "label": "Walker"
+   }
+  },
+  "players": {
+   "colors": [
+    "#b84a62",
+    "#5b6770"
+   ],
+   "names": [
+    "Rose",
+    "Iron"
+   ],
+   "resources": {
+    "solace": {
+     "display": {
+      "kind": "number",
+      "label": "Solace"
+     },
+     "initial": 0,
+     "max": 99
+    }
+   },
+   "zones": {
+    "captured": {
+     "display": {
+      "kind": "number",
+      "label": "Captured"
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "adjacency": 4,
+   "height": 5,
+   "kind": "square",
+   "width": 5
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "transform": {
+          "at": "$c",
+          "owner": "me"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#flip_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "flip_adjacent",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "strike",
+      "swap",
+      "push"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "f0793265c6eb836e3a2bfc2c69c03eb9dc0d1b6b76346ee857169dea67b6314b",
+ "rules_text": "Miracrest is a game for two players. The board is a 5 by 5 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their four neighbours that share a side. The edge b region is the top row. The edge a region is the bottom row.\nThe players are Rose and Iron, in turn order. Rose moves first. The game uses one kind of piece, the walker. Each player starts with 10 walkers. Rose's walkers fill the bottom two rows. Iron's walkers fill the top two rows. Each player starts with 0 solace. Each player has a captured pile, empty at the start.\nOn your turn you take one action (Strike, Swap, or Push). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nStrike (step to an adjacent cell, capturing an enemy there): Choose a starting cell: one of your walkers. Choose a destination: one of the cells next to the starting cell, provided it does not hold one of your pieces. Then if the destination holds an enemy piece, the owner of the destination gains 1 solace, then move the piece on the starting cell to the destination, capturing any piece already there (it goes to your captured pile).\nSwap (trade places with an adjacent enemy walker): Choose a a: one of your walkers. Choose a b: one of the cells next to the chosen a, provided it holds an enemy piece. Then give the piece on the chosen b to you, then give the piece on the chosen a to (the owner of the piece on the chosen b).\nPush (shove an adjacent enemy walker): Choose a starting cell: one of your walkers. Choose a direction: a step across (-1 to 1) and a step up (-1 to 1), provided that the starting cell is next to the cell next to the starting cell in the chosen direction, the cell next to the starting cell in the chosen direction holds an enemy piece, and the cell two steps from the starting cell in the chosen direction is empty or the cell two steps from the starting cell in the chosen direction is off the board. Then if the cell two steps from the starting cell in the chosen direction is on the board, if the cell two steps from the starting cell in the chosen direction holds an enemy piece, the owner of the cell two steps from the starting cell in the chosen direction gains 1 solace, then move the piece on the cell next to the starting cell in the chosen direction to the cell two steps from the starting cell in the chosen direction, destroying any piece already there; otherwise remove the piece on the cell next to the starting cell in the chosen direction, then if the cell next to the starting cell in the chosen direction holds an enemy piece, the owner of the cell next to the starting cell in the chosen direction gains 1 solace, then move the piece on the starting cell to the cell next to the starting cell in the chosen direction, destroying any piece already there.\n\nAutomatic effects:\nFlip adjacent: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 2: give the piece on that cell to you.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCrossing: a player wins as soon as one of their walkers stands on the top row for Rose and the bottom row for Iron.\nWiped out: a player wins as soon as they have no walkers left on the board.\nSolace goal: a player wins as soon as they have at least 4 solace.\nIf the game is still going when turn 100 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "mutation",
+  "operator": "objective_inversion",
+  "model_id": null,
+  "prompt": null,
+  "seed": 660421719,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    30,
+    50
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": -0.125,
+   "lo": 0.27694178701531186,
+   "hi": 0.48451274536857,
+   "score": 0.375
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.0,
+    "b": "greedy",
+    "hi": 0.0876216011972866,
+    "lo": 0.0,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8389198375233266,
+    "lo": 0.5716504419378944,
+    "n": 40,
+    "score_vs_ref": 0.725
+   },
+   {
+    "budget": 64,
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40,
+    "score_vs_ref": 0.875
+   },
+   {
+    "budget": 160,
+    "hi": 0.9861793326138516,
+    "lo": 0.8349612263085903,
+    "n": 40,
+    "score_vs_ref": 0.95
+   }
+  ],
+  "length_hist": [
+   [
+    12,
+    8
+   ],
+   [
+    16,
+    4
+   ],
+   [
+    24,
+    6
+   ],
+   [
+    28,
+    6
+   ],
+   [
+    32,
+    4
+   ],
+   [
+    36,
+    2
+   ],
+   [
+    40,
+    2
+   ],
+   [
+    48,
+    2
+   ],
+   [
+    52,
+    2
+   ],
+   [
+    64,
+    2
+   ],
+   [
+    68,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 23,
+   "mean": 11.963549920760697
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.2,
+  "opening_entropy": 3.6219280948873624,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.38 (95% interval 0.28–0.48) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 95% of 40 games against 8 playouts (95% interval 83%–99%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.75 against 64 playouts over 40 games (95% interval 0.60–0.86); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.00 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "33% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.64."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 12.0 legal actions (maximum 23); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 31.6 plies on average (range 12–68)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "warning",
+    "text": "20% of strong self-play games repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "14 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 61.3 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 1.00 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "4975447234231318118",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike:e2,e3",
+    "strike:c4,c3",
+    "strike:c2,c3",
+    "strike:b4,c4",
+    "strike:e3,e2",
+    "strike:c4,b4",
+    "strike:b2,c2",
+    "strike:a4,a3",
+    "strike:a2,b2",
+    "strike:c5,c4",
+    "strike:b2,a2",
+    "swap:c4,c3",
+    "swap:a2,a3",
+    "strike:b5,c5",
+    "strike:a3,a4",
+    "swap:c3,c2",
+    "strike:a2,a3",
+    "swap:c3,c2",
+    "strike:a3,a4",
+    "strike:c3,d3",
+    "strike:c2,c3",
+    "swap:d4,d3",
+    "strike:c1,c2",
+    "swap:c3,c2",
+    "strike:a1,a2",
+    "swap:d3,d2",
+    "strike:a2,a1",
+    "swap:c2,d2",
+    "strike:d1,c1",
+    "push:c2,0,-1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "4975447234231318118",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike:e2,e3",
+    "strike:c4,c3",
+    "strike:c2,c3",
+    "strike:b4,c4",
+    "strike:e3,e2",
+    "strike:c4,b4",
+    "strike:b2,c2",
+    "strike:a4,a3",
+    "strike:a2,b2",
+    "strike:c5,c4",
+    "strike:b2,a2",
+    "swap:c4,c3",
+    "swap:a2,a3",
+    "strike:b5,c5",
+    "strike:a3,a4",
+    "swap:c3,c2",
+    "strike:a2,a3",
+    "swap:c3,c2",
+    "strike:a3,a4",
+    "strike:c3,d3",
+    "strike:c2,c3",
+    "swap:d4,d3",
+    "strike:c1,c2",
+    "swap:c3,c2",
+    "strike:a1,a2",
+    "swap:d3,d2",
+    "strike:a2,a1",
+    "swap:c2,d2",
+    "strike:d1,c1",
+    "push:c2,0,-1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "2283363379865731232",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike:a2,a3",
+    "strike:b4,b3",
+    "swap:b2,b3",
+    "strike:e4,e3",
+    "strike:a1,a2",
+    "swap:a4,a3",
+    "strike:d2,d3",
+    "swap:a4,a3",
+    "swap:d3,d4",
+    "swap:d5,d4",
+    "strike:a2,a1",
+    "swap:a4,a3",
+    "strike:a1,a2",
+    "strike:c4,b4",
+    "strike:b3,c3",
+    "swap:a4,a3",
+    "strike:e2,d2",
+    "strike:a3,a2",
+    "swap:b2,a2",
+    "strike:b4,c4",
+    "strike:c3,b3",
+    "strike:b5,b4",
+    "swap:b3,b4",
+    "strike:a5,b5",
+    "strike:e3,e4",
+    "swap:d5,d4",
+    "strike:b3,c3",
+    "strike:c4,c3",
+    "swap:c2,c3",
+    "strike:b5,a5",
+    "strike:b1,a1",
+    "strike:e4,e3",
+    "strike:c3,d3",
+    "strike:c5,b5",
+    "strike:a2,a3",
+    "swap:a4,a3",
+    "strike:a1,b1",
+    "strike:d4,e4",
+    "strike:c2,c3",
+    "strike:d5,c5",
+    "strike:e1,e2",
+    "swap:e4,e3",
+    "strike:c3,c4",
+    "strike:e5,d5",
+    "strike:e2,e1",
+    "strike:e4,e5",
+    "strike:b2,c2",
+    "strike:a3,a2",
+    "strike:e3,e4",
+    "strike:a2,a1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_79eaf717ca",
+   "g_98364a7b50",
+   "g_1bcec6eb34"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "replace",
+    "path": "/actions/0/effects",
+    "before": [
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "after": [
+     {
+      "if": {
+       "cond": {
+        "enemy": [
+         "$to"
+        ]
+       },
+       "then": [
+        {
+         "add_res": {
+          "player": {
+           "owner": [
+            "$to"
+           ]
+          },
+          "res": "solace",
+          "value": 1
+         }
+        }
+       ]
+      }
+     },
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ]
+   },
+   {
+    "op": "replace",
+    "path": "/actions/2/effects",
+    "before": [
+     {
+      "if": {
+       "cond": {
+        "on_board": [
+         {
+          "offset": [
+           "$from",
+           {
+            "mul": [
+             2,
+             "$dx"
+            ]
+           },
+           {
+            "mul": [
+             2,
+             "$dy"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "else": [
+        {
+         "remove": {
+          "at": {
+           "offset": [
+            "$from",
+            "$dx",
+            "$dy"
+           ]
+          }
+         }
+        }
+       ],
+       "then": [
+        {
+         "move": {
+          "from": {
+           "offset": [
+            "$from",
+            "$dx",
+            "$dy"
+           ]
+          },
+          "to": {
+           "offset": [
+            "$from",
+            {
+             "mul": [
+              2,
+              "$dx"
+             ]
+            },
+            {
+             "mul": [
+              2,
+              "$dy"
+             ]
+            }
+           ]
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "move": {
+       "from": "$from",
+       "to": {
+        "offset": [
+         "$from",
+         "$dx",
+         "$dy"
+        ]
+       }
+      }
+     }
+    ],
+    "after": [
+     {
+      "if": {
+       "cond": {
+        "on_board": [
+         {
+          "offset": [
+           "$from",
+           {
+            "mul": [
+             2,
+             "$dx"
+            ]
+           },
+           {
+            "mul": [
+             2,
+             "$dy"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "else": [
+        {
+         "remove": {
+          "at": {
+           "offset": [
+            "$from",
+            "$dx",
+            "$dy"
+           ]
+          }
+         }
+        }
+       ],
+       "then": [
+        {
+         "if": {
+          "cond": {
+           "enemy": [
+            {
+             "offset": [
+              "$from",
+              {
+               "mul": [
+                2,
+                "$dx"
+               ]
+              },
+              {
+               "mul": [
+                2,
+                "$dy"
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          "then": [
+           {
+            "add_res": {
+             "player": {
+              "owner": [
+               {
+                "offset": [
+                 "$from",
+                 {
+                  "mul": [
+                   2,
+                   "$dx"
+                  ]
+                 },
+                 {
+                  "mul": [
+                   2,
+                   "$dy"
+                  ]
+                 }
+                ]
+               }
+              ]
+             },
+             "res": "solace",
+             "value": 1
+            }
+           }
+          ]
+         }
+        },
+        {
+         "move": {
+          "from": {
+           "offset": [
+            "$from",
+            "$dx",
+            "$dy"
+           ]
+          },
+          "to": {
+           "offset": [
+            "$from",
+            {
+             "mul": [
+              2,
+              "$dx"
+             ]
+            },
+            {
+             "mul": [
+              2,
+              "$dy"
+             ]
+            }
+           ]
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "if": {
+       "cond": {
+        "enemy": [
+         {
+          "offset": [
+           "$from",
+           "$dx",
+           "$dy"
+          ]
+         }
+        ]
+       },
+       "then": [
+        {
+         "add_res": {
+          "player": {
+           "owner": [
+            {
+             "offset": [
+              "$from",
+              "$dx",
+              "$dy"
+             ]
+            }
+           ]
+          },
+          "res": "solace",
+          "value": 1
+         }
+        }
+       ]
+      }
+     },
+     {
+      "move": {
+       "from": "$from",
+       "to": {
+        "offset": [
+         "$from",
+         "$dx",
+         "$dy"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a 5 by 5 grid of squares; cells touch orthogonally. Each player starts with walkers filling the cells nearest their own side. On your turn, move one of your walkers to an adjacent cell that is empty or holds an enemy walker, which is captured. Instead of stepping you may trade places between one of your walkers and an adjacent enemy walker. After each action, every enemy piece with at least 2 of your pieces around it changes sides and becomes yours. You win at once when one of your walkers reaches the far edge of the board (player 1 the bottom row, player 2 the top). A player with no walkers left on the board loses. If nobody has won when the turn limit is reached, the game is drawn. Rule change: inverted goal: a player who has no walkers left on the board wins the game. Rule change: New rule: Instead of stepping you may shove: one of your walkers moves into an adjacent enemy walker's cell, pushing it one cell further along the same line. If that cell is off the board the pushed walker is removed.",
+    "after": "The board is a 5 by 5 grid of squares; cells touch orthogonally. Each player starts with walkers filling the cells nearest their own side. On your turn, move one of your walkers to an adjacent cell that is empty or holds an enemy walker, which is captured. Instead of stepping you may trade places between one of your walkers and an adjacent enemy walker. After each action, every enemy piece with at least 2 of your pieces around it changes sides and becomes yours. You win at once when one of your walkers reaches the far edge of the board (player 1 the bottom row, player 2 the top). A player with no walkers left on the board loses. If nobody has won when the turn limit is reached, the game is drawn. Rule change: inverted goal: a player who has no walkers left on the board wins the game. Rule change: New rule: Instead of stepping you may shove: one of your walkers moves into an adjacent enemy walker's cell, pushing it one cell further along the same line. If that cell is off the board the pushed walker is removed. Rule change: inverted incentive: whenever one of your pieces or cells is taken by your opponent you gain 1 solace, and the first player with 4 solace wins."
+   },
+   {
+    "op": "add",
+    "path": "/objectives/2",
+    "after": {
+     "id": "solace_goal",
+     "kind": "resource_threshold",
+     "resource": "solace",
+     "result": "win",
+     "threshold": 4
+    }
+   },
+   {
+    "op": "add",
+    "path": "/players/resources",
+    "after": {
+     "solace": {
+      "display": {
+       "kind": "number",
+       "label": "Solace"
+      },
+      "initial": 0,
+      "max": 99
+     }
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,922 @@
+{
+ "card": {
+  "id": "g_6f905811e2",
+  "name": "Bevel Vane",
+  "status": "CURATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "hex-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a hexagon of 37 cells; a player wins as soon as one of their walkers stands on the bottom edge for Salt and the top edge for Ink.",
+  "generation": 10,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 50.7,
+  "metrics": {
+   "balance": {
+    "value": 0.75,
+    "lo": 0.5538835740306237,
+    "hi": 0.96902549073714,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.8583333333333334,
+    "lo": 0.5684689652138755,
+    "hi": 0.9920855982309476,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.7539447731755423,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.343507037533512,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5793149739310353
+   },
+   "replayability": {
+    "value": 0.4706514583531325,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.6332742086579153
+   }
+  },
+  "thumb_seed": 480,
+  "thumb_ply": 20
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "advance",
+    "label": "Step forward to an empty cell",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "empty": [
+          "$to"
+         ]
+        },
+        {
+         "eq": [
+          {
+           "sub": [
+            {
+             "y": [
+              "$to"
+             ]
+            },
+            {
+             "y": [
+              "$from"
+             ]
+            }
+           ]
+          },
+          {
+           "by_player": [
+            "me",
+            [
+             1,
+             -1
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "cost": {
+     "coin": "#persuade_cost"
+    },
+    "effects": [
+     {
+      "transform": {
+       "at": "$to",
+       "owner": "me"
+      }
+     }
+    ],
+    "id": "persuade",
+    "label": "Pay to turn an adjacent enemy piece",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Synthesised movement game from primitive fragments: topo_hex_r3, piece_walker, setup_rows_walker, act_advance, act_persuade, trig_flip_adjacent, cap_coin, obj_reach_walker.",
+   "family": [
+    "movement",
+    "hex-grid"
+   ],
+   "id": "g_6f905811e2",
+   "name": "Bevel Vane",
+   "players": 2,
+   "rules_text": "The board is a hexagon of 37 cells, 3 steps from centre to edge; every cell touches up to six others. Each player starts with walkers filling the cells nearest their own side. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, move one of your walkers one step forward (toward the opposing side, straight or diagonally) onto an empty cell. Once per turn you may pay 2 coin to convert an enemy piece next to one of yours so it becomes yours. After each action, every enemy piece with at least 2 of your pieces around it changes sides and becomes yours. You win at once when one of your walkers reaches the far edge of the board (player 1 the bottom row, player 2 the top). If nobody has won when the turn limit is reached, the player with more coin wins (score: coin)."
+  },
+  "objectives": [
+   {
+    "id": "crossing",
+    "kind": "reach",
+    "piece": "walker",
+    "regions": [
+     "edge_b",
+     "edge_a"
+    ],
+    "result": "win"
+   }
+  ],
+  "params": {
+   "flip_at": 2,
+   "persuade_cost": 2
+  },
+  "pieces": {
+   "walker": {
+    "glyphs": [
+     "W",
+     "w"
+    ],
+    "label": "Walker"
+   }
+  },
+  "players": {
+   "colors": [
+    "#d8d2c4",
+    "#2d3142"
+   ],
+   "names": [
+    "Salt",
+    "Ink"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 5,
+     "max": 999
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        -3
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "le": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        -2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "res": [
+    "$p",
+    "coin"
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "kind": "hex",
+   "radius": 3
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": 1
+      }
+     }
+    ],
+    "id": "stipend",
+    "on": "turn_start"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "transform": {
+          "at": "$c",
+          "owner": "me"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#flip_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "flip_adjacent",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "advance"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "cc9494cffcf19562a6f9a82b17b846bc9b48b12f536bda4731e2577ddf5dd40a",
+ "rules_text": "Bevel Vane is a game for two players. The board is a hexagon of 37 cells, 7 across at its widest. Each cell touches up to six neighbours. Cells are named by a column letter and a row number counted from the top, so d4 is the centre. The edge b region is the bottom edge. The edge a region is the top edge.\nThe players are Salt and Ink, in turn order. Salt moves first. The game uses one kind of piece, the walker. Each player starts with 9 walkers. Salt's walkers start spread over the board. Ink's walkers start spread over the board. Each player starts with 5 coin.\nA turn has two steps, played in order. First, in the main step, take one action (Advance). Last, in the economy step, take one action (Persuade) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nAdvance (step forward to an empty cell): Choose a starting cell: one of your walkers. Choose a destination: one of the cells next to the starting cell, provided it is empty and is one row ahead of the starting cell. Then move the piece on the starting cell to the destination, destroying any piece already there.\nPersuade (pay to turn an adjacent enemy piece): Choose a starting cell: one of your pieces. Choose a destination: one of the cells next to the starting cell, provided it holds an enemy piece. It costs 2 coin. Then give the piece on the destination to you.\n\nAutomatic effects:\nStipend: At the start of your turn, gain 1 coin.\nFlip adjacent: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 2: give the piece on that cell to you.\nEach player's score is their coin.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCrossing: a player wins as soon as one of their walkers stands on the bottom edge for Salt and the top edge for Ink.\nIf the game is still going when turn 100 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 47664354,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    30,
+    50
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": -0.125,
+   "lo": 0.27694178701531186,
+   "hi": 0.48451274536857,
+   "score": 0.375
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.9,
+    "b": "random",
+    "hi": 0.9604204713173936,
+    "lo": 0.7694822477247771,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.825,
+    "b": "greedy",
+    "hi": 0.9125458625396408,
+    "lo": 0.6805000966821229,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40,
+    "score_vs_ref": 0.875
+   },
+   {
+    "budget": 64,
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40,
+    "score_vs_ref": 0.925
+   },
+   {
+    "budget": 160,
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40,
+    "score_vs_ref": 0.925
+   }
+  ],
+  "length_hist": [
+   [
+    20,
+    2
+   ],
+   [
+    25,
+    2
+   ],
+   [
+    30,
+    2
+   ],
+   [
+    35,
+    2
+   ],
+   [
+    40,
+    4
+   ],
+   [
+    45,
+    10
+   ],
+   [
+    50,
+    2
+   ],
+   [
+    55,
+    4
+   ],
+   [
+    60,
+    8
+   ],
+   [
+    75,
+    2
+   ],
+   [
+    80,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 18,
+   "mean": 6.095660749506903
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 3.2219280948873625,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.38 (95% interval 0.28–0.48) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 92% of 40 games against 8 playouts (95% interval 80%–97%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.72 against 64 playouts over 40 games (95% interval 0.57–0.84); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.82 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "67% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.51."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 6.1 legal actions (maximum 18); 18% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 50.7 plies on average (range 22–81)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "10 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 40.0 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.90 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8849805993758764414",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "advance:c2,c3",
+    "pass",
+    "advance:e6,e5",
+    "pass",
+    "advance:c3,b4",
+    "pass",
+    "advance:b6,b5",
+    "pass",
+    "advance:e2,e3",
+    "persuade:b4,b5",
+    "advance:d6,d5",
+    "persuade:a6,b5",
+    "advance:g2,f3",
+    "persuade:b4,b5",
+    "advance:c7,d6",
+    "persuade:a6,b5",
+    "advance:f3,f4",
+    "persuade:b4,b5",
+    "advance:b7,b6",
+    "pass",
+    "advance:d2,c3",
+    "pass",
+    "advance:b5,c4",
+    "persuade:c4,c3",
+    "advance:e1,e2",
+    "pass",
+    "advance:d7,e6",
+    "persuade:e5,f4",
+    "advance:d1,c2",
+    "persuade:c2,c3",
+    "advance:b6,c5",
+    "persuade:c3,c2",
+    "advance:e3,d4",
+    "persuade:d4,c5",
+    "advance:c2,d1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 4
+     },
+     {
+      "result": "win",
+      "score": 4
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "8849805993758764414",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "advance:c2,c3",
+    "pass",
+    "advance:e6,e5",
+    "pass",
+    "advance:c3,b4",
+    "pass",
+    "advance:b6,b5",
+    "pass",
+    "advance:e2,e3",
+    "persuade:b4,b5",
+    "advance:d6,d5",
+    "persuade:a6,b5",
+    "advance:g2,f3",
+    "persuade:b4,b5",
+    "advance:c7,d6",
+    "persuade:a6,b5",
+    "advance:f3,f4",
+    "persuade:b4,b5",
+    "advance:b7,b6",
+    "pass",
+    "advance:d2,c3",
+    "pass",
+    "advance:b5,c4",
+    "persuade:c4,c3",
+    "advance:e1,e2",
+    "pass",
+    "advance:d7,e6",
+    "persuade:e5,f4",
+    "advance:d1,c2",
+    "persuade:c2,c3",
+    "advance:b6,c5",
+    "persuade:c3,c2",
+    "advance:e3,d4",
+    "persuade:d4,c5",
+    "advance:c2,d1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 4
+     },
+     {
+      "result": "win",
+      "score": 4
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "11258759179497346673",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "advance:f2,e3",
+    "pass",
+    "advance:c6,c5",
+    "pass",
+    "advance:f1,f2",
+    "pass",
+    "advance:a6,b5",
+    "pass",
+    "advance:e3,e4",
+    "pass",
+    "advance:b5,c4",
+    "pass",
+    "advance:f2,e3",
+    "pass",
+    "advance:d6,d5",
+    "pass",
+    "advance:g1,f2",
+    "pass",
+    "advance:a7,a6",
+    "persuade:d5,e4",
+    "advance:d2,c3",
+    "persuade:e3,e4",
+    "advance:c7,c6",
+    "persuade:d5,e4",
+    "advance:d1,d2",
+    "persuade:e3,e4",
+    "advance:e6,e5",
+    "persuade:c4,c3",
+    "advance:e2,d3",
+    "persuade:e3,e4",
+    "advance:a6,b5",
+    "persuade:e4,e3",
+    "advance:e1,e2",
+    "persuade:c3,c4",
+    "advance:d7,d6",
+    "pass",
+    "advance:c2,b3",
+    "persuade:c4,b5",
+    "advance:d5,d4",
+    "persuade:e3,f2",
+    "advance:b3,b4",
+    "persuade:d2,e2",
+    "advance:c6,d5",
+    "persuade:c5,c4",
+    "advance:f2,f3",
+    "persuade:d3,d4",
+    "advance:e5,f4",
+    "persuade:c4,d3",
+    "advance:g2,g3",
+    "persuade:d3,c3",
+    "advance:d6,e5",
+    "persuade:e3,d3",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 3
+     },
+     {
+      "result": "win",
+      "score": 2
+     }
+    ],
+    "reason": "no_moves",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

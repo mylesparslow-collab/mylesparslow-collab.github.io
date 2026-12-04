@@ -1,0 +1,1261 @@
+{
+ "card": {
+  "id": "ref-caravan-graph",
+  "name": "Caravan",
+  "status": "REFERENCE",
+  "origin": "reference",
+  "families": [
+   "economy",
+   "resource",
+   "area-control",
+   "graph"
+  ],
+  "players": 2,
+  "summary": "A resource-economy game on a trade map: claim sites for income, fortify them, raid your neighbour, and turn coin into prestige.",
+  "generation": null,
+  "experiment_id": null,
+  "parents": [],
+  "avg_length": 88.5,
+  "metrics": {
+   "balance": {
+    "value": 0.7,
+    "lo": 0.5090910106974695,
+    "hi": 0.9183998670238467,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.7976190476190477,
+    "lo": 0.5659140957463988,
+    "hi": 0.9437628116312773,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.1705084745762712,
+    "n": 20
+   },
+   "novelty": {
+    "value": 0.5152487961476726,
+    "n": 3
+   },
+   "elegance": {
+    "value": 0.5339666230370153
+   },
+   "replayability": {
+    "value": 0.2093080159579958,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 771,
+  "thumb_ply": 35
+ },
+ "spec": {
+  "actions": [
+   {
+    "cost": {
+     "coin": "#settle_cost"
+    },
+    "effects": [
+     {
+      "claim": {
+       "at": "$site"
+      }
+     }
+    ],
+    "id": "settle",
+    "label": "Settle an unowned site",
+    "params": [
+     {
+      "name": "site",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "eq": [
+          {
+           "attr": [
+            "$site",
+            "owner"
+           ]
+          },
+          "none"
+         ]
+        },
+        {
+         "any": [
+          "$n",
+          {
+           "neighbors": [
+            "$site"
+           ]
+          },
+          {
+           "eq": [
+            {
+             "attr": [
+              "$n",
+              "owner"
+             ]
+            },
+            "me"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "cost": {
+     "coin": "#fortify_cost"
+    },
+    "effects": [
+     {
+      "add_attr": {
+       "at": "$site",
+       "attr": "wall",
+       "value": 1
+      }
+     }
+    ],
+    "id": "fortify",
+    "label": "Raise a wall",
+    "params": [
+     {
+      "name": "site",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "eq": [
+          {
+           "attr": [
+            "$site",
+            "owner"
+           ]
+          },
+          "me"
+         ]
+        },
+        {
+         "lt": [
+          {
+           "attr": [
+            "$site",
+            "wall"
+           ]
+          },
+          2
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "cost": {
+     "coin": {
+      "add": [
+       "#raid_cost",
+       {
+        "mul": [
+         "#raid_wall_cost",
+         {
+          "attr": [
+           "$site",
+           "wall"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "effects": [
+     {
+      "claim": {
+       "at": "$site"
+      }
+     },
+     {
+      "set_attr": {
+       "at": "$site",
+       "attr": "wall",
+       "value": 0
+      }
+     }
+    ],
+    "id": "raid",
+    "label": "Raid an enemy site",
+    "params": [
+     {
+      "name": "site",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "eq": [
+          {
+           "attr": [
+            "$site",
+            "owner"
+           ]
+          },
+          "opponent"
+         ]
+        },
+        {
+         "any": [
+          "$n",
+          {
+           "neighbors": [
+            "$site"
+           ]
+          },
+          {
+           "eq": [
+            {
+             "attr": [
+              "$n",
+              "owner"
+             ]
+            },
+            "me"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "cost": {
+     "coin": "#invest_cost"
+    },
+    "effects": [
+     {
+      "add_res": {
+       "res": "prestige",
+       "value": 1
+      }
+     }
+    ],
+    "id": "invest",
+    "label": "Buy prestige"
+   }
+  ],
+  "agdl": "0.1",
+  "cell_attrs": {
+   "owner": {
+    "display": {
+     "kind": "owner"
+    },
+    "type": "player"
+   },
+   "wall": {
+    "display": {
+     "kind": "badge",
+     "label": "Wall"
+    },
+    "initial": 0,
+    "max": 2,
+    "min": 0
+   },
+   "yield": {
+    "display": {
+     "kind": "number",
+     "label": "Yield"
+    },
+    "initial": 1,
+    "max": 9,
+    "min": 0
+   }
+  },
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 60
+  },
+  "meta": {
+   "description": "A resource-economy game on a trade map: claim sites for income, fortify them, raid your neighbour, and turn coin into prestige.",
+   "family": [
+    "economy",
+    "resource",
+    "area-control",
+    "graph"
+   ],
+   "id": "ref-caravan-graph",
+   "name": "Caravan",
+   "players": 2,
+   "rules_text": "The map is ten sites joined by roads. Each site has a yield from 1 to 3. Each player starts with 3 coin and owns one keep. At the start of your turn you collect coin equal to the total yield of the sites you own. Then comes the build phase: up to two build actions, or pass to stop early. Settle: pay 3 coin to claim an unowned site next to one you own. Fortify: pay 2 coin to raise the wall of one of your sites by one level (maximum 2). Raid: pay 4 coin plus 3 per wall level to take an enemy site next to one you own; its walls are destroyed. Last comes the court phase: you may invest once, paying 5 coin for 1 prestige, or pass. The first player to reach 5 prestige wins. If nobody has by the end of turn 60, the higher score wins: 10 per prestige plus 1 per site owned."
+  },
+  "objectives": [
+   {
+    "id": "prestige",
+    "kind": "resource_threshold",
+    "resource": "prestige",
+    "result": "win",
+    "threshold": "#prestige_goal"
+   }
+  ],
+  "params": {
+   "fortify_cost": 2,
+   "invest_cost": 5,
+   "prestige_goal": 5,
+   "raid_cost": 4,
+   "raid_wall_cost": 3,
+   "settle_cost": 3
+  },
+  "players": {
+   "colors": [
+    "#c9a227",
+    "#4f8a4b"
+   ],
+   "names": [
+    "West",
+    "East"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 3,
+     "max": 999
+    },
+    "prestige": {
+     "display": {
+      "kind": "number",
+      "label": "Prestige"
+     },
+     "initial": 0,
+     "max": 99
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "mine_w"
+      },
+      {
+       "cell": "mine_e"
+      },
+      {
+       "cell": "abbey"
+      }
+     ]
+    },
+    "id": "mines"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "market"
+      }
+     ]
+    },
+    "id": "markets"
+   }
+  ],
+  "score": {
+   "add": [
+    {
+     "mul": [
+      10,
+      {
+       "res": [
+        "$p",
+        "prestige"
+       ]
+      }
+     ]
+    },
+    {
+     "count": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "attr": [
+          "$c",
+          "owner"
+         ]
+        },
+        "$p"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "set_attr": {
+          "at": "$c",
+          "attr": "yield",
+          "value": 2
+         }
+        }
+       ],
+       "in": "@mines",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "set_attr": {
+          "at": "$c",
+          "attr": "yield",
+          "value": 3
+         }
+        }
+       ],
+       "in": "@markets",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "yields"
+   },
+   {
+    "effects": [
+     {
+      "claim": {
+       "at": {
+        "cell": "keep_w"
+       },
+       "owner": {
+        "player": 0
+       }
+      }
+     },
+     {
+      "claim": {
+       "at": {
+        "cell": "keep_e"
+       },
+       "owner": {
+        "player": 1
+       }
+      }
+     }
+    ],
+    "id": "keeps"
+   }
+  ],
+  "topology": {
+   "edges": [
+    [
+     "keep_w",
+     "farm_w"
+    ],
+    [
+     "keep_w",
+     "ford_w"
+    ],
+    [
+     "keep_w",
+     "mine_w"
+    ],
+    [
+     "farm_w",
+     "abbey"
+    ],
+    [
+     "ford_w",
+     "abbey"
+    ],
+    [
+     "ford_w",
+     "market"
+    ],
+    [
+     "mine_w",
+     "market"
+    ],
+    [
+     "abbey",
+     "market"
+    ],
+    [
+     "abbey",
+     "farm_e"
+    ],
+    [
+     "abbey",
+     "ford_e"
+    ],
+    [
+     "market",
+     "ford_e"
+    ],
+    [
+     "market",
+     "mine_e"
+    ],
+    [
+     "farm_e",
+     "keep_e"
+    ],
+    [
+     "ford_e",
+     "keep_e"
+    ],
+    [
+     "mine_e",
+     "keep_e"
+    ]
+   ],
+   "kind": "graph",
+   "nodes": [
+    {
+     "id": "keep_w",
+     "label": "West Keep",
+     "x": 0,
+     "y": 2
+    },
+    {
+     "id": "farm_w",
+     "label": "West Farm",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "id": "ford_w",
+     "label": "West Ford",
+     "x": 2,
+     "y": 2
+    },
+    {
+     "id": "mine_w",
+     "label": "West Mine",
+     "x": 2,
+     "y": 4
+    },
+    {
+     "id": "abbey",
+     "label": "Abbey",
+     "x": 4,
+     "y": 1
+    },
+    {
+     "id": "market",
+     "label": "Market",
+     "x": 4,
+     "y": 3
+    },
+    {
+     "id": "farm_e",
+     "label": "East Farm",
+     "x": 6,
+     "y": 0
+    },
+    {
+     "id": "ford_e",
+     "label": "East Ford",
+     "x": 6,
+     "y": 2
+    },
+    {
+     "id": "mine_e",
+     "label": "East Mine",
+     "x": 6,
+     "y": 4
+    },
+    {
+     "id": "keep_e",
+     "label": "East Keep",
+     "x": 8,
+     "y": 2
+    }
+   ]
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "sum": [
+         "$c",
+         {
+          "filter": [
+           "$o",
+           "cells",
+           {
+            "eq": [
+             {
+              "attr": [
+               "$o",
+               "owner"
+              ]
+             },
+             "me"
+            ]
+           }
+          ]
+         },
+         {
+          "attr": [
+           "$c",
+           "yield"
+          ]
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "id": "income",
+    "on": "turn_start"
+   }
+  ],
+  "turn": {
+   "phases": [
+    {
+     "actions": [
+      "settle",
+      "fortify",
+      "raid"
+     ],
+     "allow_pass": true,
+     "id": "build",
+     "max_actions": 2
+    },
+    {
+     "actions": [
+      "invest"
+     ],
+     "allow_pass": true,
+     "id": "court",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "02b8e64b5bc3f1e85e76cc5ee3613980dd03b05a51616efe3704826c6e6633bc",
+ "rules_text": "The map is ten sites joined by roads. Each site has a yield from 1 to 3. Each player starts with 3 coin and owns one keep. At the start of your turn you collect coin equal to the total yield of the sites you own. Then comes the build phase: up to two build actions, or pass to stop early. Settle: pay 3 coin to claim an unowned site next to one you own. Fortify: pay 2 coin to raise the wall of one of your sites by one level (maximum 2). Raid: pay 4 coin plus 3 per wall level to take an enemy site next to one you own; its walls are destroyed. Last comes the court phase: you may invest once, paying 5 coin for 1 prestige, or pass. The first player to reach 5 prestige wins. If nobody has by the end of turn 60, the higher score wins: 10 per prestige plus 1 per site owned.",
+ "provenance": {
+  "strategy": "reference",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": null,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    52,
+    28
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.15000000000000002,
+   "lo": 0.5408000664880767,
+   "hi": 0.7454544946512652,
+   "score": 0.65
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.475,
+    "b": "greedy",
+    "hi": 0.6250263789330752,
+    "lo": 0.3293547011267891,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40,
+    "score_vs_ref": 0.875
+   },
+   {
+    "budget": 64,
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40,
+    "score_vs_ref": 0.975
+   },
+   {
+    "budget": 160,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   }
+  ],
+  "length_hist": [
+   [
+    54,
+    4
+   ],
+   [
+    63,
+    10
+   ],
+   [
+    72,
+    2
+   ],
+   [
+    81,
+    6
+   ],
+   [
+    90,
+    6
+   ],
+   [
+    99,
+    8
+   ],
+   [
+    117,
+    2
+   ],
+   [
+    171,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 11,
+   "mean": 3.824858757062147
+  },
+  "termination_rate": 0.95,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.05,
+  "opening_entropy": 1.1567796494470395,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.65 (95% interval 0.54–0.75) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 100% of 40 games against 8 playouts (95% interval 91%–100%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.65 against 64 playouts over 40 games (95% interval 0.50–0.78); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.47 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "10% of 20 sampled positions have one clearly best move; mean value spread between best and worst move is 0.10."
+   },
+   {
+    "kind": "warning",
+    "text": "Mean branching is 3.8 legal actions (maximum 11); 43% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 88.5 plies on average (range 61–178)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 95% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "5% of strong self-play games repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "3 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 99% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 41.1 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 1.00 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "5934959677329525652",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "settle:ford_w",
+    "pass",
+    "pass",
+    "settle:mine_e",
+    "pass",
+    "pass",
+    "settle:mine_w",
+    "pass",
+    "pass",
+    "settle:market",
+    "pass",
+    "pass",
+    "raid:market",
+    "pass",
+    "pass",
+    "raid:market",
+    "pass",
+    "pass",
+    "raid:market",
+    "pass",
+    "pass",
+    "settle:ford_e",
+    "pass",
+    "pass",
+    "raid:ford_e",
+    "fortify:mine_w",
+    "pass",
+    "settle:farm_e",
+    "pass",
+    "pass",
+    "settle:abbey",
+    "fortify:ford_e",
+    "pass",
+    "raid:market",
+    "pass",
+    "pass",
+    "raid:keep_e",
+    "settle:farm_w",
+    "pass",
+    "raid:abbey",
+    "fortify:farm_e",
+    "pass",
+    "raid:farm_e",
+    "raid:market",
+    "pass",
+    "raid:market",
+    "pass",
+    "pass",
+    "fortify:ford_w",
+    "raid:mine_e",
+    "pass",
+    "fortify:abbey",
+    "fortify:abbey",
+    "pass",
+    "raid:market",
+    "fortify:keep_e",
+    "invest",
+    "pass",
+    "pass",
+    "fortify:mine_w",
+    "fortify:keep_w",
+    "pass",
+    "raid:farm_w",
+    "pass",
+    "pass",
+    "fortify:farm_e",
+    "fortify:keep_w",
+    "invest",
+    "pass",
+    "pass",
+    "raid:abbey",
+    "fortify:mine_e",
+    "invest",
+    "fortify:farm_w",
+    "pass",
+    "pass",
+    "fortify:farm_e",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "fortify:mine_e",
+    "fortify:ford_w",
+    "pass",
+    "raid:abbey",
+    "pass",
+    "pass",
+    "raid:farm_w",
+    "fortify:ford_e",
+    "pass",
+    "pass",
+    "pass",
+    "fortify:keep_e",
+    "fortify:market",
+    "invest",
+    "fortify:abbey",
+    "fortify:abbey",
+    "pass",
+    "raid:abbey",
+    "fortify:market",
+    "invest"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 60
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "prestige",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "5934959677329525652",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "settle:ford_w",
+    "pass",
+    "pass",
+    "settle:mine_e",
+    "pass",
+    "pass",
+    "settle:mine_w",
+    "pass",
+    "pass",
+    "settle:market",
+    "pass",
+    "pass",
+    "raid:market",
+    "pass",
+    "pass",
+    "raid:market",
+    "pass",
+    "pass",
+    "raid:market",
+    "pass",
+    "pass",
+    "settle:ford_e",
+    "pass",
+    "pass",
+    "raid:ford_e",
+    "fortify:mine_w",
+    "pass",
+    "settle:farm_e",
+    "pass",
+    "pass",
+    "settle:abbey",
+    "fortify:ford_e",
+    "pass",
+    "raid:market",
+    "pass",
+    "pass",
+    "raid:keep_e",
+    "settle:farm_w",
+    "pass",
+    "raid:abbey",
+    "fortify:farm_e",
+    "pass",
+    "raid:farm_e",
+    "raid:market",
+    "pass",
+    "raid:market",
+    "pass",
+    "pass",
+    "fortify:ford_w",
+    "raid:mine_e",
+    "pass",
+    "fortify:abbey",
+    "fortify:abbey",
+    "pass",
+    "raid:market",
+    "fortify:keep_e",
+    "invest",
+    "pass",
+    "pass",
+    "fortify:mine_w",
+    "fortify:keep_w",
+    "pass",
+    "raid:farm_w",
+    "pass",
+    "pass",
+    "fortify:farm_e",
+    "fortify:keep_w",
+    "invest",
+    "pass",
+    "pass",
+    "raid:abbey",
+    "fortify:mine_e",
+    "invest",
+    "fortify:farm_w",
+    "pass",
+    "pass",
+    "fortify:farm_e",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "fortify:mine_e",
+    "fortify:ford_w",
+    "pass",
+    "raid:abbey",
+    "pass",
+    "pass",
+    "raid:farm_w",
+    "fortify:ford_e",
+    "pass",
+    "pass",
+    "pass",
+    "fortify:keep_e",
+    "fortify:market",
+    "invest",
+    "fortify:abbey",
+    "fortify:abbey",
+    "pass",
+    "raid:abbey",
+    "fortify:market",
+    "invest"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 60
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "prestige",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "2206647139305592921",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "settle:mine_w",
+    "pass",
+    "pass",
+    "settle:mine_e",
+    "pass",
+    "pass",
+    "fortify:keep_w",
+    "fortify:mine_w",
+    "pass",
+    "settle:market",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "fortify:market",
+    "settle:ford_w",
+    "pass",
+    "raid:ford_w",
+    "fortify:ford_w",
+    "pass",
+    "pass",
+    "invest",
+    "pass",
+    "pass",
+    "settle:abbey",
+    "settle:farm_e",
+    "pass",
+    "raid:market",
+    "pass",
+    "pass",
+    "raid:market",
+    "fortify:keep_e",
+    "pass",
+    "raid:market",
+    "pass",
+    "pass",
+    "fortify:mine_e",
+    "raid:market",
+    "pass",
+    "raid:market",
+    "pass",
+    "pass",
+    "raid:market",
+    "fortify:market",
+    "pass",
+    "raid:abbey",
+    "pass",
+    "pass",
+    "settle:ford_e",
+    "raid:mine_w",
+    "pass",
+    "fortify:keep_w",
+    "fortify:ford_w",
+    "pass",
+    "raid:abbey",
+    "pass",
+    "pass",
+    "settle:farm_w",
+    "pass",
+    "pass",
+    "fortify:ford_e",
+    "raid:farm_w",
+    "pass",
+    "pass",
+    "pass",
+    "fortify:farm_w",
+    "raid:keep_w",
+    "invest",
+    "pass",
+    "pass",
+    "fortify:mine_e",
+    "raid:ford_w",
+    "pass",
+    "pass",
+    "pass",
+    "fortify:market",
+    "fortify:mine_w",
+    "pass",
+    "pass",
+    "pass",
+    "fortify:farm_e",
+    "fortify:ford_w",
+    "invest",
+    "pass",
+    "pass",
+    "fortify:mine_w",
+    "fortify:abbey",
+    "invest",
+    "pass",
+    "pass",
+    "fortify:keep_e",
+    "fortify:keep_w",
+    "invest"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 60
+     }
+    ],
+    "reason": "prestige",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

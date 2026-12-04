@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bad Beat</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/IBMPlexMono-Regular.ttf") format("truetype"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/IBMPlexMono-Bold.ttf") format("truetype"); }
+</style>
+<style>
+/* Layout: a sportsbook back room drawn as a character terminal. Every panel is a fixed grid of monospace cells: amber LED board, thermal-paper ticket, and the isometric arena above. Single dark look by choice. */
+:root {
+  --wall: #17140f;
+  --panel: #0b0a08;
+  --panel-line: #2a241b;
+  --led: #ffb22e;
+  --led-dim: #7a5617;
+  --win: #8dff7a;
+  --loss: #ff6250;
+  --paper: #f2eee2;
+  --ink: #241f18;
+  --ink-soft: #776e5d;
+  --ink-win: #2c7a1d;
+  --ink-loss: #b2311f;
+  --stamp: #e2dccb;
+  --text: #ece4d2;
+  --muted: #a0957f;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--wall);
+  color: var(--text);
+  font-family: var(--f-mono);
+  font-size: clamp(10px, 2.9vw, 14px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.3em; }
+.tui { font-family: var(--f-mono); line-height: 1.3; white-space: pre; background: var(--panel); color: var(--text); max-width: 100%; overflow: hidden; font-variant-numeric: tabular-nums; }
+.ln { height: 1.3em; white-space: pre; }
+.b { color: var(--led-dim); }
+.led { color: var(--led); }
+.dim { color: var(--muted); }
+.win { color: var(--win); }
+.loss, .err { color: var(--loss); }
+.paper { color: var(--paper); }
+.strong { font-weight: 700; }
+.tui button { font: inherit; line-height: inherit; background: none; border: 0; padding: 0; margin: 0; color: inherit; cursor: pointer; white-space: pre; }
+.tui button:hover:not(:disabled) { background: var(--led-dim); color: var(--paper); }
+.tui button:disabled { cursor: default; }
+.tui button.odd { color: var(--led); }
+.tui button.odd:disabled:not(.on) { color: var(--led-dim); }
+.tui button.on { background: var(--led); color: var(--panel); }
+.tui button.on.hit { background: var(--win); }
+.tui button.on.miss { background: var(--loss); }
+.tui button.go { background: var(--led); color: var(--panel); font-weight: 700; }
+.tui button.go:disabled { opacity: .5; }
+.tui .inl { font: inherit; line-height: inherit; height: 1.3em; border: 0; padding: 0; margin: 0; background: var(--panel-line); color: var(--paper); text-align: right; vertical-align: top; border-radius: 0; }
+.tui.paper { background: var(--paper); color: var(--ink); }
+.tui.paper .b, .tui.paper .dim { color: var(--ink-soft); }
+.tui.paper .win { color: var(--ink-win); }
+.tui.paper .loss, .tui.paper .err { color: var(--ink-loss); }
+.tui.paper button.on, .tui.paper button.go { background: var(--ink); color: var(--paper); }
+.tui.paper button:hover:not(:disabled) { background: var(--ink-soft); color: var(--paper); }
+.tui.paper .inl { background: var(--stamp); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--led); outline-offset: 1px; }
+.main { display: flex; flex-wrap: wrap; gap: 1.3em 2ch; align-items: flex-start; font-family: var(--f-mono); }
+.arena-mid { display: flex; align-items: flex-start; background: var(--panel); width: max-content; max-width: 100%; }
+.vbar { margin: 0; font: inherit; font-family: var(--f-mono); line-height: 1.3; width: 1ch; overflow: hidden; white-space: pre; }
+#arena { display: block; }
+#probe { position: absolute; visibility: hidden; white-space: pre; font-family: var(--f-mono); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <span id="probe" aria-hidden="true">00000000000000000000000000000000000000000000000000</span>
+  <div id="hud"></div>
+  <section aria-label="Arena view">
+    <div class="tui" id="arena-top"></div>
+    <div class="arena-mid"><pre class="vbar b" id="vbar-l" aria-hidden="true"></pre><canvas id="arena" role="img" aria-label="Isometric ASCII view of the featured game"></canvas><pre class="vbar b" id="vbar-r" aria-hidden="true"></pre></div>
+    <div class="tui" id="arena-bot"></div>
+  </section>
+  <div class="main" id="main"></div>
+</div>
+
+<script>
+const VIG = 1.045, DAYS = 3, WEEKS = 8, MIN_BET = 5, MAX_EDGES = 5, START_BANK = 100;
+const TARGETS = [125, 190, 290, 440, 660, 1000, 1500, 2250];
+const TEAMS = [
+  ['AKR','Akron','Owls'],['BOI','Boise','Bigfoots'],['DUL','Duluth','Icebreakers'],['ELP','El Paso','Scorpions'],
+  ['FAR','Fargo','Blizzard'],['LAR','Laredo','Coyotes'],['MOB','Mobile','Pelicans'],['OMA','Omaha','Stockyards'],
+  ['PRO','Provo','Peaks'],['REN','Reno','Jackpots'],['SPO','Spokane','Lumberjacks'],['TOL','Toledo','Glassmen'],
+  ['TUC','Tucson','Haboobs'],['WIC','Wichita','Twisters'],['YUM','Yuma','Sunburns'],['MAC','Macon','Possums']
+];
+const EDGES = {
+  film:     { name: 'Film Room',          price: 60, desc: 'Your reads get twice as accurate.' },
+  insider:  { name: 'Locker Room Source', price: 85, desc: 'One game a day shows its true odds.' },
+  shopper:  { name: 'Line Shopper',       price: 70, desc: 'Every price is the better of two books.' },
+  fade:     { name: 'Fade the Public',    price: 45, desc: 'Tags teams the public overbets. Their lines are inflated.' },
+  juice:    { name: 'Reduced Juice',      price: 45, desc: 'All winnings +8%.' },
+  insurance:{ name: 'Bad Beat Insurance', price: 45, desc: 'Lose a straight moneyline by 3 or fewer and get the stake back.' },
+  hedge:    { name: 'Hedge Fund',         price: 40, desc: '15% of every losing stake comes back.' },
+  comp:     { name: 'Comp Points',        price: 35, desc: '5% of every stake comes back when you bet.' },
+  parlay:   { name: 'Parlay Prince',      price: 55, desc: 'Parlay winnings +35%.' },
+  heater:   { name: 'The Heater',         price: 50, desc: 'Each straight win in a row adds +10% to the next one, up to +50%.' },
+  overs:    { name: 'Over Lord',          price: 35, desc: 'Winning overs pay +25%.' },
+  dogs:     { name: 'Underdog Club',      price: 40, desc: 'Plus-money winners pay +20%.' },
+  slate:    { name: 'Extra Slate',        price: 55, desc: 'Four games on the board every day.' },
+  loan:     { name: "Vinnie's Loan",      price: 0,  desc: '+$150 now. Every target after this goes up 25%. No refunds.' }
+};
+
+// ---------- math ----------
+const rand = Math.random;
+function randn() { let u = 0, v = 0; while (!u) u = rand(); while (!v) v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function Phi(x) { const t = 1 / (1 + .2316419 * Math.abs(x)), d = .3989423 * Math.exp(-x * x / 2); const p = d * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; }
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const money = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString();
+const r5 = n => Math.max(5, Math.round(n / 5) * 5);
+// price a probability as American odds, then derive the payout from the quoted number
+function quote(p) {
+  const dec = 1 / (p * VIG);
+  let am = dec >= 2 ? r5((dec - 1) * 100) : -r5(100 / (dec - 1));
+  if (am > -100 && am < 100) am = 100;
+  return { am, dec: am > 0 ? 1 + am / 100 : 1 + 100 / -am };
+}
+const amStr = am => (am > 0 ? '+' : '') + am;
+
+// ---------- run state ----------
+let R, raf = 0;
+const has = id => R.edges.includes(id);
+const target = () => Math.round(TARGETS[R.week - 1] * R.targetMult / 5) * 5;
+const shopPrice = id => EDGES[id].price ? r5(EDGES[id].price * (1 + .2 * (R.week - 1))) : 0;
+function best() { try { return +localStorage.getItem('badbeat-best') || 0; } catch { return 0; } }
+function saveBest(w) { try { if (w > best()) localStorage.setItem('badbeat-best', w); } catch {} }
+
+function newRun() {
+  const teams = TEAMS.map(([ab, city, nick]) => ({ ab, city, nick, r: randn() * 5, o: 105 + randn() * 4, pop: false }));
+  shuffle(teams.slice()).slice(0, 4).forEach(t => t.pop = true);
+  R = { bank: START_BANK, peak: START_BANK, week: 1, day: 1, edges: [], teams, slate: [], picks: [], stakes: {}, mode: 'single',
+        parlayStake: 10, streak: 0, targetMult: 1, phase: 'draft', offers: pickOffers(3, ['loan']), rerolls: 0,
+        bets: [], receipt: null, err: '', stats: { bets: 0, wins: 0, wagered: 0, returned: 0 } };
+}
+function pickOffers(n, exclude = []) {
+  return shuffle(Object.keys(EDGES).filter(id => !R?.edges?.includes(id) && !exclude.includes(id))).slice(0, n);
+}
+
+function makeGame(id, hi, ai, inside) {
+  const h = R.teams[hi], a = R.teams[ai];
+  const d = h.r - a.r + 2.5, p = Phi(d / 12), T = h.o + a.o;
+  const bias = (h.pop ? .05 : 0) - (a.pop ? .05 : 0);
+  const books = Array.from({ length: has('shopper') ? 2 : 1 }, () => ({
+    b: clamp(p + bias + randn() * .07, .07, .93),
+    line: Math.floor(T + randn() * 5) + .5
+  }));
+  const bH = Math.min(...books.map(x => x.b)), bA = 1 - Math.max(...books.map(x => x.b));
+  const s = has('film') ? .5 : 1;
+  return {
+    id, h: hi, a: ai, d, T, inside,
+    mH: inside ? p : clamp(p + randn() * .07 * s, .03, .97),
+    mT: inside ? T : T + randn() * 6 * s,
+    opts: {
+      home: quote(bH), away: quote(bA),
+      over: { ...quote(.5), line: Math.min(...books.map(x => x.line)) },
+      under: { ...quote(.5), line: Math.max(...books.map(x => x.line)) }
+    },
+    final: null
+  };
+}
+function newSlate() {
+  const n = has('slate') ? 4 : 3;
+  const idx = shuffle(R.teams.map((_, i) => i)).slice(0, n * 2);
+  const ins = has('insider') ? Math.floor(rand() * n) : -1;
+  R.slate = Array.from({ length: n }, (_, i) => makeGame(i, idx[2 * i], idx[2 * i + 1], i === ins));
+  R.picks = []; R.stakes = {}; R.err = ''; R.receipt = null; R.featured = 0;
+}
+
+// ---------- picks ----------
+const market = side => (side === 'home' || side === 'away') ? 'ml' : 'tot';
+const partner = { home: 'away', away: 'home', over: 'under', under: 'over' };
+function pickInfo(k) {
+  const [gi, side] = k.split(':'); const g = R.slate[+gi]; const o = g.opts[side];
+  const h = R.teams[g.h], a = R.teams[g.a];
+  const label = market(side) === 'ml'
+    ? `${(side === 'home' ? h : a).ab} ${(side === 'home' ? h : a).nick} ML`
+    : `${side === 'over' ? 'Over' : 'Under'} ${o.line} ${a.ab}@${h.ab}`;
+  return { g, side, o, label };
+}
+function togglePick(k) {
+  const i = R.picks.indexOf(k);
+  if (i >= 0) { R.picks.splice(i, 1); delete R.stakes[k]; return; }
+  const [gi, side] = k.split(':');
+  const other = gi + ':' + partner[side];
+  R.picks = R.picks.filter(p => p !== other); delete R.stakes[other];
+  R.picks.push(k);
+  R.stakes[k] = Math.min(10, Math.floor(R.bank));
+}
+function profitMult(side, dec) {
+  let m = 1;
+  if (has('juice')) m *= 1.08;
+  if (side === 'over' && has('overs')) m *= 1.25;
+  if (dec >= 2 && has('dogs')) m *= 1.2;
+  return m;
+}
+function slipBets() {
+  if (R.mode === 'parlay' && R.picks.length >= 2) return [{ type: 'parlay', legs: R.picks.slice(), stake: +R.parlayStake || 0 }];
+  return R.picks.map(k => ({ type: 'single', legs: [k], stake: +R.stakes[k] || 0 }));
+}
+function toWin(b) {
+  if (b.type === 'parlay') {
+    const dec = b.legs.reduce((x, k) => x * pickInfo(k).o.dec, 1);
+    return b.stake * (dec - 1) * (has('parlay') ? 1.35 : 1) * (has('juice') ? 1.08 : 1);
+  }
+  const { side, o } = pickInfo(b.legs[0]);
+  return b.stake * (o.dec - 1) * profitMult(side, o.dec);
+}
+function validate() {
+  const bets = slipBets();
+  if (R.mode === 'parlay' && R.picks.length === 1) return 'A parlay needs at least two picks.';
+  if (bets.some(b => !(b.stake >= MIN_BET))) return `Minimum bet is $${MIN_BET}.`;
+  const risk = bets.reduce((s, b) => s + b.stake, 0);
+  if (risk > R.bank + 1e-9) return `You only have ${money(R.bank)}.`;
+  return '';
+}
+
+// ---------- games ----------
+function split(n) { const w = [0, 0, 0, 0].map(() => .75 + rand() * .5), s = w.reduce((a, b) => a + b); const q = w.map(x => Math.floor(n * x / s)); q[3] += n - q.reduce((a, b) => a + b); return q; }
+function kickoff() {
+  const err = validate(); if (err) { R.err = err; render(); return; }
+  const bets = slipBets();
+  const risk = bets.reduce((s, b) => s + b.stake, 0);
+  R.bank -= risk;
+  if (has('comp')) R.bank += risk * .05;
+  R.stats.wagered += risk;
+  for (const g of R.slate) {
+    const margin = g.d + randn() * 12, tot = g.T + randn() * 14;
+    let hs = Math.round((tot + margin) / 2), as = Math.round((tot - margin) / 2), ot = false;
+    if (hs === as) { ot = true; if (rand() < Phi(g.d / 12)) hs += 1 + Math.floor(rand() * 5); else as += 1 + Math.floor(rand() * 5); }
+    g.final = { hs, as, hq: split(hs), aq: split(as), ot };
+  }
+  R.bets = bets; R.phase = 'live'; R.liveStart = performance.now();
+  render(); raf = requestAnimationFrame(tick);
+}
+function liveScore(q, t) { const qp = t * 4; let s = 0; for (let i = 0; i < 4; i++) s += i < Math.floor(qp) ? q[i] : i === Math.floor(qp) ? Math.floor(q[i] * (qp - i)) : 0; return s; }
+function tick(now) {
+  const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 400 : 9000;
+  const t = Math.min(1, (now - R.liveStart) / dur);
+  for (const g of R.slate) {
+    const f = g.final, hs = t >= 1 ? f.hs : liveScore(f.hq, t), as = t >= 1 ? f.as : liveScore(f.aq, t);
+    const eh = document.getElementById(`sc-${g.id}-home`), ea = document.getElementById(`sc-${g.id}-away`), st = document.getElementById(`st-${g.id}`);
+    const status = t >= 1 ? (f.ot ? 'FINAL/OT' : 'FINAL') : 'Q' + Math.min(4, Math.floor(t * 4) + 1);
+    if (eh) eh.textContent = padL(String(hs), 3); if (ea) ea.textContent = padL(String(as), 3);
+    if (st) st.textContent = padL(status, 8);
+    if (g.id === R.featured) A.score = { hs, as, status };
+  }
+  if (t < 1) raf = requestAnimationFrame(tick); else settle();
+}
+function legWon(k) {
+  const { g, side } = pickInfo(k), f = g.final, tot = f.hs + f.as;
+  if (side === 'home') return f.hs > f.as;
+  if (side === 'away') return f.as > f.hs;
+  if (side === 'over') return tot > g.opts.over.line;
+  return tot < g.opts.under.line;
+}
+function settle() {
+  const lines = []; let back = 0;
+  for (const b of R.bets) {
+    R.stats.bets++;
+    const won = b.legs.every(legWon);
+    const label = b.type === 'parlay' ? `${b.legs.length}-leg parlay` : pickInfo(b.legs[0]).label;
+    if (won) {
+      let profit = toWin(b);
+      if (b.type === 'single' && has('heater')) { profit *= 1 + .1 * Math.min(R.streak, 5); }
+      if (b.type === 'single') R.streak++;
+      R.stats.wins++;
+      lines.push({ label, stake: b.stake, ret: b.stake + profit, out: 'WIN' });
+      back += b.stake + profit;
+    } else {
+      if (b.type === 'single') R.streak = 0;
+      const { g, side } = pickInfo(b.legs[0]);
+      if (b.type === 'single' && market(side) === 'ml' && has('insurance') && Math.abs(g.final.hs - g.final.as) <= 3) {
+        lines.push({ label, stake: b.stake, ret: b.stake, out: 'INSURED' }); back += b.stake;
+      } else {
+        const r = has('hedge') ? b.stake * .15 : 0;
+        lines.push({ label, stake: b.stake, ret: r, out: 'LOSS' }); back += r;
+      }
+    }
+  }
+  R.bank += back; R.stats.returned += back; R.peak = Math.max(R.peak, R.bank);
+  const risk = R.bets.reduce((s, b) => s + b.stake, 0) * (has('comp') ? .95 : 1);
+  R.receipt = { lines, net: back - risk };
+  R.phase = 'results';
+  render();
+}
+function advance() {
+  if (R.day === DAYS) {
+    if (R.bank >= target()) {
+      if (R.week === WEEKS) { R.phase = 'won'; saveBest(WEEKS + 1); }
+      else { R.phase = 'shop'; R.offers = pickOffers(3); R.rerolls = 0; }
+    } else { R.phase = 'over'; saveBest(R.week); }
+  } else if (R.bank < MIN_BET) { R.phase = 'over'; saveBest(R.week); }
+  else { R.day++; newSlate(); R.phase = 'board'; }
+  render();
+}
+
+// ---------- actions ----------
+function act(a, v) {
+  if (a === 'draft') { R.edges.push(v); if (v === 'loan') applyLoan(); newSlate(); R.phase = 'board'; }
+  else if (a === 'pick' && R.phase === 'board') { togglePick(v); R.err = ''; R.featured = +v.split(':')[0]; }
+  else if (a === 'feature') { R.featured = +v; }
+  else if (a === 'how') { UI.how = !UI.how; }
+  else if (a === 'step') { const [k, d] = v.split('|'); if (k === 'parlay') R.parlayStake = Math.max(MIN_BET, (+R.parlayStake || 0) + +d); else R.stakes[k] = Math.max(MIN_BET, (+R.stakes[k] || 0) + +d); R.err = ''; }
+  else if (a === 'unpick') { togglePick(v); }
+  else if (a === 'mode') { R.mode = v; R.err = ''; }
+  else if (a === 'quick') {
+    const amt = v === 'max' ? Math.floor(R.bank / Math.max(1, R.mode === 'parlay' ? 1 : R.picks.length)) : v.endsWith('%') ? Math.floor(R.bank * parseInt(v) / 100) : +v;
+    if (R.mode === 'parlay') R.parlayStake = amt; else R.picks.forEach(k => R.stakes[k] = amt);
+  }
+  else if (a === 'kickoff') { kickoff(); return; }
+  else if (a === 'next') { advance(); return; }
+  else if (a === 'buy') { const p = shopPrice(v); if (R.bank >= p && R.edges.length < MAX_EDGES) { R.bank -= p; R.edges.push(v); R.offers = R.offers.filter(x => x !== v); if (v === 'loan') applyLoan(); } }
+  else if (a === 'sell') { R.bank += Math.floor(shopPrice(v) / 2); R.edges = R.edges.filter(x => x !== v); }
+  else if (a === 'reroll') { const c = 10 + 5 * R.rerolls; if (R.bank >= c) { R.bank -= c; R.rerolls++; R.offers = pickOffers(3); } }
+  else if (a === 'nextweek') { R.week++; R.day = 1; newSlate(); R.phase = 'board'; }
+  else if (a === 'newrun') { newRun(); }
+  render();
+}
+function applyLoan() { R.bank += 150; R.targetMult *= 1.25; }
+
+// ---------- text UI: every panel is a grid of characters ----------
+// A line is an array of parts; each part's text length is its width in columns, so borders always line up.
+const UI = { cw: 8, W: 60, BW: 60, TW: 38, how: false };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const T = (t, c = '', id = '') => ({ t: String(t), c, id });
+const Bt = (t, a, v = '', c = '', dis = false, label = '') => ({ t, c, a, v, dis, btn: 1, label });
+const In = (id, k, val, w, dis) => ({ t: ' '.repeat(w), input: { id, k, val, w, dis } });
+const lenOf = line => line.reduce((n, p) => n + p.t.length, 0);
+const padR = (s, n) => n <= 0 ? '' : s.length > n ? s.slice(0, n - 1) + '~' : s + ' '.repeat(n - s.length);
+const padL = (s, n) => s.length >= n ? s.slice(0, n) : ' '.repeat(n - s.length) + s;
+const center = (s, n) => { if (s.length >= n) return s.slice(0, n); const l = Math.floor((n - s.length) / 2); return ' '.repeat(l) + s + ' '.repeat(n - s.length - l); };
+function centerParts(parts, n) { const l = lenOf(parts), a = Math.max(0, Math.floor((n - l) / 2)); return [T(' '.repeat(a)), ...parts, T(' '.repeat(Math.max(0, n - l - a)))]; }
+function wrap(text, n) {
+  const out = []; let cur = '';
+  for (const w of text.split(' ')) { const next = cur ? cur + ' ' + w : w; if (next.length > n && cur) { out.push(cur); cur = w; } else cur = next; }
+  if (cur) out.push(cur);
+  return out;
+}
+function fitLine(line, n) {
+  const total = lenOf(line);
+  if (total <= n) return total < n ? [...line, T(' '.repeat(n - total))] : line;
+  const out = []; let used = 0;
+  for (const p of line) {
+    const room = n - used; if (room <= 0) break;
+    if (p.t.length <= room) { out.push(p); used += p.t.length; }
+    else if (!p.btn && !p.input) { out.push({ ...p, t: p.t.slice(0, room) }); used = n; }
+    else break;
+  }
+  if (used < n) out.push(T(' '.repeat(n - used)));
+  return out;
+}
+function partHtml(p) {
+  if (p.input) { const i = p.input; return `<input class="inl" id="${i.id}" data-k="${esc(i.k)}" type="text" inputmode="numeric" maxlength="${i.w}" value="${esc(i.val)}" style="width:${i.w}ch" aria-label="Stake in dollars" ${i.dis ? 'disabled' : ''}>`; }
+  if (p.btn) return `<button class="${p.c}" data-a="${p.a}" data-v="${esc(p.v)}" ${p.dis ? 'disabled' : ''}${p.label ? ` aria-label="${esc(p.label)}"` : ''}>${esc(p.t)}</button>`;
+  if (!p.t) return '';
+  return p.c || p.id ? `<span${p.c ? ` class="${p.c}"` : ''}${p.id ? ` id="${esc(p.id)}"` : ''}>${esc(p.t)}</span>` : esc(p.t);
+}
+const lineHtml = parts => `<div class="ln">${parts.map(partHtml).join('')}</div>`;
+// lines: arrays of parts, or { sep: pattern, label } for a rule across the box
+function panel(W, title, lines, { right = '', theme = '' } = {}) {
+  const IW = W - 4, head = title ? `-[ ${title} ]` : '', rt = right ? `[ ${right} ]-` : '';
+  const out = [lineHtml([T('+' + head + '-'.repeat(Math.max(0, W - 2 - head.length - rt.length)) + rt + '+', 'b')])];
+  for (const l of lines) {
+    if (l.sep) { const lab = l.label ? `${l.sep[0]}${l.sep[0]} ${l.label} ` : ''; out.push(lineHtml([T('|' + lab + l.sep.repeat(W).slice(0, W - 2 - lab.length) + '|', 'b')])); continue; }
+    out.push(lineHtml([T('| ', 'b'), ...fitLine(l, IW), T(' |', 'b')]));
+  }
+  out.push(lineHtml([T('+' + '-'.repeat(W - 2) + '+', 'b')]));
+  return `<div class="tui ${theme}" style="width:${W}ch">${out.join('')}</div>`;
+}
+function banner(text, px = 2) {
+  const rows = ['', '', '', '', ''];
+  [...text].forEach((ch, k) => {
+    const g = FONT[ch] || FONT[' '];
+    for (let y = 0; y < 5; y++) {
+      let s = ''; for (let x = 0; x < 3; x++) s += (g[y * 3 + x] === '1' ? '#' : ' ').repeat(px);
+      rows[y] += s + (k < text.length - 1 ? ' '.repeat(px) : '');
+    }
+  });
+  return rows;
+}
+const dcls = (n, eps) => n >= eps ? 'win' : n <= -eps ? 'loss' : 'dim';
+const signed = (n, d = 0) => (n > 0 ? '+' : '') + (d ? n.toFixed(d) : Math.round(n));
+
+function layout() {
+  const probe = document.getElementById('probe');
+  UI.cw = probe.getBoundingClientRect().width / 50 || 8;
+  UI.W = Math.max(36, Math.floor(document.querySelector('.wrap').clientWidth / UI.cw));
+  if (UI.W >= 96) { UI.TW = 38; UI.BW = UI.W - 40; } else { UI.BW = UI.TW = UI.W; }
+  if (A.canvas) {
+    A.canvas.style.width = (UI.W - 2) * UI.cw + 'px';
+    sizeArena();
+    for (const id of ['vbar-l', 'vbar-r']) { const v = document.getElementById(id); v.style.height = A.canvas.style.height; if (!v.textContent) v.textContent = '|\n'.repeat(400); }
+  }
+}
+
+// ---------- render ----------
+const HOW = [
+  'Each day the board posts a few games. Every moneyline shows the book\'s implied odds and your own read (bk/you). A green number means you think the book has it wrong in your favor.',
+  'Your read is noisy and so is the book. Bet where the gap is big, and size bets so one bad beat doesn\'t end you.',
+  `Totals sit on the right: the away row is the Over, the home row is the Under. Minimum bet $${MIN_BET}.`,
+  `By the end of day ${DAYS} each week your bankroll has to reach Vinnie's number. Miss it and you're done. Survive ${WEEKS} weeks to retire.`,
+  'Between weeks, spend bankroll on edges. Spending can sink you just as easily.'
+];
+function render() {
+  document.getElementById('hud').innerHTML = header();
+  document.getElementById('main').innerHTML = mainPane() + ticketPane();
+  renderArenaFrame();
+  updateSlipTotals();
+}
+function header() {
+  const W = UI.W, IW = W - 4, tgt = target(), pct = clamp(R.bank / tgt, 0, 1), b = best();
+  const logo = banner('BAD BEAT', IW >= 104 ? 2 : 1), barW = 20, fill = Math.round(pct * barW);
+  const left = [...logo.map(s => [T(s, 'paper')]), [], [T('A SPORTSBOOK ROGUELIKE', 'dim')], [T(b ? `BEST RUN: ${b > WEEKS ? 'RETIRED' : 'WEEK ' + b}` : '', 'dim')]];
+  const right = [
+    [T('BANKROLL', 'dim')],
+    ...banner(money(R.bank), 1).map(s => [T(s, 'led')]),
+    [T('VINNIE WANTS ', 'dim'), T(money(tgt), 'led'), T(` BY DAY ${DAYS}`, 'dim')],
+    [T('['), T('#'.repeat(fill), pct >= 1 ? 'win' : 'led'), T('-'.repeat(barW - fill), 'b'), T(`] ${Math.round(pct * 100)}%`)],
+    [T(`WEEK ${R.week}/${WEEKS} . DAY ${R.day}/${DAYS}`, 'paper')]
+  ];
+  const lw = logo[0].length + 4;
+  let lines;
+  if (lw + 30 <= IW) { const n = Math.max(left.length, right.length); lines = Array.from({ length: n }, (_, i) => [...fitLine(left[i] || [], lw), ...(right[i] || [])]); }
+  else lines = [...left, [], ...right];
+  lines.push({ sep: '-', label: `EDGES ${R.edges.length}/${MAX_EDGES}` });
+  for (let i = 0; i < MAX_EDGES; i++) {
+    const id = R.edges[i];
+    lines.push(id ? [T('+ ', 'win'), T(EDGES[id].name.toUpperCase(), 'paper'), T('  ' + EDGES[id].desc, 'dim')] : [T('. open slot', 'b')]);
+  }
+  lines.push({ sep: '-' });
+  lines.push([Bt(UI.how ? '[-] HOW IT WORKS' : '[+] HOW IT WORKS', 'how', '', 'led')]);
+  if (UI.how) HOW.forEach(h => wrap(h, IW - 2).forEach((s, k) => lines.push([T(k ? '  ' : '> ', 'led'), T(s)])));
+  return panel(W, '', lines);
+}
+function renderArenaFrame() {
+  const W = UI.W, tabs = [];
+  if (R.slate.length && ['board', 'live', 'results'].includes(R.phase)) {
+    const wide = W >= 70;
+    R.slate.forEach(g => {
+      const a = R.teams[g.a].ab, h = R.teams[g.h].ab;
+      tabs.push(Bt(wide ? `[${a} @ ${h}]` : `[${g.id + 1}:${h}]`, 'feature', g.id, g.id === R.featured ? 'on' : 'led', false, `Watch ${a} at ${h}`), T('-', 'b'));
+    });
+  }
+  const head = [T(W >= 60 ? '+-[ ARENA CAM ]-' : '+-', 'b'), ...tabs];
+  head.push(T('-'.repeat(Math.max(0, W - 1 - lenOf(head))) + '+', 'b'));
+  document.getElementById('arena-top').innerHTML = lineHtml(head);
+  document.getElementById('arena-bot').innerHTML = lineHtml([T('+' + '-'.repeat(W - 2) + '+', 'b')]);
+  document.getElementById('arena-top').style.width = document.getElementById('arena-bot').style.width = W + 'ch';
+}
+function mainPane() {
+  if (R.phase === 'draft') return draftPane();
+  if (R.phase === 'shop') return shopPane();
+  if (R.phase === 'over' || R.phase === 'won') return endPane();
+  return boardPane();
+}
+function boardPane() {
+  const W = UI.BW, IW = W - 4, locked = R.phase !== 'board';
+  const ML = 10, TOT = 14, NW = IW - ML - TOT - 6;
+  const lines = [[T(padR('TEAM', NW), 'dim'), T('PTS', 'dim'), T('  '), T(center('ML bk/you', ML), 'dim'), T(' '), T(center('TOTAL you', TOT), 'dim')]];
+  for (const g of R.slate) {
+    const status = R.phase === 'board' ? '' : R.phase === 'results' ? (g.final.ot ? 'FINAL/OT' : 'FINAL') : 'Q1';
+    const head = [T('-- ', 'b'), Bt(`GAME ${g.id + 1}`, 'feature', g.id, g.id === R.featured ? 'led' : 'dim', false, `Watch game ${g.id + 1} in the arena`)];
+    if (g.inside) head.push(T(' [TRUE ODDS]', 'win'));
+    head.push(T(' ' + '-'.repeat(Math.max(0, IW - lenOf(head) - 10)) + ' ', 'b'), T(padL(status, 8), 'led', `st-${g.id}`));
+    lines.push(head);
+    for (const side of ['away', 'home']) {
+      const t = R.teams[side === 'home' ? g.h : g.a];
+      const ml = g.opts[side], tk = side === 'away' ? 'over' : 'under', to = g.opts[tk];
+      const you = (side === 'home' ? g.mH : 1 - g.mH) * 100, bk = 100 / ml.dec;
+      const tdl = tk === 'over' ? g.mT - to.line : to.line - g.mT;
+      const kM = `${g.id}:${side}`, kT = `${g.id}:${tk}`;
+      const cls = k => { let c = 'odd'; if (R.picks.includes(k)) c += ' on'; if (R.phase === 'results' && R.picks.includes(k)) c += legWon(k) ? ' hit' : ' miss'; return c; };
+      const pub = has('fade') && t.pop ? (NW >= 16 ? ' !PUB' : '!') : '';
+      const room = NW - 5 - pub.length;
+      const name = [T(side === 'home' ? '@ ' : '  ', 'b'), T(t.ab, 'led'), T(room >= 4 ? padR(` ${t.city} ${t.nick}`, room) : ' '.repeat(Math.max(0, room)))];
+      if (pub) name.push(T(pub, 'loss'));
+      const winner = R.phase === 'results' && ((side === 'home') === (g.final.hs > g.final.as));
+      const score = R.phase === 'board' ? '' : R.phase === 'results' ? (side === 'home' ? g.final.hs : g.final.as) : 0;
+      lines.push([...name, T(padL(String(score), 3), winner ? 'paper strong' : 'led', `sc-${g.id}-${side}`), T('  '),
+        Bt(`[${center(amStr(ml.am), ML - 2)}]`, 'pick', kM, cls(kM), locked, `${t.ab} moneyline ${amStr(ml.am)}`), T(' '),
+        Bt(`[${center(`${tk === 'over' ? 'O' : 'U'} ${to.line} ${amStr(to.am)}`, TOT - 2)}]`, 'pick', kT, cls(kT), locked, `${tk} ${to.line}`)]);
+      lines.push([T(' '.repeat(NW + 5)),
+        ...centerParts([T(`${Math.round(bk)}/${Math.round(you)} `, 'dim'), T(signed(you - bk), dcls(you - bk, .5))], ML), T(' '),
+        ...centerParts([T(`${g.mT.toFixed(1)} `, 'dim'), T(signed(tdl, 1), dcls(tdl, .05))], TOT)]);
+    }
+  }
+  return panel(W, 'THE BOARD', lines, { right: `WK ${R.week} . DAY ${R.day}` });
+}
+function stakeLine(k, val, live, IW) {
+  return [T(' bet ', 'dim'), Bt('[-]', 'step', k + '|-5', '', live, 'Lower stake by $5'), T('$'), In(`stake-${k.replace(':', '-')}`, k, val, 5, live),
+    Bt('[+]', 'step', k + '|5', '', live, 'Raise stake by $5'), T(' to win', 'dim'), T(' '.repeat(Math.max(1, IW - 24)), 'strong', `tw-${k}`)];
+}
+function ticketPane() {
+  if (!['board', 'live', 'results'].includes(R.phase)) return ledgerTicket();
+  const W = UI.TW, IW = W - 4, last = R.day === DAYS;
+  const lines = [[T(center('BAD BEAT SPORTS', IW), 'strong')], [T(center(`WAGER TICKET . WK ${R.week} DAY ${R.day}`, IW), 'dim')], { sep: '- ' }];
+  if (R.phase === 'results') {
+    const r = R.receipt;
+    if (!r.lines.length) lines.push([T('You sat this one out.', 'dim')]);
+    for (const l of r.lines) {
+      lines.push([T(padR(l.label, IW - 9)), T(padL(money(l.ret), 9), 'strong')]);
+      lines.push([T('  '), T(l.out, l.out === 'LOSS' ? 'loss strong' : 'win strong'), T(` . risk ${money(l.stake)}`, 'dim')]);
+    }
+    const pass = R.bank >= target();
+    const cta = last ? (pass ? (R.week === WEEKS ? 'COLLECT AND RETIRE' : 'PAY VINNIE A VISIT') : 'FACE VINNIE') : (R.bank < MIN_BET ? 'FACE VINNIE' : 'NEXT DAY');
+    lines.push({ sep: '-' });
+    lines.push([T(padR('DAY NET', IW - 10), 'strong'), T(padL((r.net >= 0 ? '+' : '') + money(r.net), 10), r.net >= 0 ? 'win strong' : 'loss strong')]);
+    lines.push([T(padR('BANKROLL', IW - 10)), T(padL(money(R.bank), 10))]);
+    if (last) { lines.push([T(padR("VINNIE'S NUMBER", IW - 10)), T(padL(money(target()), 10))]); lines.push([T(pass ? 'You made the number.' : 'You came up short.', pass ? 'win' : 'loss')]); }
+    lines.push([]);
+    lines.push([Bt(center(`>> ${cta} <<`, IW), 'next', '', 'go')]);
+    return panel(W, '', lines, { theme: 'paper' });
+  }
+  const live = R.phase === 'live', parlay = R.mode === 'parlay';
+  lines.push([Bt('[STRAIGHT]', 'mode', 'single', parlay ? '' : 'on', live), T('  '), Bt('[PARLAY]', 'mode', 'parlay', parlay ? 'on' : '', live)]);
+  lines.push([]);
+  if (!R.picks.length) wrap('Tap a price on the board to add it here. Or sit out and watch.', IW).forEach(s => lines.push([T(s, 'dim')]));
+  for (const k of R.picks) {
+    const p = pickInfo(k);
+    lines.push([T(padR(p.label, IW - 10)), T(padL(amStr(p.o.am), 6), 'strong'), T(' '), live ? T('   ') : Bt('[x]', 'unpick', k, '', false, `Remove ${p.label}`)]);
+    if (!parlay) lines.push(stakeLine(k, R.stakes[k], live, IW));
+  }
+  if (parlay && R.picks.length) {
+    const dec = R.picks.reduce((x, k) => x * pickInfo(k).o.dec, 1);
+    lines.push({ sep: '- ' });
+    lines.push([T(padR('PARLAY PAYS', IW - 10)), T(padL(dec.toFixed(2) + 'x', 10), 'strong')]);
+    lines.push(stakeLine('parlay', R.parlayStake, live, IW));
+  }
+  if (R.picks.length && !live) {
+    const q = [T('all: ', 'dim')];
+    ['5', '10', '10%', '25%', 'max'].forEach((v, i) => q.push(...(i ? [T(' ')] : []), Bt(`[${v === 'max' ? 'MAX' : v.endsWith('%') ? v : '$' + v}]`, 'quick', v)));
+    lines.push([]); lines.push(q);
+  }
+  lines.push({ sep: '-' });
+  lines.push([T(padR('TOTAL RISK', IW - 10)), T(' '.repeat(10), '', 'risk')]);
+  lines.push([T(padR('TO WIN', IW - 10), 'strong'), T(' '.repeat(10), 'strong', 'towin')]);
+  lines.push([T(padR(R.err, IW), 'err', 'err')]);
+  lines.push([Bt(center(live ? 'GAMES IN PROGRESS' : R.picks.length ? '>> PLACE BETS <<' : '>> SIT OUT TODAY <<', IW), 'kickoff', '', 'go', live)]);
+  return panel(W, '', lines, { theme: 'paper' });
+}
+function ledgerTicket() {
+  const W = UI.TW, IW = W - 4, s = R.stats;
+  const row = (a, b, c = '') => [T(padR(a, IW - 12)), T(padL(String(b), 12), c)];
+  return panel(W, '', [[T(center('BAD BEAT SPORTS', IW), 'strong')], [T(center('RUN LEDGER', IW), 'dim')], { sep: '- ' },
+    row('Bets placed', s.bets), row('Winners', s.wins + (s.bets ? ` (${Math.round(100 * s.wins / s.bets)}%)` : '')),
+    row('Wagered', money(s.wagered)), row('Returned', money(s.returned)), row('Peak bankroll', money(R.peak)),
+    { sep: '-' }, row('BANKROLL', money(R.bank), 'strong')], { theme: 'paper' });
+}
+function card(id, w, descH, price, mode) {
+  const e = EDGES[id], iw = w - 4, full = R.edges.length >= MAX_EDGES;
+  const can = mode === 'draft' || (R.bank >= price && !full);
+  const label = mode === 'draft' ? 'TAKE IT' : full ? 'NO OPEN SLOT' : R.bank < price ? `${money(price)} - SHORT` : price ? `BUY ${money(price)}` : 'SHAKE ON IT';
+  const d = wrap(e.desc, iw); while (d.length < descH) d.push('');
+  const edge = [T('+' + '-'.repeat(w - 2) + '+', 'b')], row = (parts) => [T('| ', 'b'), ...fitLine(parts, iw), T(' |', 'b')];
+  return [edge, row([T(e.name.toUpperCase(), 'paper strong')]), row([]), ...d.map(s => row([T(s, 'dim')])), row([]),
+    row([Bt(center(`[ ${label} ]`, iw), mode === 'draft' ? 'draft' : 'buy', id, can ? 'led' : 'b', !can)]), edge];
+}
+function cardRow(ids, IW, priceOf, mode) {
+  const per = Math.floor((IW + 1) / ids.length) - 1, cols = per >= 22 ? ids.length : 1;
+  const w = cols === 1 ? Math.min(IW, 40) : per;
+  const descH = Math.max(...ids.map(id => wrap(EDGES[id].desc, w - 4).length));
+  const cards = ids.map(id => card(id, w, descH, priceOf(id), mode));
+  if (cols === 1) return cards.flatMap((c, i) => i ? [[], ...c] : c);
+  return cards[0].map((_, r) => cards.flatMap((c, j) => j ? [T(' '), ...c[r]] : c[r]));
+}
+function draftPane() {
+  const W = UI.BW, IW = W - 4, lines = [];
+  wrap(`You've got ${money(START_BANK)} and a bookie named Vinnie who expects ${money(target())} by the end of the week. Every bettor has one thing going for them. Pick yours.`, IW).forEach(s => lines.push([T(s)]));
+  lines.push([], ...cardRow(R.offers, IW, () => 0, 'draft'));
+  return panel(W, 'PICK YOUR ANGLE', lines);
+}
+function shopPane() {
+  const W = UI.BW, IW = W - 4, c = 10 + 5 * R.rerolls, lines = [];
+  wrap(`You made week ${R.week}. Next week he wants ${money(Math.round(TARGETS[R.week] * R.targetMult / 5) * 5)}. Whatever you spend here comes out of the bankroll you need to get there.`, IW).forEach(s => lines.push([T(s)]));
+  lines.push([]);
+  if (R.offers.length) lines.push(...cardRow(R.offers, IW, shopPrice, 'shop')); else lines.push([T('The shelves are empty.', 'dim')]);
+  if (R.edges.length) {
+    lines.push([], { sep: '-', label: 'YOUR EDGES' });
+    for (const id of R.edges) lines.push([T('+ ', 'win'), T(padR(EDGES[id].name.toUpperCase(), 22), 'paper'), id === 'loan' ? T('no refunds', 'dim') : Bt(`[SELL ${money(Math.floor(shopPrice(id) / 2))}]`, 'sell', id, 'led')]);
+  }
+  const reroll = Bt(`[ REROLL ${money(c)} ]`, 'reroll', '', 'led', R.bank < c), go = Bt(`[ START WEEK ${R.week + 1} >> ]`, 'nextweek', '', 'go');
+  lines.push([]);
+  if (lenOf([reroll, T('  '), go]) <= IW) lines.push([reroll, T('  '), go]); else lines.push([reroll], [go]);
+  return panel(W, "VINNIE'S BACK ROOM", lines);
+}
+function endPane() {
+  const W = UI.BW, IW = W - 4, won = R.phase === 'won', s = R.stats, lines = [];
+  banner(won ? 'RETIRED' : 'BUSTED', IW >= 60 ? 2 : 1).forEach(r => lines.push([T(r, won ? 'win' : 'loss')]));
+  lines.push([]);
+  wrap(won ? `You beat the book for ${WEEKS} straight weeks.` : `Week ${R.week}, day ${R.day}. Vinnie wanted ${money(target())}. You had ${money(R.bank)}.`, IW).forEach(x => lines.push([T(x, 'paper strong')]));
+  lines.push([]);
+  wrap(won ? 'Vinnie is not happy about it. Retire somewhere warm.' : 'The book always has the edge until you find one. Next run, look for bigger gaps between bk and you, and keep stakes small enough to survive a cold day.', IW).forEach(x => lines.push([T(x, 'dim')]));
+  lines.push([]);
+  const row = (a, b) => [T(padR(a, 18), 'dim'), T(String(b), 'led')];
+  lines.push(row('PEAK BANKROLL', money(R.peak)), row('BETS', s.bets), row('HIT RATE', s.bets ? Math.round(100 * s.wins / s.bets) + '%' : '-'), row('EDGES HELD', R.edges.length));
+  lines.push([], [Bt('[ NEW RUN ]', 'newrun', '', 'go')]);
+  return panel(W, won ? 'CASHED OUT' : 'GAME OVER', lines);
+}
+function setFixed(id, s) { const el = document.getElementById(id); if (el) el.textContent = padL(s, el.textContent.length); }
+function updateSlipTotals() {
+  if (!document.getElementById('risk')) return;
+  const bets = slipBets();
+  setFixed('risk', money(bets.reduce((s, b) => s + b.stake, 0)));
+  setFixed('towin', money(bets.reduce((s, b) => s + (b.stake > 0 ? toWin(b) : 0), 0)));
+  if (R.mode === 'parlay') setFixed('tw-parlay', money(bets[0] && bets[0].stake > 0 ? toWin(bets[0]) : 0));
+  else R.picks.forEach(k => setFixed(`tw-${k}`, money(toWin({ type: 'single', legs: [k], stake: +R.stakes[k] || 0 }))));
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  act(b.dataset.a, b.dataset.v);
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset?.k; if (!k) return;
+  const v = Math.floor(+e.target.value.replace(/[^0-9]/g, '') || 0);
+  if (k === 'parlay') R.parlayStake = v; else R.stakes[k] = v;
+  R.err = ''; const el = document.getElementById('err'); if (el) el.textContent = ' '.repeat(el.textContent.length);
+  updateSlipTotals();
+});
+
+// ---------- arena: isometric scene rasterized to characters ----------
+// world units ~ meters; court is x 0..28, y 0..15. One cell is ~0.6:0.92 (w:h), so the projection is in cell units.
+const COLS = 230, ROWS = 100, KX = 3.618, KY = 1.3626, KZ = 2.725, OX = 91.5, OY = 37.6, NC = COLS * ROWS;
+const RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+const M = { wood: 1, line: 2, paint: 3, apron: 4, stand: 5, home: 7, away: 8, head: 9, ball: 10, metal: 11, glass: 12, rim: 13, net: 14, frame: 15, ledOn: 16, ledOff: 17, paper: 18, crowd: 20 };
+const MCOL = { 1: [170, 120, 72], 2: [236, 230, 214], 3: [160, 70, 48], 4: [92, 80, 66], 5: [110, 94, 70], 7: [242, 238, 226], 8: [255, 178, 46], 9: [196, 160, 124],
+  10: [255, 120, 40], 11: [150, 148, 156], 12: [150, 196, 210], 13: [255, 98, 80], 14: [225, 225, 225], 15: [150, 135, 105], 16: [255, 178, 46], 17: [110, 78, 22], 18: [242, 238, 226],
+  20: [214, 180, 140], 21: [160, 190, 220], 22: [226, 120, 100], 23: [180, 205, 140] };
+const BUF = { sh: new Float32Array(NC), mat: new Uint8Array(NC), id: new Uint16Array(NC), ch: new Array(NC).fill(null) };
+const A = { canvas: null, ctx: null, cw: 0, chh: 0, styles: {}, t: 0, last: 0, players: [], ball: { x: 14, y: 7.5, z: 1, vx: 0, vy: 0, vz: 0, mode: 'held', t0: 0 },
+  poss: 'home', handler: 0, nextShot: 2, retarget: 0, cheer: 0, score: null, nextId: 1 };
+const FONT = { '0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111','6':'111100111101111','7':'111001001001001','8':'111101111101111','9':'111101111001111',
+  'A':'010101111101101','B':'110101110101110','C':'011100100100011','D':'110101101101110','E':'111100110100111','F':'111100110100100','G':'011100101101011','H':'101101111101101','I':'111010010010111','J':'001001001101010','K':'101101110101101','L':'100100100100111','M':'101111111101101',
+  'N':'110101101101101','O':'010101101101010','P':'110101110100100','Q':'010101101110011','R':'110101110101101','S':'011100010001110','T':'111010010010010','U':'101101101101111','V':'101101101101010','W':'101101111111101','X':'101101010101101','Y':'101101010010010','Z':'111001010100111',
+  '-':'000000111000000',':':'000010000010000','$':'011110010011110','.':'000000000000010','!':'010010010000010',"'":'010010000000000',' ':'000000000000000' };
+// floor reads as sparse texture, lines as mid-weight, solid objects as dense glyphs, so figures pop off the court
+const FLOOR_RAMP = " .`,:;-~=+", LINE_RAMP = "-=+*#%";
+const hash = (a, b) => { const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return h - Math.floor(h); };
+const proj = (x, y, z) => [OX + (x - y) * KX, OY + (x + y) * KY - z * KZ];
+
+function put(i, sh, mat, id, ch = null) { BUF.sh[i] = sh; BUF.mat[i] = mat; BUF.id[i] = id; BUF.ch[i] = ch; }
+function quad(pts, sh, mat, id) {
+  const P = pts.map(p => proj(p[0], p[1], p[2]));
+  let c0 = 1e9, c1 = -1e9, r0 = 1e9, r1 = -1e9;
+  for (const [c, r] of P) { c0 = Math.min(c0, c); c1 = Math.max(c1, c); r0 = Math.min(r0, r); r1 = Math.max(r1, r); }
+  let n = 0;
+  for (let r = Math.max(0, Math.floor(r0)); r <= Math.min(ROWS - 1, Math.ceil(r1)); r++)
+    for (let c = Math.max(0, Math.floor(c0)); c <= Math.min(COLS - 1, Math.ceil(c1)); c++) {
+      const px = c + .5, py = r + .5; let pos = 0, neg = 0;
+      for (let k = 0; k < 4; k++) { const a = P[k], b = P[(k + 1) & 3]; const x = (b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0]); if (x > 1e-9) pos++; else if (x < -1e-9) neg++; }
+      if (pos && neg) continue;
+      put(r * COLS + c, sh, mat, id); n++;
+    }
+  return n;
+}
+// visible faces from this camera: top, +x and +y
+function box(x0, y0, z0, x1, y1, z1, mat, lum = 1, topMat = mat) {
+  const id = A.nextId++;
+  let n = quad([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], .55 * lum, mat, id)
+        + quad([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], .36 * lum, mat, id)
+        + quad([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], .92 * lum, topMat, id);
+  if (!n) { // sub-cell objects still get one cell
+    const [c, r] = proj((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), cc = Math.floor(c), rr = Math.floor(r);
+    if (cc >= 0 && cc < COLS && rr >= 0 && rr < ROWS) put(rr * COLS + cc, .8 * lum, mat, id);
+  }
+}
+
+function onLine(x, y) {
+  const w = .14, d = (a, b) => Math.abs(a - b) < w;
+  if (x < -w || x > 28 + w || y < -w || y > 15 + w) return false;
+  if (d(x, 0) || d(x, 28) || d(y, 0) || d(y, 15) || d(x, 14)) return true;
+  if (d(Math.hypot(x - 14, y - 7.5), 1.8)) return true;
+  const xs = x < 14 ? x : 28 - x;
+  if (xs <= 5.8 && (d(y, 5.05) || d(y, 9.95))) return true;
+  if (d(xs, 5.8) && y > 5.05 && y < 9.95) return true;
+  if (xs > 5.8 && d(Math.hypot(xs - 5.8, y - 7.5), 1.8)) return true;
+  if (xs >= 3 && d(Math.hypot(xs - 1.6, y - 7.5), 6.75)) return true;
+  if (xs < 3 && (d(y, .9) || d(y, 14.1))) return true;
+  return false;
+}
+const SUB = [[.2, .2], [.5, .2], [.8, .2], [.2, .5], [.5, .5], [.8, .5], [.2, .8], [.5, .8], [.8, .8]];
+// the floor never changes, so it is rasterized once; each frame copies it and darkens shadows locally
+const FLOOR = { sh: new Float32Array(NC), mat: new Uint8Array(NC), x: new Float32Array(NC), y: new Float32Array(NC) };
+function bakeFloor() {
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const i = r * COLS + c, u = (c + .5 - OX) / KX, v = (r + .5 - OY) / KY, x = (u + v) / 2, y = (v - u) / 2;
+    FLOOR.x[i] = x; FLOOR.y[i] = y;
+    let mat = 0, sh = 0;
+    if (x < -3 || x > 31 || y < -3 || y > 18) mat = 0;
+    else if (x < 0 || x > 28 || y < 0 || y > 15) { mat = M.apron; sh = .2 + .08 * hash(c, r); }
+    else {
+      let cov = 0;
+      for (const [dx, dy] of SUB) { const uu = (c + dx - OX) / KX, vv = (r + dy - OY) / KY; if (onLine((uu + vv) / 2, (vv - uu) / 2)) cov++; }
+      if (cov) { mat = M.line; sh = .5 + .05 * cov; }
+      else {
+        const plank = Math.floor(y / .42), seg = Math.floor((x + hash(plank, 1) * 3) / 3.2);
+        sh = .46 + .14 * hash(plank, seg) + .04 * Math.sin(x * 9 + plank * 2);
+        const xs = x < 14 ? x : 28 - x;
+        mat = (xs < 5.8 && y > 5.05 && y < 9.95) || Math.hypot(x - 14, y - 7.5) < 1.8 ? M.paint : M.wood;
+      }
+    }
+    FLOOR.sh[i] = sh; FLOOR.mat[i] = mat;
+  }
+}
+function floorPass() {
+  BUF.sh.set(FLOOR.sh); BUF.mat.set(FLOOR.mat); BUF.id.fill(0); BUF.ch.fill(null);
+  const shadows = A.players.map(p => [p.x, p.y, .4]);
+  if (A.ball.z > .05) shadows.push([A.ball.x, A.ball.y, .05]);
+  for (const [sx, sy, rr] of shadows) {
+    const [cc, rc] = proj(sx, sy, 0);
+    for (let r = Math.max(0, Math.floor(rc) - 3); r <= Math.min(ROWS - 1, Math.floor(rc) + 3); r++)
+      for (let c = Math.max(0, Math.floor(cc) - 5); c <= Math.min(COLS - 1, Math.floor(cc) + 5); c++) {
+        const i = r * COLS + c;
+        if (BUF.mat[i] && (FLOOR.x[i] - sx) ** 2 + (FLOOR.y[i] - sy) ** 2 < rr && BUF.sh[i] === FLOOR.sh[i]) BUF.sh[i] *= .35;
+      }
+  }
+}
+function hoop(end) {
+  const m = x => end ? 28 - x : x;
+  const B = (x0, y0, z0, x1, y1, z1, mat, lum) => { const a = m(x0), b = m(x1); return { k: Math.min(a, b) + y0 + .5, f: () => box(Math.min(a, b), y0, z0, Math.max(a, b), y1, z1, mat, lum) }; };
+  return [B(-1.3, 7.32, 0, -1.0, 7.68, 3.45, M.metal), B(-1.0, 7.42, 3.25, 1.15, 7.58, 3.4, M.metal),
+          B(1.15, 6.6, 2.9, 1.22, 8.4, 3.95, M.glass, .8), B(1.45, 7.35, 2.6, 1.75, 7.65, 3.0, M.net, .55), B(1.37, 7.27, 3.0, 1.83, 7.73, 3.06, M.rim)];
+}
+function scene() {
+  A.nextId = 1;
+  floorPass();
+  for (let i = 3; i >= 0; i--) {
+    const z = .55 * (i + 1);
+    box(-3, -4 - i, 0, 31, -3 - i, z, M.stand, .8, M.crowd);
+    box(-4 - i, -3, 0, -3 - i, 18, z, M.stand, .8, M.crowd);
+  }
+  const items = [...hoop(0), ...hoop(1)];
+  for (const p of A.players) items.push({ k: p.x + p.y, f: () => {
+    const tm = p.team === 'home' ? M.home : M.away;
+    box(p.x - .3, p.y - .3, 0, p.x + .3, p.y + .3, 1.05, tm, .62);
+    box(p.x - .42, p.y - .42, 1.05, p.x + .42, p.y + .42, 2.15, tm, 1);
+    box(p.x - .26, p.y - .26, 2.2, p.x + .26, p.y + .26, 2.75, M.head, 1);
+  } });
+  const b = A.ball;
+  items.push({ k: b.x + b.y + .01, f: () => box(b.x - .2, b.y - .2, b.z, b.x + .2, b.y + .2, b.z + .4, M.ball, 1.1) });
+  items.sort((p, q) => p.k - q.k).forEach(it => it.f());
+  jumbotron();
+}
+
+function jumboContent() {
+  const g = R.slate[R.featured];
+  const live = ['board', 'live', 'results'].includes(R.phase) && g;
+  if (!live) {
+    const t = { draft: ['BAD BEAT', 'PICK YOUR ANGLE'], shop: [`WEEK ${R.week} PAID`, "VINNIE'S BACK ROOM IS OPEN"], over: ['BUSTED', `WEEK ${R.week} DAY ${R.day}`], won: ['RETIRED', 'THE BOOK LOSES'] }[R.phase] || ['BAD BEAT', ''];
+    return { big: [...t[0]].map(ch => [ch, M.ledOn]), small: t[1] };
+  }
+  const a = R.teams[g.a].ab, h = R.teams[g.h].ab;
+  const sc = R.phase === 'board' ? { as: 0, hs: 0, status: '' } : R.phase === 'results' ? { ...g.final, status: g.final.ot ? 'FINAL/OT' : 'FINAL' } : (A.score || { as: 0, hs: 0, status: 'Q1' });
+  const s3 = n => String(n).padStart(3, ' ');
+  const big = [...`${a} ${s3(sc.as)}`].map(ch => [ch, M.ledOn]).concat([[' ', M.ledOn], ['-', M.ledOn], [' ', M.ledOn]], [...`${s3(sc.hs)} ${h}`].map(ch => [ch, M.paper]));
+  const small = R.phase === 'board' ? `TIPOFF SOON   ${a} ${amStr(g.opts.away.am)}   ${h} ${amStr(g.opts.home.am)}   O/U ${g.opts.over.line}` : sc.status;
+  return { big, small };
+}
+function jumbotron() {
+  const { big, small } = jumboContent();
+  const c0 = 40, c1 = 189, r0 = 2, r1 = 12;
+  for (let r = 0; r < r0; r++) for (const c of [c0 + 14, c1 - 14]) put(r * COLS + c, .6, M.frame, 900, '|');
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+    const edge = r === r0 || r === r1, side = c === c0 || c === c1;
+    put(r * COLS + c, edge || side ? .7 : .5, edge || side ? M.frame : M.ledOff, 900, edge && side ? '+' : edge ? '=' : side ? '|' : (c + r) % 2 ? '.' : ' ');
+  }
+  const w = big.length * 8 - 2, sc = Math.round((c0 + c1) / 2 - w / 2);
+  big.forEach(([ch, mat], k) => {
+    const g = FONT[ch] || FONT[' '];
+    for (let py = 0; py < 5; py++) for (let px = 0; px < 3; px++) if (g[py * 3 + px] === '1')
+      for (let d = 0; d < 2; d++) put((r0 + 2 + py) * COLS + sc + k * 8 + px * 2 + d, 1, mat, 900, '@');
+  });
+  const s = small.slice(0, c1 - c0 - 4), ss = Math.round((c0 + c1) / 2 - s.length / 2);
+  [...s].forEach((ch, k) => put((r1 - 2) * COLS + ss + k, .9, M.paper, 900, ch === ' ' ? ' ' : ch));
+}
+
+// ---------- court sim (cosmetic; the jumbotron score is the real one) ----------
+const hoopX = team => team === 'home' ? 26.4 : 1.6;
+function initPlayers() {
+  A.players = [];
+  for (const team of ['away', 'home']) for (let i = 0; i < 5; i++) A.players.push({ team, i, x: 14 + (team === 'home' ? -3 : 3), y: 2 + i * 2.8, tx: 14, ty: 7.5 });
+  retarget();
+}
+const offense = () => A.players.filter(p => p.team === A.poss);
+function retarget() {
+  const hx = hoopX(A.poss), dir = A.poss === 'home' ? -1 : 1;
+  const spots = [[-1.25, 6.3], [-.62, 5.4], [0, 7], [.62, 5.4], [1.25, 6.3]];
+  offense().forEach((p, k) => { const [a, r] = spots[k], rr = r * (.5 + rand() * .55); p.tx = hx + dir * Math.cos(a) * rr; p.ty = clamp(7.5 + Math.sin(a) * rr * 1.1 + rand() - .5, .6, 14.4); });
+}
+function update(dt) {
+  const live = R.phase === 'live', pace = live ? 1.5 : .8;
+  A.t += dt; A.cheer = Math.max(0, A.cheer - dt * .7);
+  if ((A.retarget -= dt) <= 0) { retarget(); A.retarget = 1 + rand() * 1.3; }
+  const hx = hoopX(A.poss), offs = offense();
+  A.players.filter(p => p.team !== A.poss).forEach((p, k) => { const o = offs[k]; p.tx = o.x + (hx - o.x) * .2; p.ty = o.y + (7.5 - o.y) * .2; });
+  for (const p of A.players) {
+    const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), st = Math.min(d, 5.5 * pace * dt);
+    if (d > 1e-3) { p.x += dx / d * st; p.y += dy / d * st; }
+  }
+  const b = A.ball, h = offs[A.handler];
+  if (b.mode === 'held') {
+    b.x = h.x + .35; b.y = h.y + .3; b.z = .1 + Math.abs(Math.sin(A.t * 8)) * .8;
+    if ((A.nextShot -= dt * pace) <= 0) Object.assign(b, { mode: 'shot', t0: A.t, fx: h.x, fy: h.y, make: rand() < .55 });
+  } else if (b.mode === 'shot') {
+    const k = Math.min(1, (A.t - b.t0) / .85);
+    b.x = b.fx + (hx - b.fx) * k; b.y = b.fy + (7.5 - b.fy) * k; b.z = 2.9 + (3.1 - 2.9) * k + 2.6 * 4 * k * (1 - k);
+    if (k >= 1) {
+      if (b.make) { A.cheer = 1; Object.assign(b, { vx: 0, vy: 0, vz: -1 }); }
+      else Object.assign(b, { vx: (rand() - .5) * 6, vy: (rand() - .5) * 6, vz: 4 });
+      b.mode = 'loose'; b.t0 = A.t;
+    }
+  } else if (b.mode === 'loose') {
+    b.vz -= 18 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+    if (b.z < 0) { b.z = 0; b.vz = -b.vz * .55; b.vx *= .7; b.vy *= .7; }
+    if (A.t - b.t0 > .9) { A.poss = A.poss === 'home' ? 'away' : 'home'; A.handler = Math.floor(rand() * 5); retarget(); Object.assign(b, { mode: 'pass', t0: A.t, fx: b.x, fy: b.y, fz: b.z }); }
+  } else if (b.mode === 'pass') {
+    const k = Math.min(1, (A.t - b.t0) / .4);
+    b.x = b.fx + (h.x - b.fx) * k; b.y = b.fy + (h.y - b.fy) * k; b.z = b.fz + (1 - b.fz) * k;
+    if (k >= 1) { b.mode = 'held'; A.nextShot = 1.4 + rand() * 1.8; }
+  }
+}
+
+function style(m, q) {
+  const k = m * 16 + q;
+  if (!A.styles[k]) { const [r, g, b] = MCOL[m], f = .28 + .72 * q / 15; A.styles[k] = `rgb(${r * f | 0},${g * f | 0},${b * f | 0})`; }
+  return A.styles[k];
+}
+// each (color, glyph) pair is rasterized once to a pixel array; frames are assembled by copying pixels into one ImageData
+function glyph(k, ch) {
+  const key = k * 128 + ch.charCodeAt(0);
+  let gp = A.glyphs.get(key);
+  if (!gp) {
+    const g = A.gctx; g.fillStyle = '#0b0a08'; g.fillRect(0, 0, A.aw, A.ah);
+    g.fillStyle = style(k >> 4, k & 15); g.fillText(ch, 0, 0);
+    gp = new Uint32Array(g.getImageData(0, 0, A.aw, A.ah).data.buffer);
+    A.glyphs.set(key, gp);
+  }
+  return gp;
+}
+function paint() {
+  const tick = Math.floor(A.t * (2 + A.cheer * 14)), aw = A.aw, ah = A.ah, out = A.pix, W = A.img.width, H = A.img.height, bg = A.bg32;
+  out.fill(bg);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const i = r * COLS + c; let m = BUF.mat[i]; if (!m) continue;
+    let s = BUF.sh[i], ch = BUF.ch[i];
+    const id = BUF.id[i];
+    if (id && id < 900 && ((c > 0 && BUF.id[i - 1] < id) || (r > 0 && BUF.id[i - COLS] < id) || (c < COLS - 1 && BUF.id[i + 1] < id) || (r < ROWS - 1 && BUF.id[i + COLS] < id))) s *= .6;
+    if (m === M.crowd) {
+      const hv = hash(c, r + tick * 7);
+      ch = hv < .3 ? '.' : 'o8@&%O*0'[Math.floor(hv * 8)];
+      m = 20 + Math.floor(hash(c, r) * 4); s = Math.min(1, .3 + hv * .45 + A.cheer * .35);
+    }
+    if (!ch) {
+      if (m === M.wood || m === M.paint || m === M.apron) ch = FLOOR_RAMP[Math.min(FLOOR_RAMP.length - 1, Math.floor(s * 1.25 * FLOOR_RAMP.length))];
+      else if (m === M.line) ch = LINE_RAMP[clamp(Math.floor((s - .5) / .45 * LINE_RAMP.length), 0, LINE_RAMP.length - 1)];
+      else ch = RAMP[Math.min(RAMP.length - 1, Math.floor((.4 + .6 * s) * (RAMP.length - 1)))];
+    }
+    if (ch === ' ') continue;
+    const gp = glyph(m * 16 + Math.min(15, Math.floor(s * 16)), ch);
+    const px = Math.round(c * A.cw * A.dpr), py = Math.round(r * A.chh * A.dpr);
+    for (let y = 0; y < ah && py + y < H; y++) {
+      const o = (py + y) * W + px, gy = y * aw;
+      for (let x = 0; x < aw && px + x < W; x++) { const v = gp[gy + x]; if (v !== bg) out[o + x] = v; }
+    }
+  }
+  A.ctx.putImageData(A.img, 0, 0);
+}
+function sizeArena() {
+  const cv = A.canvas, W = cv.clientWidth; if (!W) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  A.cw = W / COLS; A.chh = A.cw * 1.533;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(ROWS * A.chh * dpr); cv.style.height = ROWS * A.chh + 'px';
+  const ctx = A.ctx; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.font = '10px ui-monospace, Menlo, Consolas, monospace';
+  const fs = 10 * A.cw / ctx.measureText('M').width;
+  A.dpr = dpr; A.aw = Math.ceil(A.cw * dpr); A.ah = Math.ceil(A.chh * dpr); A.glyphs = new Map();
+  const gc = document.createElement('canvas'); gc.width = A.aw; gc.height = A.ah;
+  A.gctx = gc.getContext('2d', { willReadFrequently: true }); A.gctx.font = `${fs * dpr}px ui-monospace, Menlo, Consolas, monospace`; A.gctx.textBaseline = 'top';
+  A.img = ctx.createImageData(cv.width, cv.height); A.pix = new Uint32Array(A.img.data.buffer);
+  A.gctx.fillStyle = '#0b0a08'; A.gctx.fillRect(0, 0, 1, 1); A.bg32 = new Uint32Array(A.gctx.getImageData(0, 0, 1, 1).data.buffer)[0];
+}
+function arenaLoop(now) {
+  requestAnimationFrame(arenaLoop);
+  const gap = matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 33;
+  if (now - A.last < gap) return;
+  const dt = A.last ? Math.min(.1, (now - A.last) / 1000) : 0; A.last = now;
+  if (!R) return;
+  update(dt); scene(); paint();
+}
+function initArena() {
+  A.canvas = document.getElementById('arena'); A.ctx = A.canvas.getContext('2d');
+  bakeFloor(); initPlayers(); layout();
+  addEventListener('resize', () => { const w = UI.W; layout(); if (R && UI.W !== w) render(); });
+  document.fonts?.ready.then(() => { layout(); if (R) render(); });
+  requestAnimationFrame(arenaLoop);
+}
+
+window.claude?.hot?.snapshot?.(() => ({ R }));
+function start(data) {
+  if (data && data.R) {
+    R = data.R;
+    if (R.phase === 'live') { R.liveStart = performance.now(); render(); raf = requestAnimationFrame(tick); return; }
+  } else newRun();
+  render();
+}
+initArena();
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>

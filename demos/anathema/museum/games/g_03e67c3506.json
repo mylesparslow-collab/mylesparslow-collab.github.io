@@ -1,0 +1,822 @@
+{
+ "card": {
+  "id": "g_03e67c3506",
+  "name": "The Basalt Thorn",
+  "status": "CURATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "square-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a 7 by 7 grid of squares; a player wins as soon as one of their walkers stands on the top row for Ochre and the bottom row for Teal.",
+  "generation": 11,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 37.95,
+  "metrics": {
+   "balance": {
+    "value": 0.95,
+    "lo": 0.7384946659481516,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.8492063492063493,
+    "lo": 0.5536114287823789,
+    "hi": 0.9607908042702152,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 1.0,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.17346854304635762,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.6119654119620235
+   },
+   "replayability": {
+    "value": 0.6872589051745355,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 485,
+  "thumb_ply": 15
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "step",
+    "label": "Step to an adjacent empty cell",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "let": {
+       "do": [
+        {
+         "transform": {
+          "at": "$b",
+          "owner": "me"
+         }
+        },
+        {
+         "transform": {
+          "at": "$a",
+          "owner": "$o"
+         }
+        }
+       ],
+       "value": {
+        "owner": [
+         "$b"
+        ]
+       },
+       "var": "$o"
+      }
+     }
+    ],
+    "id": "swap",
+    "label": "Trade places with an adjacent enemy walker",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "a",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$a"
+       ]
+      },
+      "name": "b",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$b"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Synthesised movement game from primitive fragments: topo_square_7x7_a8, piece_walker, setup_rows_walker, act_step, act_swap, cap_draw, obj_reach_walker.",
+   "family": [
+    "movement",
+    "square-grid"
+   ],
+   "id": "g_03e67c3506",
+   "name": "The Basalt Thorn",
+   "players": 2,
+   "rules_text": "The board is a 7 by 7 grid of squares; cells touch orthogonally and diagonally. Each player starts with walkers filling the cells nearest their own side. On your turn, move one of your walkers to an adjacent empty cell. Instead of stepping you may trade places between one of your walkers and an adjacent enemy walker. You win at once when one of your walkers reaches the far edge of the board (player 1 the bottom row, player 2 the top). If nobody has won when the turn limit is reached, the game is drawn."
+  },
+  "objectives": [
+   {
+    "id": "crossing",
+    "kind": "reach",
+    "piece": "walker",
+    "regions": [
+     "edge_b",
+     "edge_a"
+    ],
+    "result": "win"
+   }
+  ],
+  "pieces": {
+   "walker": {
+    "glyphs": [
+     "W",
+     "w"
+    ],
+    "label": "Walker"
+   }
+  },
+  "players": {
+   "colors": [
+    "#d9b26a",
+    "#3b8686"
+   ],
+   "names": [
+    "Ochre",
+    "Teal"
+   ]
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        6
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        6
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        5
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "adjacency": 8,
+   "height": 7,
+   "kind": "square",
+   "width": 7
+  },
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "step",
+      "swap"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "7d8cfda9781c97437f5d4cf7c8acaa2d8b75e47b4773d352856e3d663ee9b8d7",
+ "rules_text": "The Basalt Thorn is a game for two players. The board is a 7 by 7 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their eight surrounding squares, diagonals included. The edge b region is the top row. The edge a region is the bottom row.\nThe players are Ochre and Teal, in turn order. Ochre moves first. The game uses one kind of piece, the walker. Each player starts with 14 walkers. Ochre's walkers fill the bottom two rows. Teal's walkers fill the top two rows.\nOn your turn you take one action (Step or Swap). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nStep (step to an adjacent empty cell): Choose a starting cell: one of your walkers. Choose a destination: one of the cells next to the starting cell, provided it is empty. Then move the piece on the starting cell to the destination, destroying any piece already there.\nSwap (trade places with an adjacent enemy walker): Choose a a: one of your walkers. Choose a b: one of the cells next to the chosen a, provided it holds an enemy piece. Then give the piece on the chosen b to you, then give the piece on the chosen a to (the owner of the piece on the chosen b).\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCrossing: a player wins as soon as one of their walkers stands on the top row for Ochre and the bottom row for Teal.\nIf the game is still going when turn 100 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 569673176,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    38,
+    42
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": -0.025000000000000022,
+   "lo": 0.3692473329740758,
+   "hi": 0.5830435735027006,
+   "score": 0.475
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.85,
+    "b": "random",
+    "hi": 0.9293881228267964,
+    "lo": 0.709276756335103,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.9,
+    "b": "random",
+    "hi": 0.9604204713173936,
+    "lo": 0.7694822477247771,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.7,
+    "b": "greedy",
+    "hi": 0.8192515477025346,
+    "lo": 0.5456998118185508,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.778654711268237,
+    "lo": 0.495058808372577,
+    "n": 40,
+    "score_vs_ref": 0.65
+   },
+   {
+    "budget": 64,
+    "hi": 0.8389198375233266,
+    "lo": 0.5716504419378944,
+    "n": 40,
+    "score_vs_ref": 0.725
+   },
+   {
+    "budget": 160,
+    "hi": 0.9604204713173936,
+    "lo": 0.7694822477247771,
+    "n": 40,
+    "score_vs_ref": 0.9
+   }
+  ],
+  "length_hist": [
+   [
+    8,
+    2
+   ],
+   [
+    20,
+    2
+   ],
+   [
+    24,
+    4
+   ],
+   [
+    28,
+    4
+   ],
+   [
+    32,
+    6
+   ],
+   [
+    36,
+    4
+   ],
+   [
+    40,
+    6
+   ],
+   [
+    44,
+    4
+   ],
+   [
+    48,
+    2
+   ],
+   [
+    52,
+    2
+   ],
+   [
+    56,
+    2
+   ],
+   [
+    64,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 72,
+   "mean": 40.866930171278
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.321928094887363,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.47 (95% interval 0.37–0.58) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 90% of 40 games against 8 playouts (95% interval 77%–96%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.85 against 64 playouts over 40 games (95% interval 0.71–0.93); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.90 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.70 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "25% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.79."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 40.9 legal actions (maximum 72); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 38.0 plies on average (range 10–65)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "20 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 92% of 400 games by a rule, with a draw rate of 8%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 31.9 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.85 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "13968593281891144129",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:c2,c3",
+    "step:e6,d5",
+    "step:c3,d4",
+    "step:d5,e4",
+    "step:d2,e3",
+    "swap:e4,e3",
+    "step:d1,c2",
+    "step:g6,g5",
+    "step:d4,d3",
+    "step:f6,e6",
+    "step:f2,g3",
+    "step:b6,b5",
+    "step:e4,f5",
+    "step:b5,a5",
+    "step:d3,c4",
+    "step:d6,e5",
+    "step:c4,b5",
+    "step:a5,b4",
+    "step:c2,b3",
+    "step:b4,c4",
+    "step:b5,a5",
+    "step:f7,f6",
+    "swap:a5,a6",
+    "step:c4,c5",
+    "step:e2,d3",
+    "swap:g5,f5",
+    "step:g2,f3",
+    "step:e3,f4",
+    "step:e1,d2",
+    "step:b7,b6",
+    "step:d2,e2",
+    "step:f5,g6",
+    "step:e2,d1",
+    "step:c5,d6",
+    "step:f1,e1",
+    "step:e6,d5",
+    "step:b3,a3",
+    "step:d5,e6",
+    "step:f3,g4",
+    "step:b6,c5",
+    "step:g1,f1",
+    "swap:f4,g5",
+    "step:a6,b7"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "13968593281891144129",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:c2,c3",
+    "step:e6,d5",
+    "step:c3,d4",
+    "step:d5,e4",
+    "step:d2,e3",
+    "swap:e4,e3",
+    "step:d1,c2",
+    "step:g6,g5",
+    "step:d4,d3",
+    "step:f6,e6",
+    "step:f2,g3",
+    "step:b6,b5",
+    "step:e4,f5",
+    "step:b5,a5",
+    "step:d3,c4",
+    "step:d6,e5",
+    "step:c4,b5",
+    "step:a5,b4",
+    "step:c2,b3",
+    "step:b4,c4",
+    "step:b5,a5",
+    "step:f7,f6",
+    "swap:a5,a6",
+    "step:c4,c5",
+    "step:e2,d3",
+    "swap:g5,f5",
+    "step:g2,f3",
+    "step:e3,f4",
+    "step:e1,d2",
+    "step:b7,b6",
+    "step:d2,e2",
+    "step:f5,g6",
+    "step:e2,d1",
+    "step:c5,d6",
+    "step:f1,e1",
+    "step:e6,d5",
+    "step:b3,a3",
+    "step:d5,e6",
+    "step:f3,g4",
+    "step:b6,c5",
+    "step:g1,f1",
+    "swap:f4,g5",
+    "step:a6,b7"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "16667007044870139418",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:a2,a3",
+    "step:c6,c5",
+    "step:a3,a2",
+    "step:d6,d5",
+    "step:a2,a3",
+    "step:c5,d6",
+    "step:d2,c3",
+    "step:b7,c6",
+    "step:a3,b4",
+    "step:d6,e5",
+    "step:e2,f3",
+    "step:e5,f4",
+    "step:b4,b3",
+    "step:e7,d6",
+    "step:b3,a2",
+    "swap:f4,f3",
+    "step:c3,d3",
+    "step:e6,e5",
+    "step:f1,e2",
+    "step:c6,b7",
+    "step:f4,f5",
+    "step:e5,f4",
+    "step:d3,c4",
+    "step:d5,c6",
+    "swap:f5,f6",
+    "step:f4,g3",
+    "step:c4,d5",
+    "step:f5,g5",
+    "swap:f6,g6",
+    "swap:f3,g2",
+    "step:e2,d3",
+    "step:f6,e5",
+    "step:d3,c3",
+    "step:g2,f1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "crossing",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [
+   "g_934ba3fef8"
+  ],
+  "diff_from_parent": []
+ }
+}

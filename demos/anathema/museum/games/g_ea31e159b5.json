@@ -1,0 +1,1082 @@
+{
+ "card": {
+  "id": "g_ea31e159b5",
+  "name": "Veshormere",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "graph"
+  ],
+  "players": 2,
+  "summary": "Played on a map of 12 sites joined by roads; a player loses as soon as they have no walkers left on the board.",
+  "generation": 2,
+  "experiment_id": "exp_e2186506",
+  "parents": [
+   "g_0ce4f25d88"
+  ],
+  "avg_length": 51.2,
+  "metrics": {
+   "balance": {
+    "value": 0.30000000000000004,
+    "lo": 0.17588081012327106,
+    "hi": 0.48826457122646694,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.382936507936508,
+    "lo": 0.2023405301547401,
+    "hi": 0.6687782958548475,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.27861328125,
+    "n": 20
+   },
+   "novelty": {
+    "value": 0.36840707793088745,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.2532223395859079
+   },
+   "replayability": {
+    "value": 0.4626932127492347,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 173,
+  "thumb_ply": 20
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "from": "$from",
+       "to": "$to"
+      }
+     },
+     {
+      "set_attr": {
+       "at": "$to",
+       "attr": "ripe",
+       "value": 0
+      }
+     }
+    ],
+    "id": "step",
+    "label": "Step to an adjacent empty cell",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "from",
+      "type": "cell",
+      "where": {
+       "ge": [
+        {
+         "attr": [
+          "$from",
+          "ripe"
+         ]
+        },
+        3
+       ]
+      }
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": "#work_gain"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   }
+  ],
+  "agdl": "0.1",
+  "cell_attrs": {
+   "ripe": {
+    "display": {
+     "kind": "bar",
+     "label": "Rest"
+    },
+    "initial": 3,
+    "max": 3,
+    "min": 0
+   }
+  },
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Synthesised movement game from primitive fragments: topo_graph_lattice12, piece_walker, setup_rows_walker, act_step, act_work, trig_flip_adjacent, trig_surround, cap_draw, obj_eliminate_walker, obj_coin_goal.",
+   "family": [
+    "movement",
+    "graph"
+   ],
+   "id": "g_ea31e159b5",
+   "name": "Veshormere",
+   "players": 2,
+   "rules_text": "The board is a lattice of twelve junctions in three rows of four. Each player starts with walkers filling the cells nearest their own side. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, move one of your walkers to an adjacent empty cell. Once per turn you may work to gain 1 coin. After each action, every enemy piece with at least 2 of your pieces around it changes sides and becomes yours. After each action, every enemy piece with at least 3 of your pieces around it is removed. A player with no walkers left on the board loses. The first player to hold 30 coin wins. If nobody has won when the turn limit is reached, the game is drawn. Rule change: 'Step to an adjacent empty cell' needs rest: after a cell is used by it, that cell cannot take part again until 3 turn changes have passed."
+  },
+  "objectives": [
+   {
+    "id": "wiped_out",
+    "kind": "eliminate",
+    "piece": "walker",
+    "result": "lose"
+   },
+   {
+    "id": "coin_goal",
+    "kind": "resource_threshold",
+    "resource": "coin",
+    "result": "win",
+    "threshold": "#coin_goal"
+   }
+  ],
+  "params": {
+   "coin_goal": 30,
+   "flip_at": 2,
+   "surround_at": 3,
+   "work_gain": 1
+  },
+  "pieces": {
+   "walker": {
+    "glyphs": [
+     "W",
+     "w"
+    ],
+    "label": "Walker"
+   }
+  },
+  "players": {
+   "colors": [
+    "#d9b26a",
+    "#3b8686"
+   ],
+   "names": [
+    "Ochre",
+    "Teal"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 3,
+     "max": 999
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n10"
+      },
+      {
+       "cell": "n11"
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n2"
+      },
+      {
+       "cell": "n3"
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n10"
+      },
+      {
+       "cell": "n11"
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "directed": false,
+   "edges": [
+    [
+     "n0",
+     "n1"
+    ],
+    [
+     "n0",
+     "n4"
+    ],
+    [
+     "n1",
+     "n2"
+    ],
+    [
+     "n1",
+     "n5"
+    ],
+    [
+     "n2",
+     "n3"
+    ],
+    [
+     "n2",
+     "n6"
+    ],
+    [
+     "n3",
+     "n7"
+    ],
+    [
+     "n4",
+     "n5"
+    ],
+    [
+     "n4",
+     "n8"
+    ],
+    [
+     "n5",
+     "n6"
+    ],
+    [
+     "n5",
+     "n9"
+    ],
+    [
+     "n6",
+     "n7"
+    ],
+    [
+     "n6",
+     "n10"
+    ],
+    [
+     "n7",
+     "n11"
+    ],
+    [
+     "n8",
+     "n9"
+    ],
+    [
+     "n9",
+     "n10"
+    ],
+    [
+     "n10",
+     "n11"
+    ]
+   ],
+   "kind": "graph",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "N0",
+     "x": 7.5,
+     "y": 4.0
+    },
+    {
+     "id": "n1",
+     "label": "N1",
+     "x": 7.03,
+     "y": 5.75
+    },
+    {
+     "id": "n2",
+     "label": "N2",
+     "x": 5.75,
+     "y": 7.03
+    },
+    {
+     "id": "n3",
+     "label": "N3",
+     "x": 4.0,
+     "y": 7.5
+    },
+    {
+     "id": "n4",
+     "label": "N4",
+     "x": 2.25,
+     "y": 7.03
+    },
+    {
+     "id": "n5",
+     "label": "N5",
+     "x": 0.97,
+     "y": 5.75
+    },
+    {
+     "id": "n6",
+     "label": "N6",
+     "x": 0.5,
+     "y": 4.0
+    },
+    {
+     "id": "n7",
+     "label": "N7",
+     "x": 0.97,
+     "y": 2.25
+    },
+    {
+     "id": "n8",
+     "label": "N8",
+     "x": 2.25,
+     "y": 0.97
+    },
+    {
+     "id": "n9",
+     "label": "N9",
+     "x": 4.0,
+     "y": 0.5
+    },
+    {
+     "id": "n10",
+     "label": "N10",
+     "x": 5.75,
+     "y": 0.97
+    },
+    {
+     "id": "n11",
+     "label": "N11",
+     "x": 7.03,
+     "y": 2.25
+    }
+   ]
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "transform": {
+          "at": "$c",
+          "owner": "me"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#flip_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "flip_adjacent",
+    "on": "after_action"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "remove": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#surround_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "surround",
+    "on": "after_action"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "add_attr": {
+          "at": "$tk",
+          "attr": "ripe",
+          "value": 1
+         }
+        }
+       ],
+       "in": "cells",
+       "var": "$tk"
+      }
+     }
+    ],
+    "id": "tick_ripe",
+    "on": "turn_start"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "step"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "work"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "8f8d6ba63fe02996110d4f510193006fcd71e83b60ccda98f1e62bda648b64c3",
+ "rules_text": "Veshormere is a game for two players. The board is a map of 12 sites joined by roads. N0 is joined to N1 and N4. N1 is joined to N0, N2, and N5. N2 is joined to N1, N3, and N6. N3 is joined to N2 and N7. N4 is joined to N0, N5, and N8. N5 is joined to N1, N4, N6, and N9. N6 is joined to N2, N5, N7, and N10. N7 is joined to N3, N6, and N11. N8 is joined to N4 and N9. N9 is joined to N5, N8, and N10. N10 is joined to N6, N9, and N11. N11 is joined to N7 and N10. Each site also tracks its rest (from 0 to 3).\nThe players are Ochre and Teal, in turn order. Ochre moves first. The game uses one kind of piece, the walker. Each player starts with 2 walkers. Ochre's walkers start among N0 and N1. Teal's walkers start among N10 and N11. Each player starts with 3 coin.\nA turn has two steps, played in order. First, in the main step, take one action (Step). Last, in the economy step, take one action (Work) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nStep (step to an adjacent empty site): Choose a starting site: one of your walkers, provided it has a rest of at least 3. Choose a destination: one of the sites next to the starting site, provided it is empty. Then move the piece on the starting site to the destination, destroying any piece already there, then set the rest of the destination to 0.\nWork (work for coin): Gain 1 coin.\n\nAutomatic effects:\nFlip adjacent: After you take any action, for each piece of your opponent's that is such that the number of sites next to it that hold one of your pieces is at least 2: give the piece on that site to you.\nSurround: After you take any action, for each piece of your opponent's that is such that the number of sites next to it that hold one of your pieces is at least 3: remove the piece on that site.\nTick ripe: At the start of your turn, for each site: increase the rest of that site by 1.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nWiped out: a player loses as soon as they have no walkers left on the board.\nCoin goal: a player wins as soon as they have at least 30 coin.\nIf the game is still going when turn 100 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "mutation",
+  "operator": "add_temporal_delay",
+  "model_id": null,
+  "prompt": null,
+  "seed": 430937855,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    12,
+    68
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": -0.35,
+   "lo": 0.08794040506163552,
+   "hi": 0.24413228561323347,
+   "score": 0.15
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.575,
+    "b": "random",
+    "hi": 0.7149060744004961,
+    "lo": 0.42195068541991076,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.925,
+    "b": "random",
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.9,
+    "b": "greedy",
+    "hi": 0.9604204713173936,
+    "lo": 0.7694822477247771,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.7577702083276672,
+    "lo": 0.4703243913730111,
+    "n": 40,
+    "score_vs_ref": 0.625
+   },
+   {
+    "budget": 64,
+    "hi": 0.8768390867645925,
+    "lo": 0.6249690325769,
+    "n": 40,
+    "score_vs_ref": 0.775
+   },
+   {
+    "budget": 160,
+    "hi": 0.799154977682173,
+    "lo": 0.5201774618987768,
+    "n": 40,
+    "score_vs_ref": 0.675
+   }
+  ],
+  "length_hist": [
+   [
+    16,
+    6
+   ],
+   [
+    24,
+    10
+   ],
+   [
+    32,
+    10
+   ],
+   [
+    56,
+    2
+   ],
+   [
+    64,
+    2
+   ],
+   [
+    72,
+    2
+   ],
+   [
+    80,
+    2
+   ],
+   [
+    96,
+    2
+   ],
+   [
+    120,
+    2
+   ],
+   [
+    144,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 4,
+   "mean": 2.173828125
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 1.5783898247235197,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.15 (95% interval 0.09–0.24) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 68% of 40 games against 8 playouts (95% interval 52%–80%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.55 against 64 playouts over 40 games (95% interval 0.40–0.69); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.93 against random play over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.90 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "40% of 20 sampled positions have one clearly best move; mean value spread between best and worst move is 0.13."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 2.2 legal actions (maximum 4); 7% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 51.2 plies on average (range 17–145)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "4 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 99% of 400 games by a rule, with a draw rate of 1%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 42.8 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.57 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "584173557246380127",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:n0,n4",
+    "pass",
+    "step:n11,n7",
+    "pass",
+    "step:n1,n2",
+    "pass",
+    "step:n10,n11",
+    "pass",
+    "step:n4,n8",
+    "work",
+    "step:n7,n6",
+    "pass",
+    "step:n2,n1",
+    "pass",
+    "step:n11,n7",
+    "work",
+    "step:n8,n4",
+    "work",
+    "step:n6,n10",
+    "pass",
+    "step:n1,n2",
+    "work",
+    "step:n7,n3",
+    "work",
+    "step:n4,n5",
+    "work",
+    "step:n10,n6",
+    "work",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "no_moves",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "584173557246380127",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:n0,n4",
+    "pass",
+    "step:n11,n7",
+    "pass",
+    "step:n1,n2",
+    "pass",
+    "step:n10,n11",
+    "pass",
+    "step:n4,n8",
+    "work",
+    "step:n7,n6",
+    "pass",
+    "step:n2,n1",
+    "pass",
+    "step:n11,n7",
+    "work",
+    "step:n8,n4",
+    "work",
+    "step:n6,n10",
+    "pass",
+    "step:n1,n2",
+    "work",
+    "step:n7,n3",
+    "work",
+    "step:n4,n5",
+    "work",
+    "step:n10,n6",
+    "work",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "no_moves",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "4739834497773665178",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:n1,n2",
+    "pass",
+    "step:n10,n6",
+    "pass",
+    "step:n0,n1",
+    "pass",
+    "step:n11,n7",
+    "work",
+    "step:n2,n3",
+    "pass",
+    "step:n6,n2",
+    "work",
+    "step:n1,n5",
+    "pass",
+    "step:n7,n6",
+    "work",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "no_moves",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [
+   "g_0ce4f25d88"
+  ],
+  "children": [],
+  "diff_from_parent": [
+   {
+    "op": "add",
+    "path": "/actions/0/effects/1",
+    "after": {
+     "set_attr": {
+      "at": "$to",
+      "attr": "ripe",
+      "value": 0
+     }
+    }
+   },
+   {
+    "op": "add",
+    "path": "/actions/0/params/0/where",
+    "after": {
+     "ge": [
+      {
+       "attr": [
+        "$from",
+        "ripe"
+       ]
+      },
+      3
+     ]
+    }
+   },
+   {
+    "op": "add",
+    "path": "/cell_attrs",
+    "after": {
+     "ripe": {
+      "display": {
+       "kind": "bar",
+       "label": "Rest"
+      },
+      "initial": 3,
+      "max": 3,
+      "min": 0
+     }
+    }
+   },
+   {
+    "op": "replace",
+    "path": "/meta/rules_text",
+    "before": "The board is a lattice of twelve junctions in three rows of four. Each player starts with walkers filling the cells nearest their own side. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, move one of your walkers to an adjacent empty cell. Once per turn you may work to gain 1 coin. After each action, every enemy piece with at least 2 of your pieces around it changes sides and becomes yours. After each action, every enemy piece with at least 3 of your pieces around it is removed. A player with no walkers left on the board loses. The first player to hold 30 coin wins. If nobody has won when the turn limit is reached, the game is drawn.",
+    "after": "The board is a lattice of twelve junctions in three rows of four. Each player starts with walkers filling the cells nearest their own side. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, move one of your walkers to an adjacent empty cell. Once per turn you may work to gain 1 coin. After each action, every enemy piece with at least 2 of your pieces around it changes sides and becomes yours. After each action, every enemy piece with at least 3 of your pieces around it is removed. A player with no walkers left on the board loses. The first player to hold 30 coin wins. If nobody has won when the turn limit is reached, the game is drawn. Rule change: 'Step to an adjacent empty cell' needs rest: after a cell is used by it, that cell cannot take part again until 3 turn changes have passed."
+   },
+   {
+    "op": "add",
+    "path": "/triggers/2",
+    "after": {
+     "effects": [
+      {
+       "for_each": {
+        "do": [
+         {
+          "add_attr": {
+           "at": "$tk",
+           "attr": "ripe",
+           "value": 1
+          }
+         }
+        ],
+        "in": "cells",
+        "var": "$tk"
+       }
+      }
+     ],
+     "id": "tick_ripe",
+     "on": "turn_start"
+    }
+   }
+  ]
+ }
+}

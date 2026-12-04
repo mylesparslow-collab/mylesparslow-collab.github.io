@@ -1,0 +1,755 @@
+{
+ "card": {
+  "id": "ref-breakthrough-6",
+  "name": "Breakthrough 6x6",
+  "status": "REFERENCE",
+  "origin": "reference",
+  "families": [
+   "race",
+   "capture",
+   "square-grid",
+   "classic"
+  ],
+  "players": 2,
+  "summary": "Dan Troyka's Breakthrough on a 6x6 board: two rows of pawns race to the far edge, capturing diagonally.",
+  "generation": null,
+  "experiment_id": null,
+  "parents": [],
+  "avg_length": 23.65,
+  "metrics": {
+   "balance": {
+    "value": 0.8,
+    "lo": 0.5992365519174188,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.8281746031746031,
+    "lo": 0.5961061424063783,
+    "hi": 0.9449662344687153,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 1.0,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.6411960132890365,
+    "n": 3
+   },
+   "elegance": {
+    "value": 0.6005206866892927
+   },
+   "replayability": {
+    "value": 0.6659847956919891,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 1,
+  "thumb_ply": 9
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "advance",
+    "label": "Step straight ahead",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "set": [
+        {
+         "offset": [
+          "$from",
+          0,
+          {
+           "by_player": [
+            "me",
+            [
+             1,
+             -1
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "diagonal",
+    "label": "Step diagonally ahead (may capture)",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "set": [
+        {
+         "offset": [
+          "$from",
+          -1,
+          {
+           "by_player": [
+            "me",
+            [
+             1,
+             -1
+            ]
+           ]
+          }
+         ]
+        },
+        {
+         "offset": [
+          "$from",
+          1,
+          {
+           "by_player": [
+            "me",
+            [
+             1,
+             -1
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "not": [
+        {
+         "friendly": [
+          "$to"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 200
+  },
+  "meta": {
+   "description": "Dan Troyka's Breakthrough on a 6x6 board: two rows of pawns race to the far edge, capturing diagonally.",
+   "family": [
+    "race",
+    "capture",
+    "square-grid",
+    "classic"
+   ],
+   "id": "ref-breakthrough-6",
+   "name": "Breakthrough 6x6",
+   "players": 2,
+   "rules_text": "Each player starts with 12 pawns filling their two nearest rows. South moves first. On your turn move one pawn one step forward: straight ahead onto an empty square, or diagonally ahead onto an empty square or onto an enemy pawn, which is captured and removed. Pawns never move sideways or backwards, and a straight move cannot capture. You win at once when one of your pawns reaches the far row. You also win if your opponent has no pawns left or cannot move."
+  },
+  "objectives": [
+   {
+    "id": "breakthrough",
+    "kind": "reach",
+    "piece": "pawn",
+    "regions": [
+     "north_edge",
+     "south_edge"
+    ],
+    "result": "win"
+   },
+   {
+    "id": "wiped_out",
+    "kind": "eliminate",
+    "result": "lose"
+   }
+  ],
+  "pieces": {
+   "pawn": {
+    "glyphs": [
+     "S",
+     "n"
+    ],
+    "label": "Pawn"
+   }
+  },
+  "players": {
+   "colors": [
+    "#d9b26a",
+    "#5b7f95"
+   ],
+   "names": [
+    "South",
+    "North"
+   ],
+   "zones": {
+    "captured": {
+     "display": {
+      "kind": "number",
+      "label": "Captured"
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "south_home"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "gt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "north_home"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        5
+       ]
+      }
+     ]
+    },
+    "id": "north_edge"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "south_edge"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "pawn"
+         }
+        }
+       ],
+       "in": "@south_home",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "south_pawns"
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "pawn"
+         }
+        }
+       ],
+       "in": "@north_home",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "north_pawns"
+   }
+  ],
+  "topology": {
+   "adjacency": 8,
+   "height": 6,
+   "kind": "square",
+   "width": 6
+  },
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "advance",
+      "diagonal"
+     ],
+     "id": "move",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "0a711451ab0577e4db5f6cda26cabaab712fd46e7051e4d143c68e47a0de93d9",
+ "rules_text": "Each player starts with 12 pawns filling their two nearest rows. South moves first. On your turn move one pawn one step forward: straight ahead onto an empty square, or diagonally ahead onto an empty square or onto an enemy pawn, which is captured and removed. Pawns never move sideways or backwards, and a straight move cannot capture. You win at once when one of your pawns reaches the far row. You also win if your opponent has no pawns left or cannot move.",
+ "provenance": {
+  "strategy": "reference",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": null,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    48,
+    32
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": 0.09999999999999998,
+   "lo": 0.49045465005160405,
+   "hi": 0.7003817240412906,
+   "score": 0.6
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.925,
+    "b": "random",
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.1,
+    "b": "greedy",
+    "hi": 0.2305177522752229,
+    "lo": 0.03957952868260636,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.7577702083276672,
+    "lo": 0.4703243913730111,
+    "n": 40,
+    "score_vs_ref": 0.625
+   },
+   {
+    "budget": 64,
+    "hi": 0.9861793326138516,
+    "lo": 0.8349612263085903,
+    "n": 40,
+    "score_vs_ref": 0.95
+   },
+   {
+    "budget": 160,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   }
+  ],
+  "length_hist": [
+   [
+    12,
+    6
+   ],
+   [
+    15,
+    6
+   ],
+   [
+    18,
+    4
+   ],
+   [
+    21,
+    6
+   ],
+   [
+    24,
+    2
+   ],
+   [
+    27,
+    8
+   ],
+   [
+    33,
+    4
+   ],
+   [
+    36,
+    2
+   ],
+   [
+    42,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 23,
+   "mean": 16.372093023255815
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.221928094887363,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.60 (95% interval 0.49–0.70) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 100% of 40 games against 8 playouts (95% interval 91%–100%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.70 against 64 playouts over 40 games (95% interval 0.55–0.82); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 0.93 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.10 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "33% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.73."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 16.4 legal actions (maximum 23); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 23.6 plies on average (range 13–43)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "19 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 31.2 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 1.00 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "16190269652762675832",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "diagonal:c2,b3",
+    "advance:b5,b4",
+    "advance:a2,a3",
+    "diagonal:d5,c4",
+    "advance:a1,a2",
+    "diagonal:e5,f4",
+    "diagonal:a3,b4",
+    "diagonal:c6,b5",
+    "diagonal:e2,d3",
+    "diagonal:c4,b3",
+    "diagonal:b4,c5",
+    "diagonal:b3,c2",
+    "diagonal:c5,d6"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 11
+     },
+     {
+      "result": "loss",
+      "score": 9
+     }
+    ],
+    "reason": "breakthrough",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "16190269652762675832",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "diagonal:c2,b3",
+    "advance:b5,b4",
+    "advance:a2,a3",
+    "diagonal:d5,c4",
+    "advance:a1,a2",
+    "diagonal:e5,f4",
+    "diagonal:a3,b4",
+    "diagonal:c6,b5",
+    "diagonal:e2,d3",
+    "diagonal:c4,b3",
+    "diagonal:b4,c5",
+    "diagonal:b3,c2",
+    "diagonal:c5,d6"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 11
+     },
+     {
+      "result": "loss",
+      "score": 9
+     }
+    ],
+    "reason": "breakthrough",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "15456726002764530031",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "diagonal:e2,f3",
+    "advance:f5,f4",
+    "advance:b2,b3",
+    "advance:d5,d4",
+    "diagonal:b3,c4",
+    "diagonal:d4,c3",
+    "diagonal:c2,d3",
+    "diagonal:e6,f5",
+    "diagonal:a1,b2",
+    "diagonal:f4,e3",
+    "advance:f3,f4",
+    "diagonal:c3,b2",
+    "diagonal:f4,e5",
+    "diagonal:b2,a1"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 11
+     },
+     {
+      "result": "win",
+      "score": 11
+     }
+    ],
+    "reason": "breakthrough",
+    "terminal": true,
+    "winner": 1
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [
+   "g_0c8759d20e",
+   "g_3ffdcbc745",
+   "g_42414c54d3",
+   "g_a18628e5a3",
+   "g_afb0115260",
+   "g_d2a43347c8"
+  ],
+  "diff_from_parent": []
+ }
+}

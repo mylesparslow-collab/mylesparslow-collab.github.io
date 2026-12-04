@@ -1,0 +1,1180 @@
+{
+ "card": {
+  "id": "g_d81968481f",
+  "name": "Cirrus Mark",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "graph"
+  ],
+  "players": 2,
+  "summary": "Played on a map of 12 sites joined by roads; a player wins as soon as they have at least 15 coin.",
+  "generation": 4,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 115.1,
+  "metrics": {
+   "balance": {
+    "value": 0.44999999999999996,
+    "lo": 0.29466414681693265,
+    "hi": 0.655735795672147,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.6410714285714285,
+    "lo": 0.42266692498962066,
+    "hi": 0.8482556509479402,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 0.49411578864228733,
+    "n": 22
+   },
+   "novelty": {
+    "value": 0.38529233221482756,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.4221152519756773
+   },
+   "replayability": {
+    "value": 0.27927718701721627,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.30586536052072255
+   }
+  },
+  "thumb_seed": 159,
+  "thumb_ply": 46
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "step",
+    "label": "Step to an adjacent empty cell",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "let": {
+       "do": [
+        {
+         "transform": {
+          "at": "$b",
+          "owner": "me"
+         }
+        },
+        {
+         "transform": {
+          "at": "$a",
+          "owner": "$o"
+         }
+        }
+       ],
+       "value": {
+        "owner": [
+         "$b"
+        ]
+       },
+       "var": "$o"
+      }
+     }
+    ],
+    "id": "swap",
+    "label": "Trade places with an adjacent enemy walker",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "a",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$a"
+       ]
+      },
+      "name": "b",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$b"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "cost": {
+     "coin": "#persuade_cost"
+    },
+    "effects": [
+     {
+      "transform": {
+       "at": "$to",
+       "owner": "me"
+      }
+     }
+    ],
+    "id": "persuade",
+    "label": "Pay to turn an adjacent enemy piece",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Synthesised movement game from primitive fragments: topo_graph_lattice12, piece_walker, setup_rows_walker, act_step, act_swap, act_persuade, trig_piece_income, cap_pieces, obj_coin_goal.",
+   "family": [
+    "movement",
+    "graph"
+   ],
+   "id": "g_d81968481f",
+   "name": "Cirrus Mark",
+   "players": 2,
+   "rules_text": "The board is a lattice of twelve junctions in three rows of four. Each player starts with walkers filling the cells nearest their own side. Your turn has 2 steps in order: a main action, then an optional economy action. On your turn, move one of your walkers to an adjacent empty cell. Instead of stepping you may trade places between one of your walkers and an adjacent enemy walker. Once per turn you may pay 3 coin to convert an enemy piece next to one of yours so it becomes yours. At the start of your turn you collect 1 coin for every 3 pieces you have on the board. The first player to hold 15 coin wins. If nobody has won when the turn limit is reached, the player with more pieces on the board wins (score: pieces on the board)."
+  },
+  "objectives": [
+   {
+    "id": "coin_goal",
+    "kind": "resource_threshold",
+    "resource": "coin",
+    "result": "win",
+    "threshold": "#coin_goal"
+   }
+  ],
+  "params": {
+   "coin_goal": 15,
+   "persuade_cost": 3
+  },
+  "pieces": {
+   "walker": {
+    "glyphs": [
+     "W",
+     "w"
+    ],
+    "label": "Walker"
+   }
+  },
+  "players": {
+   "colors": [
+    "#d8d2c4",
+    "#2d3142"
+   ],
+   "names": [
+    "Salt",
+    "Ink"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 4,
+     "max": 999
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n10"
+      },
+      {
+       "cell": "n11"
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n2"
+      },
+      {
+       "cell": "n3"
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n8"
+      },
+      {
+       "cell": "n9"
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n0"
+      },
+      {
+       "cell": "n1"
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "set": [
+      {
+       "cell": "n10"
+      },
+      {
+       "cell": "n11"
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "directed": false,
+   "edges": [
+    [
+     "n0",
+     "n1"
+    ],
+    [
+     "n0",
+     "n4"
+    ],
+    [
+     "n1",
+     "n2"
+    ],
+    [
+     "n1",
+     "n5"
+    ],
+    [
+     "n2",
+     "n3"
+    ],
+    [
+     "n2",
+     "n6"
+    ],
+    [
+     "n3",
+     "n7"
+    ],
+    [
+     "n4",
+     "n5"
+    ],
+    [
+     "n4",
+     "n8"
+    ],
+    [
+     "n5",
+     "n6"
+    ],
+    [
+     "n5",
+     "n9"
+    ],
+    [
+     "n6",
+     "n7"
+    ],
+    [
+     "n6",
+     "n10"
+    ],
+    [
+     "n7",
+     "n11"
+    ],
+    [
+     "n8",
+     "n9"
+    ],
+    [
+     "n9",
+     "n10"
+    ],
+    [
+     "n10",
+     "n11"
+    ]
+   ],
+   "kind": "graph",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "N0",
+     "x": 7.5,
+     "y": 4.0
+    },
+    {
+     "id": "n1",
+     "label": "N1",
+     "x": 7.03,
+     "y": 5.75
+    },
+    {
+     "id": "n2",
+     "label": "N2",
+     "x": 5.75,
+     "y": 7.03
+    },
+    {
+     "id": "n3",
+     "label": "N3",
+     "x": 4.0,
+     "y": 7.5
+    },
+    {
+     "id": "n4",
+     "label": "N4",
+     "x": 2.25,
+     "y": 7.03
+    },
+    {
+     "id": "n5",
+     "label": "N5",
+     "x": 0.97,
+     "y": 5.75
+    },
+    {
+     "id": "n6",
+     "label": "N6",
+     "x": 0.5,
+     "y": 4.0
+    },
+    {
+     "id": "n7",
+     "label": "N7",
+     "x": 0.97,
+     "y": 2.25
+    },
+    {
+     "id": "n8",
+     "label": "N8",
+     "x": 2.25,
+     "y": 0.97
+    },
+    {
+     "id": "n9",
+     "label": "N9",
+     "x": 4.0,
+     "y": 0.5
+    },
+    {
+     "id": "n10",
+     "label": "N10",
+     "x": 5.75,
+     "y": 0.97
+    },
+    {
+     "id": "n11",
+     "label": "N11",
+     "x": 7.03,
+     "y": 2.25
+    }
+   ]
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": 1
+      }
+     }
+    ],
+    "id": "stipend",
+    "on": "turn_start"
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "div": [
+         {
+          "count": [
+           {
+            "pieces": [
+             "me"
+            ]
+           }
+          ]
+         },
+         3
+        ]
+       }
+      }
+     }
+    ],
+    "id": "piece_income",
+    "on": "turn_start",
+    "when": {
+     "gt": [
+      "turn",
+      0
+     ]
+    }
+   }
+  ],
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "step",
+      "swap"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "persuade"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "5841fdb325f0f207fe14224ad52272099023482643aa98a86fa2895a33ed551f",
+ "rules_text": "Cirrus Mark is a game for two players. The board is a map of 12 sites joined by roads. N0 is joined to N1 and N4. N1 is joined to N0, N2, and N5. N2 is joined to N1, N3, and N6. N3 is joined to N2 and N7. N4 is joined to N0, N5, and N8. N5 is joined to N1, N4, N6, and N9. N6 is joined to N2, N5, N7, and N10. N7 is joined to N3, N6, and N11. N8 is joined to N4 and N9. N9 is joined to N5, N8, and N10. N10 is joined to N6, N9, and N11. N11 is joined to N7 and N10.\nThe players are Salt and Ink, in turn order. Salt moves first. The game uses one kind of piece, the walker. Each player starts with 2 walkers. Salt's walkers start among N0 and N1. Ink's walkers start among N10 and N11. Each player starts with 4 coin.\nA turn has two steps, played in order. First, in the main step, take one action (Step or Swap). Last, in the economy step, take one action (Persuade) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nStep (step to an adjacent empty site): Choose a starting site: one of your walkers. Choose a destination: one of the sites next to the starting site, provided it is empty. Then move the piece on the starting site to the destination, destroying any piece already there.\nSwap (trade places with an adjacent enemy walker): Choose a a: one of your walkers. Choose a b: one of the sites next to the chosen a, provided it holds an enemy piece. Then give the piece on the chosen b to you, then give the piece on the chosen a to (the owner of the piece on the chosen b).\nPersuade (pay to turn an adjacent enemy piece): Choose a starting site: one of your pieces. Choose a destination: one of the sites next to the starting site, provided it holds an enemy piece. It costs 3 coin. Then give the piece on the destination to you.\n\nAutomatic effects:\nStipend: At the start of your turn, gain 1 coin.\nPiece income: At the start of your turn, if the number of turns completed so far is more than 0, gain coin equal to the number of your pieces divided by 3, rounded down.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCoin goal: a player wins as soon as they have at least 15 coin.\nIf the game is still going when turn 100 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 216247935,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    58,
+    14
+   ],
+   "draws": 8,
+   "n": 80,
+   "diff": 0.275,
+   "lo": 0.6721321021639265,
+   "hi": 0.8526679265915337,
+   "score": 0.775
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.4625,
+    "b": "greedy",
+    "hi": 0.6134102625258105,
+    "lo": 0.318161357563986,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.778654711268237,
+    "lo": 0.495058808372577,
+    "n": 40,
+    "score_vs_ref": 0.65
+   },
+   {
+    "budget": 64,
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40,
+    "score_vs_ref": 0.875
+   },
+   {
+    "budget": 160,
+    "hi": 0.9741639742254118,
+    "lo": 0.8013576647568947,
+    "n": 40,
+    "score_vs_ref": 0.925
+   }
+  ],
+  "length_hist": [
+   [
+    10,
+    6
+   ],
+   [
+    40,
+    2
+   ],
+   [
+    50,
+    2
+   ],
+   [
+    80,
+    2
+   ],
+   [
+    90,
+    2
+   ],
+   [
+    100,
+    8
+   ],
+   [
+    120,
+    2
+   ],
+   [
+    140,
+    2
+   ],
+   [
+    150,
+    4
+   ],
+   [
+    160,
+    2
+   ],
+   [
+    200,
+    8
+   ]
+  ],
+  "branching": {
+   "max": 9,
+   "mean": 3.0907906168549086
+  },
+  "termination_rate": 0.8,
+  "draw_rate": 0.2,
+  "cycle_rate": 0.0,
+  "opening_entropy": 1.3527241956246545,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.78 (95% interval 0.67–0.85) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 92% of 40 games against 8 playouts (95% interval 80%–97%)."
+   },
+   {
+    "kind": "warning",
+    "text": "At the top of the skill ladder, 160 playouts score 0.54 against 64 playouts over 40 games (95% interval 0.39–0.68); extra search no longer clearly helps at this level."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.46 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "55% of 22 sampled positions have one clearly best move; mean value spread between best and worst move is 0.25."
+   },
+   {
+    "kind": "warning",
+    "text": "Mean branching is 3.1 legal actions (maximum 9); 32% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 115.1 plies on average (range 15–200)."
+   },
+   {
+    "kind": "ok",
+    "text": "20% of strong self-play games are draws; 80% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "3 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 43.4 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.97 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "4413798102171557583",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:n0,n4",
+    "pass",
+    "step:n11,n7",
+    "pass",
+    "step:n4,n8",
+    "pass",
+    "step:n7,n11",
+    "pass",
+    "step:n8,n9",
+    "persuade:n9,n10",
+    "swap:n11,n10",
+    "persuade:n10,n11",
+    "step:n1,n0",
+    "persuade:n9,n10",
+    "swap:n11,n10",
+    "persuade:n10,n11",
+    "swap:n9,n10",
+    "persuade:n10,n9",
+    "swap:n11,n10",
+    "persuade:n10,n9",
+    "step:n0,n1",
+    "pass",
+    "step:n10,n6",
+    "pass",
+    "step:n11,n7",
+    "pass",
+    "swap:n6,n7",
+    "pass",
+    "step:n1,n0",
+    "persuade:n6,n7",
+    "step:n9,n10",
+    "persuade:n10,n6",
+    "step:n0,n4",
+    "pass",
+    "step:n6,n2",
+    "pass",
+    "step:n7,n6",
+    "pass",
+    "swap:n10,n6",
+    "pass",
+    "step:n4,n5",
+    "persuade:n5,n6",
+    "swap:n2,n6",
+    "persuade:n6,n10",
+    "swap:n2,n6",
+    "pass",
+    "swap:n10,n6",
+    "pass",
+    "step:n10,n9",
+    "pass",
+    "step:n6,n7",
+    "pass",
+    "step:n5,n6",
+    "persuade:n6,n7",
+    "step:n2,n3",
+    "persuade:n3,n7",
+    "step:n9,n10",
+    "pass",
+    "swap:n7,n6",
+    "pass",
+    "swap:n7,n6",
+    "pass",
+    "swap:n7,n6",
+    "pass",
+    "step:n10,n11",
+    "persuade:n7,n3",
+    "swap:n6,n7",
+    "persuade:n7,n11",
+    "step:n3,n2",
+    "pass",
+    "swap:n7,n6",
+    "pass",
+    "swap:n7,n6",
+    "pass",
+    "step:n7,n3",
+    "pass",
+    "step:n6,n7",
+    "persuade:n2,n3",
+    "swap:n11,n7",
+    "persuade:n7,n3",
+    "swap:n2,n3",
+    "pass",
+    "step:n2,n1",
+    "pass",
+    "step:n3,n2",
+    "pass",
+    "swap:n1,n2",
+    "pass",
+    "swap:n1,n2",
+    "persuade:n11,n7",
+    "step:n1,n0",
+    "pass",
+    "step:n2,n3",
+    "pass",
+    "step:n0,n4",
+    "pass",
+    "step:n11,n10",
+    "pass",
+    "step:n4,n5",
+    "pass",
+    "step:n10,n6",
+    "persuade:n6,n5",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 4
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "no_moves",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "4413798102171557583",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:n0,n4",
+    "pass",
+    "step:n11,n7",
+    "pass",
+    "step:n4,n8",
+    "pass",
+    "step:n7,n11",
+    "pass",
+    "step:n8,n9",
+    "persuade:n9,n10",
+    "swap:n11,n10",
+    "persuade:n10,n11",
+    "step:n1,n0",
+    "persuade:n9,n10",
+    "swap:n11,n10",
+    "persuade:n10,n11",
+    "swap:n9,n10",
+    "persuade:n10,n9",
+    "swap:n11,n10",
+    "persuade:n10,n9",
+    "step:n0,n1",
+    "pass",
+    "step:n10,n6",
+    "pass",
+    "step:n11,n7",
+    "pass",
+    "swap:n6,n7",
+    "pass",
+    "step:n1,n0",
+    "persuade:n6,n7",
+    "step:n9,n10",
+    "persuade:n10,n6",
+    "step:n0,n4",
+    "pass",
+    "step:n6,n2",
+    "pass",
+    "step:n7,n6",
+    "pass",
+    "swap:n10,n6",
+    "pass",
+    "step:n4,n5",
+    "persuade:n5,n6",
+    "swap:n2,n6",
+    "persuade:n6,n10",
+    "swap:n2,n6",
+    "pass",
+    "swap:n10,n6",
+    "pass",
+    "step:n10,n9",
+    "pass",
+    "step:n6,n7",
+    "pass",
+    "step:n5,n6",
+    "persuade:n6,n7",
+    "step:n2,n3",
+    "persuade:n3,n7",
+    "step:n9,n10",
+    "pass",
+    "swap:n7,n6",
+    "pass",
+    "swap:n7,n6",
+    "pass",
+    "swap:n7,n6",
+    "pass",
+    "step:n10,n11",
+    "persuade:n7,n3",
+    "swap:n6,n7",
+    "persuade:n7,n11",
+    "step:n3,n2",
+    "pass",
+    "swap:n7,n6",
+    "pass",
+    "swap:n7,n6",
+    "pass",
+    "step:n7,n3",
+    "pass",
+    "step:n6,n7",
+    "persuade:n2,n3",
+    "swap:n11,n7",
+    "persuade:n7,n3",
+    "swap:n2,n3",
+    "pass",
+    "step:n2,n1",
+    "pass",
+    "step:n3,n2",
+    "pass",
+    "swap:n1,n2",
+    "pass",
+    "swap:n1,n2",
+    "persuade:n11,n7",
+    "step:n1,n0",
+    "pass",
+    "step:n2,n3",
+    "pass",
+    "step:n0,n4",
+    "pass",
+    "step:n11,n10",
+    "pass",
+    "step:n4,n5",
+    "pass",
+    "step:n10,n6",
+    "persuade:n6,n5",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 4
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "no_moves",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "2875813366564018494",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "step:n0,n4",
+    "pass",
+    "step:n11,n7",
+    "pass",
+    "step:n4,n8",
+    "pass",
+    "step:n10,n11",
+    "pass",
+    "step:n1,n5",
+    "pass",
+    "step:n7,n6",
+    "persuade:n6,n5",
+    "step:n8,n4",
+    "persuade:n4,n5",
+    "step:n11,n7",
+    "persuade:n6,n5",
+    "swap:n4,n5",
+    "persuade:n5,n6",
+    "step:n4,n8",
+    "persuade:n7,n6",
+    "swap:n5,n6",
+    "persuade:n6,n5",
+    "step:n7,n3",
+    "pass",
+    "step:n6,n2",
+    "pass",
+    "step:n8,n4",
+    "pass",
+    "step:n2,n1",
+    "persuade:n5,n4",
+    "step:n3,n2",
+    "persuade:n2,n1",
+    "step:n5,n9",
+    "pass",
+    "step:n2,n3",
+    "pass",
+    "step:n4,n0",
+    "pass",
+    "step:n3,n7",
+    "pass",
+    "swap:n0,n1",
+    "persuade:n1,n0",
+    "step:n7,n11",
+    "pass",
+    "step:n1,n5",
+    "pass",
+    "step:n11,n10",
+    "persuade:n10,n9",
+    "step:n0,n1",
+    "persuade:n5,n9",
+    "step:n10,n6",
+    "pass",
+    "step:n1,n2",
+    "pass",
+    "step:n6,n7",
+    "pass",
+    "step:n5,n6",
+    "persuade:n6,n7",
+    "pass"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 4
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "no_moves",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

@@ -1,0 +1,900 @@
+{
+ "card": {
+  "id": "g_792df635e2",
+  "name": "Hoar Wake",
+  "status": "CURATED",
+  "origin": "generated",
+  "families": [
+   "placement",
+   "square-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a 6 by 5 grid of squares; the game ends and the highest score wins (tied leaders draw) as soon as every player is such that the number of stones in that player's reserve pile is 0.",
+  "generation": 15,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 33.45,
+  "metrics": {
+   "balance": {
+    "value": 0.7250000000000001,
+    "lo": 0.5314158612889832,
+    "hi": 0.9437841099555566,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.7559523809523809,
+    "lo": 0.4826617487130827,
+    "hi": 0.9318466385365745,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 1.0,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.42337962962962966,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5053316523527355
+   },
+   "replayability": {
+    "value": 0.5696142482792568,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 436,
+  "thumb_ply": 13
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "place": {
+       "at": "$at",
+       "from_zone": "reserve",
+       "piece": "stone"
+      }
+     }
+    ],
+    "id": "place_reserve",
+    "label": "Place a stone from your reserve",
+    "params": [
+     {
+      "name": "at",
+      "type": "cell",
+      "where": {
+       "empty": [
+        "$at"
+       ]
+      }
+     }
+    ],
+    "when": {
+     "gt": [
+      {
+       "zone": [
+        "me",
+        "reserve",
+        "stone"
+       ]
+      },
+      0
+     ]
+    }
+   },
+   {
+    "cost": {
+     "coin": "#persuade_cost"
+    },
+    "effects": [
+     {
+      "transform": {
+       "at": "$to",
+       "owner": "me"
+      }
+     }
+    ],
+    "id": "persuade",
+    "label": "Pay to turn an adjacent enemy piece",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "enemy": [
+        "$to"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": "#work_gain"
+      }
+     }
+    ],
+    "id": "work",
+    "label": "Work for coin",
+    "params": []
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "highest_score",
+   "max_turns": 36
+  },
+  "meta": {
+   "description": "Synthesised placement game from primitive fragments: topo_square_6x5_a8, piece_stone, act_place_reserve, act_persuade, act_work, trig_piece_income, trig_surround, cap_coin, obj_coin_goal, obj_board_full.",
+   "family": [
+    "placement",
+    "square-grid"
+   ],
+   "id": "g_792df635e2",
+   "name": "Hoar Wake",
+   "players": 2,
+   "rules_text": "The board is a 6 by 5 grid of squares; cells touch orthogonally and diagonally. Your turn has 2 steps in order: a main action, then an optional economy action. Each player has a reserve of 10 stones. On your turn, place a stone from your reserve on any empty cell. When both reserves are empty the game ends and the higher score wins. Once per turn you may pay 2 coin to convert an enemy piece next to one of yours so it becomes yours. Once per turn you may work to gain 2 coin. At the start of your turn you collect 1 coin for every 3 pieces you have on the board. After each action, every enemy piece with at least 3 of your pieces around it is removed. The first player to hold 25 coin wins. If the board fills up with no winner, the game is drawn. If nobody has won when the turn limit is reached, the player with more coin wins (score: coin)."
+  },
+  "objectives": [
+   {
+    "id": "reserves_spent",
+    "kind": "condition",
+    "result": "highest_score",
+    "scope": "game",
+    "when": {
+     "all_players": [
+      "$q",
+      {
+       "eq": [
+        {
+         "zone": [
+          "$q",
+          "reserve",
+          "stone"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "coin_goal",
+    "kind": "resource_threshold",
+    "resource": "coin",
+    "result": "win",
+    "threshold": "#coin_goal"
+   },
+   {
+    "id": "board_full",
+    "kind": "condition",
+    "result": "draw",
+    "scope": "game",
+    "when": {
+     "eq": [
+      {
+       "count": [
+        "$c",
+        "cells",
+        {
+         "empty": [
+          "$c"
+         ]
+        }
+       ]
+      },
+      0
+     ]
+    }
+   }
+  ],
+  "params": {
+   "coin_goal": 25,
+   "persuade_cost": 2,
+   "surround_at": 3,
+   "work_gain": 2
+  },
+  "pieces": {
+   "stone": {
+    "glyphs": [
+     "X",
+     "o"
+    ],
+    "label": "Stone"
+   }
+  },
+  "players": {
+   "colors": [
+    "#c8442c",
+    "#2f6f8f"
+   ],
+   "names": [
+    "Red",
+    "Blue"
+   ],
+   "resources": {
+    "coin": {
+     "display": {
+      "kind": "number",
+      "label": "Coin"
+     },
+     "initial": 5,
+     "max": 999
+    }
+   },
+   "zones": {
+    "reserve": {
+     "initial": {
+      "stone": 10
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        5
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "score": {
+   "count": [
+    {
+     "pieces": [
+      "$p"
+     ]
+    }
+   ]
+  },
+  "topology": {
+   "adjacency": 8,
+   "height": 5,
+   "kind": "square",
+   "width": 6
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": 1
+      }
+     }
+    ],
+    "id": "stipend",
+    "on": "turn_start"
+   },
+   {
+    "effects": [
+     {
+      "add_res": {
+       "res": "coin",
+       "value": {
+        "div": [
+         {
+          "count": [
+           {
+            "pieces": [
+             "me"
+            ]
+           }
+          ]
+         },
+         3
+        ]
+       }
+      }
+     }
+    ],
+    "id": "piece_income",
+    "on": "turn_start",
+    "when": {
+     "gt": [
+      "turn",
+      0
+     ]
+    }
+   },
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "remove": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#surround_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "surround",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "pass",
+   "phases": [
+    {
+     "actions": [
+      "place_reserve"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    },
+    {
+     "actions": [
+      "persuade",
+      "work"
+     ],
+     "allow_pass": true,
+     "id": "economy",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "aed8e5aea30f384c546b9448f23700b949671b56f71a12904f5b9c236f98350b",
+ "rules_text": "Hoar Wake is a game for two players. The board is a 6 by 5 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their eight surrounding squares, diagonals included.\nThe players are Red and Blue, in turn order. Red moves first. The game uses one kind of piece, the stone. Each player starts with 5 coin. Each player starts with 10 stones in their reserve pile.\nA turn has two steps, played in order. First, in the main step, take one action (Place reserve). Last, in the economy step, take one action (Persuade or Work) or pass. After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, that step is skipped.\n\nThe actions available:\nPlace reserve (place a stone from your reserve): Choose a cell, provided it is empty. You may only do this when the number of stones in your reserve pile is more than 0. Then place a stone on the chosen cell, taking it from your reserve pile.\nPersuade (pay to turn an adjacent enemy piece): Choose a starting cell: one of your pieces. Choose a destination: one of the cells next to the starting cell, provided it holds an enemy piece. It costs 2 coin. Then give the piece on the destination to you.\nWork (work for coin): Gain 2 coin.\n\nAutomatic effects:\nStipend: At the start of your turn, gain 1 coin.\nPiece income: At the start of your turn, if the number of turns completed so far is more than 0, gain coin equal to the number of your pieces divided by 3, rounded down.\nSurround: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 3: remove the piece on that cell.\nEach player's score is the number of their pieces.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nReserves spent: the game ends and the highest score wins (tied leaders draw) as soon as every player is such that the number of stones in that player's reserve pile is 0.\nCoin goal: a player wins as soon as they have at least 25 coin.\nBoard full: the game is drawn as soon as the number of cells that are empty is 0.\nIf the game is still going when turn 36 is reached, the player with the highest score wins (tied leaders draw).",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 816721592,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    46,
+    24
+   ],
+   "draws": 10,
+   "n": 80,
+   "diff": 0.13749999999999996,
+   "lo": 0.5281079450222217,
+   "hi": 0.7342920693555084,
+   "score": 0.6375
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 0.975,
+    "b": "random",
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.2375,
+    "b": "greedy",
+    "hi": 0.3885504855298032,
+    "lo": 0.13245085509877216,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.8485839782999139,
+    "lo": 0.5847957611313751,
+    "n": 40,
+    "score_vs_ref": 0.7375
+   },
+   {
+    "budget": 64,
+    "hi": 0.9293881228267964,
+    "lo": 0.709276756335103,
+    "n": 40,
+    "score_vs_ref": 0.85
+   },
+   {
+    "budget": 160,
+    "hi": 0.9955731684973186,
+    "lo": 0.8711863103652591,
+    "n": 40,
+    "score_vs_ref": 0.975
+   }
+  ],
+  "length_hist": [
+   [
+    26,
+    2
+   ],
+   [
+    28,
+    10
+   ],
+   [
+    30,
+    8
+   ],
+   [
+    32,
+    2
+   ],
+   [
+    38,
+    18
+   ]
+  ],
+  "branching": {
+   "max": 30,
+   "mean": 13.387144992526158
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.1,
+  "cycle_rate": 0.0,
+  "opening_entropy": 3.7219280948873625,
+  "findings": [
+   {
+    "kind": "warning",
+    "text": "First seat scores 0.64 (95% interval 0.53–0.73) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 98% of 40 games against 8 playouts (95% interval 87%–100%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.66 against 64 playouts over 40 games (95% interval 0.51–0.79); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.24 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "25% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.45."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 13.4 legal actions (maximum 30); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 33.5 plies on average (range 26–39)."
+   },
+   {
+    "kind": "ok",
+    "text": "10% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "15 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 6%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 41.3 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 0.97 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6089923949175752171",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:e4",
+    "work",
+    "place_reserve:d5",
+    "persuade:d5,e4",
+    "place_reserve:d2",
+    "work",
+    "place_reserve:f5",
+    "pass",
+    "place_reserve:a4",
+    "work",
+    "place_reserve:b3",
+    "persuade:b3,a4",
+    "place_reserve:f3",
+    "persuade:f3,e4",
+    "place_reserve:d3",
+    "persuade:d3,d2",
+    "place_reserve:d4",
+    "work",
+    "place_reserve:c2",
+    "persuade:d3,d4",
+    "place_reserve:b5",
+    "work",
+    "place_reserve:f1",
+    "pass",
+    "place_reserve:a3",
+    "work",
+    "place_reserve:b1",
+    "persuade:a4,a3",
+    "place_reserve:b4",
+    "work"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 3
+     },
+     {
+      "result": "loss",
+      "score": 11
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "6089923949175752171",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:e4",
+    "work",
+    "place_reserve:d5",
+    "persuade:d5,e4",
+    "place_reserve:d2",
+    "work",
+    "place_reserve:f5",
+    "pass",
+    "place_reserve:a4",
+    "work",
+    "place_reserve:b3",
+    "persuade:b3,a4",
+    "place_reserve:f3",
+    "persuade:f3,e4",
+    "place_reserve:d3",
+    "persuade:d3,d2",
+    "place_reserve:d4",
+    "work",
+    "place_reserve:c2",
+    "persuade:d3,d4",
+    "place_reserve:b5",
+    "work",
+    "place_reserve:f1",
+    "pass",
+    "place_reserve:a3",
+    "work",
+    "place_reserve:b1",
+    "persuade:a4,a3",
+    "place_reserve:b4",
+    "work"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 3
+     },
+     {
+      "result": "loss",
+      "score": 11
+     }
+    ],
+    "reason": "coin_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "1274185148507182752",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "place_reserve:d3",
+    "pass",
+    "place_reserve:b1",
+    "pass",
+    "place_reserve:c2",
+    "persuade:c2,b1",
+    "place_reserve:a4",
+    "work",
+    "place_reserve:c3",
+    "work",
+    "place_reserve:c1",
+    "persuade:c1,c2",
+    "place_reserve:c5",
+    "work",
+    "place_reserve:b5",
+    "persuade:c1,b1",
+    "place_reserve:a3",
+    "persuade:c5,b5",
+    "place_reserve:a1",
+    "persuade:a4,a3",
+    "place_reserve:e1",
+    "persuade:b5,a4",
+    "place_reserve:c4",
+    "persuade:a3,a4",
+    "place_reserve:a5",
+    "persuade:b5,a4",
+    "place_reserve:a2",
+    "persuade:a3,a4",
+    "place_reserve:f3",
+    "persuade:a5,a4",
+    "place_reserve:f1",
+    "persuade:f1,e1",
+    "place_reserve:f2",
+    "persuade:f2,e1",
+    "place_reserve:b3",
+    "persuade:b3,c3",
+    "place_reserve:e2",
+    "persuade:d3,c3",
+    "place_reserve:b2"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 10
+     },
+     {
+      "result": "loss",
+      "score": 7
+     }
+    ],
+    "reason": "reserves_spent",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [],
+  "diff_from_parent": []
+ }
+}

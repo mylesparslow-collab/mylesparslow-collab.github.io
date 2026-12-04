@@ -1,0 +1,924 @@
+{
+ "card": {
+  "id": "g_94a06bda97",
+  "name": "Saleorthorn",
+  "status": "EVALUATED",
+  "origin": "generated",
+  "families": [
+   "movement",
+   "square-grid"
+  ],
+  "players": 2,
+  "summary": "Played on a 6 by 5 grid of squares; a player wins as soon as the number of walkers in their captured pile is at least 4.",
+  "generation": 10,
+  "experiment_id": "exp_e2186506",
+  "parents": [],
+  "avg_length": 17.55,
+  "metrics": {
+   "balance": {
+    "value": 0.85,
+    "lo": 0.6451312357920356,
+    "hi": 1.0,
+    "n": 80
+   },
+   "depth": {
+    "value": 0.8809523809523809,
+    "lo": 0.644617663498753,
+    "hi": 0.9830130264924375,
+    "n": 160
+   },
+   "decision_density": {
+    "value": 1.0,
+    "n": 24
+   },
+   "novelty": {
+    "value": 0.24196303640562097,
+    "n": 271
+   },
+   "elegance": {
+    "value": 0.5858998988096671
+   },
+   "replayability": {
+    "value": 0.6872589051745355,
+    "n": 40
+   },
+   "learnability_agent": {
+    "value": 0.0
+   }
+  },
+  "thumb_seed": 243,
+  "thumb_ply": 7
+ },
+ "spec": {
+  "actions": [
+   {
+    "effects": [
+     {
+      "move": {
+       "capture_to": "captured",
+       "from": "$from",
+       "to": "$to"
+      }
+     }
+    ],
+    "id": "strike_forward",
+    "label": "Step forward, capturing an enemy there",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "in": {
+       "neighbors": [
+        "$from"
+       ]
+      },
+      "name": "to",
+      "type": "cell",
+      "where": {
+       "and": [
+        {
+         "not": [
+          {
+           "friendly": [
+            "$to"
+           ]
+          }
+         ]
+        },
+        {
+         "eq": [
+          {
+           "sub": [
+            {
+             "y": [
+              "$to"
+             ]
+            },
+            {
+             "y": [
+              "$from"
+             ]
+            }
+           ]
+          },
+          {
+           "by_player": [
+            "me",
+            [
+             1,
+             -1
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "effects": [
+     {
+      "move": {
+       "from": "$from",
+       "to": {
+        "offset": [
+         "$from",
+         {
+          "mul": [
+           2,
+           "$dx"
+          ]
+         },
+         {
+          "mul": [
+           2,
+           "$dy"
+          ]
+         }
+        ]
+       }
+      }
+     },
+     {
+      "capture": {
+       "at": {
+        "offset": [
+         "$from",
+         "$dx",
+         "$dy"
+        ]
+       }
+      }
+     }
+    ],
+    "id": "leap",
+    "label": "Jump over an adjacent enemy walker",
+    "params": [
+     {
+      "in": {
+       "pieces": [
+        "me",
+        "walker"
+       ]
+      },
+      "name": "from",
+      "type": "cell"
+     },
+     {
+      "name": "dx",
+      "range": [
+       -1,
+       1
+      ],
+      "type": "int"
+     },
+     {
+      "name": "dy",
+      "range": [
+       -1,
+       1
+      ],
+      "type": "int",
+      "where": {
+       "and": [
+        {
+         "adjacent": [
+          "$from",
+          {
+           "offset": [
+            "$from",
+            "$dx",
+            "$dy"
+           ]
+          }
+         ]
+        },
+        {
+         "enemy": [
+          {
+           "offset": [
+            "$from",
+            "$dx",
+            "$dy"
+           ]
+          }
+         ]
+        },
+        {
+         "empty": [
+          {
+           "offset": [
+            "$from",
+            {
+             "mul": [
+              2,
+              "$dx"
+             ]
+            },
+            {
+             "mul": [
+              2,
+              "$dy"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "agdl": "0.1",
+  "limits": {
+   "at_cap": "draw",
+   "max_turns": 100
+  },
+  "meta": {
+   "description": "Synthesised movement game from primitive fragments: topo_square_6x5_a8, piece_walker, setup_rows_walker, act_strike_forward, act_leap, trig_surround, cap_draw, obj_capture_goal.",
+   "family": [
+    "movement",
+    "square-grid"
+   ],
+   "id": "g_94a06bda97",
+   "name": "Saleorthorn",
+   "players": 2,
+   "rules_text": "The board is a 6 by 5 grid of squares; cells touch orthogonally and diagonally. Each player starts with walkers filling the cells nearest their own side. On your turn, move one of your walkers one step forward onto an empty cell or onto an enemy walker, which is captured. Instead of stepping you may jump one of your walkers in a straight line over an adjacent enemy walker onto the empty cell just beyond it; the jumped walker is captured. After each action, every enemy piece with at least 3 of your pieces around it is removed. The first player to capture 4 enemy walkers wins. If nobody has won when the turn limit is reached, the game is drawn."
+  },
+  "objectives": [
+   {
+    "id": "capture_goal",
+    "kind": "condition",
+    "result": "win",
+    "when": {
+     "ge": [
+      {
+       "zone": [
+        "$p",
+        "captured",
+        "walker"
+       ]
+      },
+      4
+     ]
+    }
+   }
+  ],
+  "params": {
+   "surround_at": 3
+  },
+  "pieces": {
+   "walker": {
+    "glyphs": [
+     "W",
+     "w"
+    ],
+    "label": "Walker"
+   }
+  },
+  "players": {
+   "colors": [
+    "#c9a227",
+    "#4f8a4b"
+   ],
+   "names": [
+    "Amber",
+    "Moss"
+   ],
+   "zones": {
+    "captured": {
+     "display": {
+      "kind": "number",
+      "label": "Captured"
+     }
+    }
+   }
+  },
+  "regions": [
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        4
+       ]
+      }
+     ]
+    },
+    "id": "edge_b"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "id": "edge_c"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "eq": [
+        {
+         "x": [
+          "$c"
+         ]
+        },
+        5
+       ]
+      }
+     ]
+    },
+    "id": "edge_d"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "lt": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        2
+       ]
+      }
+     ]
+    },
+    "id": "home_a"
+   },
+   {
+    "cells": {
+     "filter": [
+      "$c",
+      "cells",
+      {
+       "ge": [
+        {
+         "y": [
+          "$c"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "id": "home_b"
+   }
+  ],
+  "setup": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 0
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_a",
+       "var": "$c"
+      }
+     },
+     {
+      "for_each": {
+       "do": [
+        {
+         "place": {
+          "at": "$c",
+          "owner": {
+           "player": 1
+          },
+          "piece": "walker"
+         }
+        }
+       ],
+       "in": "@home_b",
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "rows_walker"
+   }
+  ],
+  "topology": {
+   "adjacency": 8,
+   "height": 5,
+   "kind": "square",
+   "width": 6
+  },
+  "triggers": [
+   {
+    "effects": [
+     {
+      "for_each": {
+       "do": [
+        {
+         "remove": {
+          "at": "$c"
+         }
+        }
+       ],
+       "in": {
+        "filter": [
+         "$e",
+         {
+          "pieces": [
+           "opponent"
+          ]
+         },
+         {
+          "ge": [
+           {
+            "count": [
+             "$n",
+             {
+              "neighbors": [
+               "$e"
+              ]
+             },
+             {
+              "friendly": [
+               "$n"
+              ]
+             }
+            ]
+           },
+           "#surround_at"
+          ]
+         }
+        ]
+       },
+       "var": "$c"
+      }
+     }
+    ],
+    "id": "surround",
+    "on": "after_action"
+   }
+  ],
+  "turn": {
+   "on_no_moves": "lose",
+   "phases": [
+    {
+     "actions": [
+      "strike_forward",
+      "leap"
+     ],
+     "allow_pass": false,
+     "id": "main",
+     "max_actions": 1
+    }
+   ]
+  }
+ },
+ "spec_hash": "7cfa576d1f3306e0a92e5beea6b5b834bb523fe0938dcf3d79ce3a122bc07951",
+ "rules_text": "Saleorthorn is a game for two players. The board is a 6 by 5 grid of squares. Columns are lettered from the left and rows are numbered from the bottom, so a1 is the bottom-left corner. Squares touch their eight surrounding squares, diagonals included.\nThe players are Amber and Moss, in turn order. Amber moves first. The game uses one kind of piece, the walker. Each player starts with 12 walkers. Amber's walkers fill the bottom two rows. Moss's walkers fill the top two rows. Each player has a captured pile, empty at the start.\nOn your turn you take one action (Strike forward or Leap). After the last step your turn ends and the next player begins. If you have no legal action in a step that does not allow passing, you lose.\n\nThe actions available:\nStrike forward (step forward, capturing an enemy there): Choose a starting cell: one of your walkers. Choose a destination: one of the cells next to the starting cell, provided it does not hold one of your pieces and is one row ahead of the starting cell. Then move the piece on the starting cell to the destination, capturing any piece already there (it goes to your captured pile).\nLeap (jump over an adjacent enemy walker): Choose a starting cell: one of your walkers. Choose a direction: a step across (-1 to 1) and a step up (-1 to 1), provided that the starting cell is next to the cell next to the starting cell in the chosen direction, the cell next to the starting cell in the chosen direction holds an enemy piece, and the cell two steps from the starting cell in the chosen direction is empty. Then move the piece on the starting cell to the cell two steps from the starting cell in the chosen direction, destroying any piece already there, then capture the piece on the cell next to the starting cell in the chosen direction if it is not yours.\n\nAutomatic effects:\nSurround: After you take any action, for each piece of your opponent's that is such that the number of cells next to it that hold one of your pieces is at least 3: remove the piece on that cell.\nThe game ends as soon as one of these happens, checked in this order after every action and at the start and end of each turn, with you checked first and then the other players:\nCapture goal: a player wins as soon as the number of walkers in their captured pile is at least 4.\nIf the game is still going when turn 100 is reached, it is a draw.",
+ "provenance": {
+  "strategy": "synthesis",
+  "operator": null,
+  "model_id": null,
+  "prompt": null,
+  "seed": 320228912,
+  "compiler_version": "0.1.0",
+  "eval_version": "e2"
+ },
+ "evaluation": {
+  "eval_version": "e2",
+  "agents": [
+   {
+    "id": "random",
+    "tier": 0
+   },
+   {
+    "id": "greedy",
+    "tier": 1
+   },
+   {
+    "budget": 8,
+    "id": "mcts-8",
+    "tier": 2
+   },
+   {
+    "budget": 24,
+    "id": "mcts-24",
+    "tier": 2
+   },
+   {
+    "budget": 64,
+    "id": "mcts-64",
+    "tier": 2
+   },
+   {
+    "budget": 160,
+    "id": "mcts-160",
+    "tier": 2
+   }
+  ],
+  "seat": {
+   "wins": [
+    34,
+    46
+   ],
+   "draws": 0,
+   "n": 80,
+   "diff": -0.07500000000000001,
+   "lo": 0.3225656178960178,
+   "hi": 0.5343071015343114,
+   "score": 0.425
+  },
+  "matchups": [
+   {
+    "a": "random",
+    "a_score": 0.5,
+    "b": "random",
+    "hi": 0.548765495830291,
+    "lo": 0.45123450416970906,
+    "n": 400
+   },
+   {
+    "a": "greedy",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 1.0,
+    "b": "random",
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.1,
+    "b": "greedy",
+    "hi": 0.2305177522752229,
+    "lo": 0.03957952868260636,
+    "n": 40
+   },
+   {
+    "a": "mcts-64",
+    "a_score": 0.5,
+    "b": "mcts-64",
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40
+   }
+  ],
+  "compute_curve": [
+   {
+    "budget": 8,
+    "hi": 0.6480047306653461,
+    "lo": 0.35199526933465386,
+    "n": 40,
+    "score_vs_ref": 0.5
+   },
+   {
+    "budget": 24,
+    "hi": 0.778654711268237,
+    "lo": 0.495058808372577,
+    "n": 40,
+    "score_vs_ref": 0.65
+   },
+   {
+    "budget": 64,
+    "hi": 0.945404997490546,
+    "lo": 0.738878801611489,
+    "n": 40,
+    "score_vs_ref": 0.875
+   },
+   {
+    "budget": 160,
+    "hi": 0.9999999999999999,
+    "lo": 0.9123783988027133,
+    "n": 40,
+    "score_vs_ref": 1.0
+   }
+  ],
+  "length_hist": [
+   [
+    10,
+    6
+   ],
+   [
+    12,
+    8
+   ],
+   [
+    14,
+    2
+   ],
+   [
+    16,
+    4
+   ],
+   [
+    18,
+    6
+   ],
+   [
+    20,
+    2
+   ],
+   [
+    22,
+    6
+   ],
+   [
+    24,
+    4
+   ],
+   [
+    32,
+    2
+   ]
+  ],
+  "branching": {
+   "max": 25,
+   "mean": 16.726495726495727
+  },
+  "termination_rate": 1.0,
+  "draw_rate": 0.0,
+  "cycle_rate": 0.0,
+  "opening_entropy": 4.321928094887363,
+  "findings": [
+   {
+    "kind": "ok",
+    "text": "First seat scores 0.42 (95% interval 0.32–0.53) over 80 games between equal search agents, seats swapped."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 160 playouts wins 100% of 40 games against 8 playouts (95% interval 91%–100%)."
+   },
+   {
+    "kind": "ok",
+    "text": "At the top of the skill ladder, 160 playouts score 0.75 against 64 playouts over 40 games (95% interval 0.60–0.86); stronger play is still paying off."
+   },
+   {
+    "kind": "ok",
+    "text": "Search with 64 playouts scores 1.00 against random play over 40 games."
+   },
+   {
+    "kind": "warning",
+    "text": "Search with 64 playouts scores 0.10 against the greedy heuristic over 40 games."
+   },
+   {
+    "kind": "ok",
+    "text": "42% of 24 sampled positions have one clearly best move; mean value spread between best and worst move is 0.69."
+   },
+   {
+    "kind": "ok",
+    "text": "Mean branching is 16.7 legal actions (maximum 25); 0% of decisions are forced."
+   },
+   {
+    "kind": "ok",
+    "text": "Strong self-play games last 17.6 plies on average (range 10–32)."
+   },
+   {
+    "kind": "ok",
+    "text": "0% of strong self-play games are draws; 100% end by a rule rather than the turn cap."
+   },
+   {
+    "kind": "ok",
+    "text": "No strong self-play game repeated a position three times."
+   },
+   {
+    "kind": "ok",
+    "text": "20 distinct two-action openings appeared in 40 strong self-play games."
+   },
+   {
+    "kind": "ok",
+    "text": "Random play ends 100% of 400 games by a rule, with a draw rate of 0%."
+   },
+   {
+    "kind": "ok",
+    "text": "Rule complexity is 42.0 (rule nodes plus expression nodes / 10)."
+   },
+   {
+    "kind": "ok",
+    "text": "The greedy heuristic scores 1.00 against random play."
+   }
+  ]
+ },
+ "replays": [
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "11727331936353891938",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike_forward:d2,d3",
+    "strike_forward:a4,a3",
+    "strike_forward:f2,e3",
+    "strike_forward:d4,d3",
+    "strike_forward:a2,a3",
+    "strike_forward:b4,b3",
+    "strike_forward:e2,d3",
+    "strike_forward:c5,d4",
+    "strike_forward:b2,b3",
+    "strike_forward:d4,d3",
+    "strike_forward:c1,d2",
+    "strike_forward:e4,f3",
+    "strike_forward:d2,c3",
+    "strike_forward:f3,e2",
+    "strike_forward:e1,d2",
+    "strike_forward:a5,a4",
+    "strike_forward:a1,a2",
+    "strike_forward:a4,a3",
+    "strike_forward:d2,e3",
+    "strike_forward:c4,b3",
+    "strike_forward:a2,b3",
+    "strike_forward:f4,e3",
+    "strike_forward:c3,c4",
+    "strike_forward:d5,c4"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "capture_goal",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "11727331936353891938",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike_forward:d2,d3",
+    "strike_forward:a4,a3",
+    "strike_forward:f2,e3",
+    "strike_forward:d4,d3",
+    "strike_forward:a2,a3",
+    "strike_forward:b4,b3",
+    "strike_forward:e2,d3",
+    "strike_forward:c5,d4",
+    "strike_forward:b2,b3",
+    "strike_forward:d4,d3",
+    "strike_forward:c1,d2",
+    "strike_forward:e4,f3",
+    "strike_forward:d2,c3",
+    "strike_forward:f3,e2",
+    "strike_forward:e1,d2",
+    "strike_forward:a5,a4",
+    "strike_forward:a1,a2",
+    "strike_forward:a4,a3",
+    "strike_forward:d2,e3",
+    "strike_forward:c4,b3",
+    "strike_forward:a2,b3",
+    "strike_forward:f4,e3",
+    "strike_forward:c3,c4",
+    "strike_forward:d5,c4"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "loss",
+      "score": 0
+     },
+     {
+      "result": "win",
+      "score": 0
+     }
+    ],
+    "reason": "capture_goal",
+    "terminal": true,
+    "winner": 1
+   }
+  },
+  {
+   "label": "mcts-64 vs mcts-64",
+   "seed": "12821629405275951464",
+   "agents": [
+    "mcts-64",
+    "mcts-64"
+   ],
+   "actions": [
+    "strike_forward:a2,b3",
+    "strike_forward:f4,f3",
+    "strike_forward:e2,e3",
+    "leap:f3,-1,0",
+    "strike_forward:c2,d3",
+    "strike_forward:b4,b3",
+    "strike_forward:a1,a2",
+    "strike_forward:c5,b4",
+    "strike_forward:f1,e2",
+    "strike_forward:c4,c3",
+    "strike_forward:d1,c2",
+    "strike_forward:b4,a3",
+    "strike_forward:f2,f3",
+    "strike_forward:a5,b4",
+    "strike_forward:f3,e4",
+    "strike_forward:d5,e4",
+    "strike_forward:a2,a3",
+    "strike_forward:d4,e3",
+    "strike_forward:e2,f3",
+    "strike_forward:b4,a3",
+    "leap:f3,-1,0",
+    "strike_forward:e4,d3",
+    "strike_forward:b2,a3"
+   ],
+   "outcome": {
+    "players": [
+     {
+      "result": "win",
+      "score": 0
+     },
+     {
+      "result": "loss",
+      "score": 0
+     }
+    ],
+    "reason": "capture_goal",
+    "terminal": true,
+    "winner": 0
+   }
+  }
+ ],
+ "lineage": {
+  "ancestors": [],
+  "children": [
+   "g_cd4e75c95c"
+  ],
+  "diff_from_parent": []
+ }
+}

@@ -1,0 +1,592 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Catbot</title>
+<style>
+/* IBM Plex Sans, self-hosted (SIL Open Font License, see fonts/OFL.txt). */
+@font-face{font-family:"IBM Plex Sans";src:url("fonts/IBMPlexSans-Variable.ttf") format("truetype");font-weight:400 600;font-style:normal;font-display:swap}
+/* Full-bleed 3D stage with a docked panel; on phones the panel stacks under the stage. */
+:root{
+  --bg:#efebe4; --stage-a:#f8f5ef; --stage-b:#ddd6ca; --panel:#faf8f4; --fg:#211d19; --muted:#6a625a;
+  --line:#d8d0c4; --accent:#c8641e; --accent-fg:#ffffff; --chip:#efe9df; --ok:#2f7d4f;
+  --floor:#e9e3d8; --grid:#cfc6b8;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141210; --stage-a:#2a2622; --stage-b:#0f0d0b; --panel:#1b1815; --fg:#ece6dc; --muted:#a0978b;
+  --line:#332e28; --accent:#e88a45; --accent-fg:#1a0e05; --chip:#25211d; --ok:#6cc08a;
+  --floor:#1d1a17; --grid:#302b26; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141210; --stage-a:#2a2622; --stage-b:#0f0d0b; --panel:#1b1815; --fg:#ece6dc; --muted:#a0978b;
+  --line:#332e28; --accent:#e88a45; --accent-fg:#1a0e05; --chip:#25211d; --ok:#6cc08a;
+  --floor:#1d1a17; --grid:#302b26; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100%}
+#stage{position:relative;min-width:0;background:radial-gradient(120% 90% at 40% 35%,var(--stage-a),var(--stage-b));overflow:hidden}
+#c{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+.hud{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:16px;right:16px;pointer-events:none;display:flex;flex-direction:column;gap:2px}
+.hud h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em}
+.hud .sub{font-size:12px;color:var(--muted)}
+.state{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:74px;max-width:380px;pointer-events:none;
+  background:color-mix(in srgb,var(--panel) 84%,transparent);border:1px solid var(--line);border-radius:6px;padding:10px 12px;backdrop-filter:blur(6px)}
+.state b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.state span{font-size:13px;display:block}
+.state em{font-style:normal;font-size:12px;color:var(--muted);display:block;margin-top:4px;min-height:1em}
+.bar{position:absolute;left:16px;right:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;
+  background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:8px;padding:10px 12px;backdrop-filter:blur(8px)}
+.bar .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button{font:500 13px var(--sans);color:var(--fg);background:var(--chip);border:1px solid var(--line);border-radius:5px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible,summary:focus-visible,li:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);min-width:88px}
+button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+label.sl{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+label.sl input{width:130px;accent-color:var(--accent)}
+label.sl output{min-width:34px;color:var(--fg)}
+#tip{position:fixed;pointer-events:none;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:6px 9px;font-size:12px;max-width:260px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+#tip b{display:block;font-size:13px}
+#tip i{font-style:normal;color:var(--muted);display:block}
+aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 12px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:12px 10px;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.pane{overflow:auto;padding:14px 16px 24px;flex:1;min-height:0}
+.pane[hidden]{display:none}
+.pane h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;font-weight:600}
+.pane h3:first-child{margin-top:0}
+.sum{display:flex;gap:24px;margin:0 0 4px}
+.sum div{display:flex;flex-direction:column}
+.sum b{font-size:20px;font-weight:600}
+.sum span{font-size:12px;color:var(--muted)}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.plist li{display:grid;grid-template-columns:12px 1fr auto;gap:2px 10px;padding:8px 6px;border-radius:5px;cursor:pointer;border:1px solid transparent}
+.plist li:hover{background:var(--chip)}
+.plist li.on{border-color:var(--accent);background:var(--chip)}
+.sw{width:12px;height:12px;border-radius:3px;margin-top:3px;border:1px solid var(--line)}
+.plist .n{font-weight:500}
+.plist .q{font-size:12px;color:var(--muted);text-align:right}
+.plist .m{grid-column:2/4;font-size:12px;color:var(--muted)}
+.plist .r{grid-column:2/4;font-size:12px;display:none}
+.plist li.on .r{display:block}
+.sub3{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:6px 6px 0}
+table.kv{width:100%;border-collapse:collapse;font-size:13px}
+table.kv td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+table.kv td:last-child{text-align:right;font-size:12px;padding-left:12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--chip)}
+.tile b{display:block;font-size:20px;font-weight:600}
+.tile span{font-size:12px;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:6px;margin-top:8px}
+summary{cursor:pointer;padding:9px 12px;font-weight:500;display:flex;gap:10px;list-style:none;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--muted)}
+details[open] summary::after{content:"\2212"}
+details .body{padding:2px 12px 10px}
+.ok{color:var(--ok);font-weight:600;font-size:12px;margin-left:auto}
+ol.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:s}
+ol.steps li{counter-increment:s;border:1px solid var(--line);border-radius:6px;padding:10px 12px 10px 40px;position:relative;cursor:pointer}
+ol.steps li::before{content:counter(s);position:absolute;left:14px;top:10px;color:var(--accent);font-weight:600}
+ol.steps li:hover{border-color:var(--muted)}
+ol.steps li.on{border-color:var(--accent);background:var(--chip)}
+ol.steps b{display:block;margin-bottom:2px}
+ol.steps span{font-size:13px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin-top:14px}
+#err{position:absolute;left:16px;right:16px;bottom:90px;color:var(--accent);font-size:13px;pointer-events:none}
+@media (max-width:860px){
+  #app{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto}
+  #stage{height:64vh;min-height:380px}
+  .state{top:70px;right:16px;max-width:none}
+  .bar{position:static;margin:0;border-radius:0;border-left:0;border-right:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  aside{border-left:0}
+  .pane{overflow:visible;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  label.sl input{width:110px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<div id="app">
+  <div id="stage">
+    <canvas id="c" aria-label="3D model of Catbot and its dock. Drag to orbit, scroll to zoom, hover a part to name it, click to isolate it."></canvas>
+    <div class="hud">
+      <h1>Catbot</h1>
+      <div class="sub">150 mm cat-watching robot · tilting camera, mic, speaker · docks itself · 295 g</div>
+    </div>
+    <div class="state" aria-live="polite"><b id="stT">On its dock</b><span id="stD">Press Dock to watch it drive home from 1 m away.</span><em id="stL"></em></div>
+    <div id="err"></div>
+    <div class="bar" id="bar">
+      <div class="grp">
+        <button class="primary" id="act">Dock</button>
+        <button id="slow" aria-pressed="false" title="Run the motion at quarter speed">Slow-mo</button>
+      </div>
+      <label class="sl" for="tilt">Tilt <input id="tilt" type="range" min="-10" max="35" step="1" value="0"><output id="tiltO">0°</output></label>
+      <div class="grp">
+        <button id="look" aria-pressed="false" title="Sweep the camera tilt through its whole range">Look around</button>
+      </div>
+      <label class="sl" for="exp">Explode <input id="exp" type="range" min="0" max="1" step="0.01" value="0"><output id="expO">0%</output></label>
+      <div class="grp">
+        <button id="cone" aria-pressed="false" title="Show the camera's 102 x 67 degree view">Camera view</button>
+        <button id="xray" aria-pressed="false" title="See through the shell and the dock">X-ray</button>
+        <button data-view="home">3/4</button>
+        <button data-view="top">Top</button>
+        <button data-view="side">Side</button>
+      </div>
+    </div>
+  </div>
+  <aside>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="parts">Parts</button>
+      <button role="tab" aria-selected="false" data-tab="dock">Docking</button>
+      <button role="tab" aria-selected="false" data-tab="specs">Specs</button>
+    </div>
+    <div class="pane" id="pane-parts">
+      <div class="sum"><div><b id="sumG">–</b><span>robot mass</span></div><div><b id="sumP">–</b><span>parts, approx</span></div></div>
+      <div id="plistWrap"></div>
+    </div>
+    <div class="pane" id="pane-dock" hidden>
+      <h3>How it gets home</h3>
+      <ol class="steps" id="steps"></ol>
+      <p class="note">Click a step to jump the model to it. Slow-mo runs the motion at quarter speed. Real speeds: 0.2 m/s on the way in, 0.08 m/s on the last push.</p>
+    </div>
+    <div class="pane" id="pane-specs" hidden>
+      <div class="tiles">
+        <div class="tile"><b>295 g</b><span>total mass</span></div>
+        <div class="tile"><b>±33 mm</b><span>dock capture at the funnel mouth</span></div>
+        <div class="tile"><b>44°</b><span>lean before it tips over</span></div>
+        <div class="tile"><b>PASS</b><span>printable, no supports</span></div>
+      </div>
+      <h3>CAD checks, one click each</h3>
+      <div id="checks"></div>
+      <p class="note">Summarised from the CAD check run. Values marked approx are noted as approximate there.</p>
+    </div>
+  </aside>
+</div>
+<div id="tip" hidden></div>
+
+<script type="importmap">
+{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/addons/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+
+const DEG=Math.PI/180;
+const $=id=>document.getElementById(id);
+const ZV=(x,y,z)=>new THREE.Vector3(x,z,-y);   /* Z-up robot/dock frame to three's Y-up (used for camera only) */
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const sm=x=>x*x*(3-2*x);
+
+/* ---------- numbers from cad/out/parts.json (embedded) ---------- */
+const CAM={x:78.1,z:62,hfov:102,vfov:67};   /* lens tip at tilt 0 */
+const TILT={x:58.6,z:62,min:-10,max:35};     /* camera drum axis (along Y); + looks up */
+const SERVO={x:26,z:62};                      /* MG90S shaft; the 1:1 link has 10 mm arms */
+const TAG={x:83,z:95};
+const HAND_X=-155;                 /* robot origin at hand-off: lens 160 mm from the tag plane, then a 156 mm blind push */
+const DOCKED_X=1;                  /* robot frame origin in the dock frame when docked */
+const PIN_C=1.2, PIN_LEN=7.7, PIN_BASE_X=82.5;
+/* AprilTag tag36h11 id 0, 10x10 cells including the white border (cv2.aruco DICT_APRILTAG_36h11, 1 = white) */
+const TAG_BITS=['1111111111','1000000001','1000100001','1001101001','1000010101','1000011001','1010111001','1010101101','1000000001','1111111111'];
+
+/* grp, mass g, approx price $, how the price is quoted, material, explode vector (mm), role */
+const P=[
+ {id:'shell',name:'Shell',grp:'Printed',m:102.4,price:10.2,pn:'~102 g PETG',mat:'shell',exp:[0,0,190],role:'Round warm-white lid with the drum window (1 mm gap all round), mic port and speaker holes. Lifts straight off.'},
+ {id:'chassis',name:'Chassis',grp:'Printed',m:38.5,price:3.8,pn:'~38 g PETG',mat:'chassis',exp:[0,0,0],role:'Charcoal base plate that carries everything and sets the 13.5 mm ground clearance.'},
+ {id:'motor_clamp_L',name:'Motor clamp, left',grp:'Printed',m:1.8,price:0.2,pn:'~2 g PETG',mat:'clamp',exp:[0,28,70],role:'Holds the left gearmotor down onto the chassis.'},
+ {id:'motor_clamp_R',name:'Motor clamp, right',grp:'Printed',m:1.8,price:0.2,pn:'~2 g PETG',mat:'clamp',exp:[0,-28,70],role:'Holds the right gearmotor down onto the chassis.'},
+ {id:'camera_drum',name:'Camera drum',grp:'Printed',m:13.9,price:1.4,pn:'~14 g PETG',mat:'clamp',piv:[TILT.x,0,TILT.z],tilt:1,exp:[35,0,50],role:'Round drum that holds the camera and IR LEDs and tilts on two M3 axle screws. It sits 3.6 mm proud of the shell and fills its window at every angle.'},
+ {id:'drum_cap',name:'Drum cap',grp:'Printed',m:2.9,price:0.3,pn:'~3 g PETG',mat:'chassis',piv:[TILT.x,0,TILT.z],tilt:1,exp:[20,-40,55],role:'Closes the drum on the servo side (3 M2 screws) and carries the lever the tilt link pins to.'},
+ {id:'tilt_link',name:'Tilt link',grp:'Printed',m:0.3,price:0.1,pn:'under 1 g PETG',mat:'clamp',link:1,exp:[0,-55,45],role:'Parallelogram link, 10 mm arms: the drum turns exactly as far as the servo horn.'},
+ {id:'pi_zero_2w',name:'Raspberry Pi Zero 2 WH',grp:'Electronics',m:11,price:18,pn:'~$18',mat:'pcbGreen',exp:[0,0,85],role:'The brain: Wi-Fi, video encoding, AprilTag detection and the Tailscale link.'},
+ {id:'camera_module3',name:'Camera Module 3 NoIR Wide',grp:'Electronics',m:4,price:35,pn:'~$35',mat:'camera',exp:[70,0,40],piv:[TILT.x,0,TILT.z],tilt:1,role:'102 x 67 degree view, sees the IR LEDs, and finds the dock tag. Rides in the tilting drum.'},
+ {id:'ups_hat_c',name:'UPS HAT (C), with LiPo',grp:'Electronics',m:14,price:20,pn:'~$20 incl. battery',mat:'pcbDark',exp:[0,0,38],role:'Charges and protects the battery and reports voltage and current (INA219).'},
+ {id:'lipo_803040',name:'LiPo battery',grp:'Electronics',m:20,price:0,pn:'in the UPS HAT price',mat:'lipo',exp:[-70,0,10],role:'1000 mAh cell, about 45 minutes per outing.'},
+ {id:'drv8835',name:'Pololu DRV8835 #2135',grp:'Electronics',m:1,price:6.95,pn:'~$6.95',mat:'pcbDark',exp:[35,0,45],role:'Dual motor driver, one channel per wheel.'},
+ {id:'amp_max98357',name:'Adafruit 3006 amp',grp:'Electronics',m:2,price:5.95,pn:'~$5.95',mat:'pcbGreen',exp:[55,0,75],role:'I2S amplifier that drives the speaker.'},
+ {id:'speaker_28mm',name:'Adafruit 1890 speaker',grp:'Electronics',m:3,price:1.95,pn:'~$1.95',mat:'speaker',exp:[0,0,120],role:'28 mm speaker under the lid, volume capped at 40%.'},
+ {id:'mic_sph0645',name:'Adafruit 3421 mic',grp:'Electronics',m:1,price:6.95,pn:'~$6.95',mat:'pcbGreen',exp:[50,-60,25],role:'I2S microphone under the top, listening through a port hole at x 25 mm.'},
+ {id:'ir_led_L',name:'IR LED, left',grp:'Electronics',m:0.4,price:1.1,pn:'~$1.10',mat:'led',exp:[45,40,35],piv:[TILT.x,0,TILT.z],tilt:1,role:'850 nm TSHG6200 in the tilting drum, switched on only when the room is dark.'},
+ {id:'ir_led_R',name:'IR LED, right',grp:'Electronics',m:0.4,price:1.1,pn:'~$1.10',mat:'led',exp:[45,-40,35],piv:[TILT.x,0,TILT.z],tilt:1,role:'850 nm TSHG6200 in the tilting drum, switched on only when the room is dark.'},
+ {id:'pad_minus',name:'Brass pad, minus',grp:'Electronics',m:2,price:1,pn:'~$1 (about $2 a pair)',mat:'brass',exp:[65,0,-30],role:'Lower contact strip (z 17 to 23 mm). Height decides polarity.'},
+ {id:'pad_plus',name:'Brass pad, plus',grp:'Electronics',m:2,price:1,pn:'~$1 (about $2 a pair)',mat:'brass',exp:[65,0,22],role:'Upper contact strip (z 29 to 35 mm), 66 mm long so yaw and angle still land.'},
+ {id:'servo_mg90s',name:'MG90S micro servo',grp:'Motion',m:13.4,price:5,pn:'~$5 (est.)',mat:'servo',exp:[0,-50,25],role:'Metal-gear servo at x 26, z 62 on the left side. Tilts the camera drum through the link; pulses stop 0.6 s after a move so it never buzzes.'},
+ {id:'servo_horn',name:'Servo horn',grp:'Motion',m:0.5,price:0,pn:'in the servo price',mat:'clamp',piv:[SERVO.x,0,SERVO.z],horn:1,exp:[0,-75,25],role:'Turns about the servo shaft and pulls the tilt link.'},
+ {id:'motor_L',name:'Adafruit 4639 motor, left',grp:'Motion',m:10,price:12.5,pn:'~$12.50',mat:'metal',exp:[0,48,12],role:'N20 6 V 1:100 gearmotor with magnetic encoder.'},
+ {id:'motor_R',name:'Adafruit 4639 motor, right',grp:'Motion',m:10,price:12.5,pn:'~$12.50',mat:'metal',exp:[0,-48,12],role:'N20 6 V 1:100 gearmotor with magnetic encoder.'},
+ {id:'wheel_L',name:'Pololu wheel, left',grp:'Motion',m:9,price:4.98,pn:'~$4.98 (pair $9.95)',mat:'wheel',exp:[0,105,0],role:'42 x 19 mm wheel on the centre line, so it turns inside its own circle.',spin:[0,53.5,21]},
+ {id:'wheel_R',name:'Pololu wheel, right',grp:'Motion',m:9,price:4.98,pn:'~$4.98 (pair $9.95)',mat:'wheel',exp:[0,-105,0],role:'42 x 19 mm wheel on the centre line, so it turns inside its own circle.',spin:[0,-53.5,21]},
+ {id:'caster_rear',name:'Pololu 952 caster, rear',grp:'Motion',m:3,price:2.95,pn:'~$2.95',mat:'caster',exp:[-35,0,-45],role:'Ball caster. The one small part, but it is screwed on under the robot.'},
+ {id:'caster_front',name:'Pololu 952 caster, front',grp:'Motion',m:3,price:2.95,pn:'~$2.95',mat:'caster',exp:[35,0,-45],role:'Ball caster, sits 1.5 mm high so the robot rocks about 1.5 degrees.'},
+ {id:'dock',name:'Dock',grp:'Dock',m:155,price:15.5,pn:'~155 g PETG',mat:'dock',side:'dock',exp:[0,0,0],role:'Curved arc with 35 degree funnel arms that guide the robot onto the pins.'},
+ {id:'apriltag',name:'AprilTag plate',grp:'Dock',m:null,price:0,pn:'printed label',mat:'tagBack',side:'dock',exp:[45,0,0],role:'tag36h11 id 0, 80 mm black square, so one camera gives the full pose.'},
+ {id:'pogo_minus',name:'Pogo pin, minus',grp:'Dock',m:null,price:1.6,pn:'~$1.60 Mill-Max',mat:'gold',side:'dock',exp:[35,0,0],role:'Spring pin at z 20 mm. Compresses about 1.2 mm of a ~1.6 mm stroke.',pin:true},
+ {id:'pogo_plus',name:'Pogo pin, plus',grp:'Dock',m:null,price:1.6,pn:'~$1.60 Mill-Max',mat:'gold',side:'dock',exp:[35,0,0],role:'Spring pin at z 32 mm.',pin:true}
+];
+const WIRING_G=15; /* wiring and screws, from parts.json */
+const MATS={
+ shell:{c:'#efe6d4',r:.5,m:0},chassis:{c:'#3b3835',r:.6,m:0},clamp:{c:'#57524c',r:.6,m:0},
+ pcbGreen:{c:'#2e7d4a',r:.55,m:.1},pcbDark:{c:'#1c2a22',r:.5,m:.1},camera:{c:'#232120',r:.4,m:.3},lipo:{c:'#cdbd96',r:.5,m:.2},
+ speaker:{c:'#2e2c2a',r:.6,m:.2},led:{c:'#8a2f22',r:.4,m:0},brass:{c:'#b8873a',r:.3,m:.9},metal:{c:'#a39e96',r:.35,m:.8},
+ wheel:{c:'#2a2826',r:.85,m:0},caster:{c:'#bdb7ad',r:.4,m:.7},dock:{c:'#8e867c',r:.7,m:0},tagBack:{c:'#f2eee6',r:.8,m:0},servo:{c:'#34302c',r:.5,m:.1},gold:{c:'#c9a24a',r:.3,m:.9}
+};
+const GROUPS=['Printed','Electronics','Motion','Dock'];
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const PADS=['pad_minus','pad_plus','pogo_minus','pogo_plus'];
+
+/* ---------- renderer / scene ---------- */
+const canvas=$('c'),stage=$('stage');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.localClippingEnabled=true;
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
+const key=new THREE.DirectionalLight(0xfff1e0,1.4);key.position.set(-300,700,400);scene.add(key);
+const camera=new THREE.PerspectiveCamera(38,1,5,9000);
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=0.08;controls.minDistance=30;controls.maxDistance=4000;controls.maxPolarAngle=Math.PI*0.499;
+const world=new THREE.Group();world.rotation.x=-Math.PI/2;scene.add(world);   /* Z-up to Y-up, once, at the root */
+const dockG=new THREE.Group(),robotG=new THREE.Group();world.add(dockG,robotG);
+
+function tok(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+const accent=new THREE.Color('#c8641e');
+const floorMat=new THREE.MeshBasicMaterial({color:0xe9e3d8});
+const floor=new THREE.Mesh(new THREE.CircleGeometry(1700,72),floorMat);floor.position.z=-0.4;world.add(floor);
+let grid=null;
+
+/* ---------- camera cone ---------- */
+const coneG=new THREE.Group();coneG.position.set(CAM.x,0,CAM.z);robotG.add(coneG);
+const D=800,hy=D*Math.tan(CAM.hfov/2*DEG),hz=D*Math.tan(CAM.vfov/2*DEG);
+const corners=[[D,hy,hz],[D,-hy,hz],[D,-hy,-hz],[D,hy,-hz]];
+const cg=new THREE.BufferGeometry();
+const cv=[];[[0,1],[1,2],[2,3],[3,0]].forEach(([a,b])=>{cv.push(0,0,0,...corners[a],...corners[b]);});
+cv.push(...corners[0],...corners[1],...corners[2],...corners[0],...corners[2],...corners[3]);
+cg.setAttribute('position',new THREE.Float32BufferAttribute(cv,3));
+const clip=new THREE.Plane(new THREE.Vector3(0,1,0),0);      /* world space: keep the cone above the floor */
+const coneMat=new THREE.MeshBasicMaterial({color:0xc8641e,transparent:true,opacity:.09,side:THREE.DoubleSide,depthWrite:false,clippingPlanes:[clip]});
+coneG.add(new THREE.Mesh(cg,coneMat));
+const eg=new THREE.BufferGeometry();const ev=[];corners.forEach((c,i)=>{ev.push(0,0,0,...c);ev.push(...c,...corners[(i+1)%4]);});
+eg.setAttribute('position',new THREE.Float32BufferAttribute(ev,3));
+const coneEdge=new THREE.LineBasicMaterial({color:0xc8641e,transparent:true,opacity:.3,clippingPlanes:[clip]});
+coneG.add(new THREE.LineSegments(eg,coneEdge));
+coneG.visible=false;
+let tagSeen=false;
+function paintCone(){coneMat.opacity=tagSeen?.18:.09;coneEdge.opacity=tagSeen?.75:.3;}
+
+/* ---------- path and hand-off ruler (dock frame, drawn only while docking) ---------- */
+const START={x:-1000,y:380,yaw:200*DEG},HAND={x:HAND_X,y:22};
+const AIM=Math.atan2(0-START.y,TAG.x-START.x);
+const B=[[START.x,START.y],[START.x+400*Math.cos(AIM),START.y+400*Math.sin(AIM)],[HAND.x-300,HAND.y],[HAND.x,HAND.y]];
+function bez(u){const k=1-u,a=k*k*k,b=3*k*k*u,c=3*k*u*u,d=u*u*u;
+  return [a*B[0][0]+b*B[1][0]+c*B[2][0]+d*B[3][0],a*B[0][1]+b*B[1][1]+c*B[2][1]+d*B[3][1]];}
+function bezT(u){const k=1-u;
+  const x=3*k*k*(B[1][0]-B[0][0])+6*k*u*(B[2][0]-B[1][0])+3*u*u*(B[3][0]-B[2][0]);
+  const y=3*k*k*(B[1][1]-B[0][1])+6*k*u*(B[2][1]-B[1][1])+3*u*u*(B[3][1]-B[2][1]);return Math.atan2(y,x);}
+const LUT=[0];let pathLen=0;{let p=bez(0);for(let i=1;i<=240;i++){const q=bez(i/240);pathLen+=Math.hypot(q[0]-p[0],q[1]-p[1]);LUT.push(pathLen);p=q;}}
+function uAt(s){let lo=0,hi=240;while(hi-lo>1){const m=(lo+hi)>>1;if(LUT[m]<s)lo=m;else hi=m;}
+  const f=(s-LUT[lo])/Math.max(1e-6,LUT[hi]-LUT[lo]);return (lo+f)/240;}
+const pathMat=new THREE.LineBasicMaterial({color:0xc8641e,transparent:true,opacity:.6});
+const pathPts=[];for(let i=0;i<=80;i++){const p=bez(i/80);pathPts.push(new THREE.Vector3(p[0],p[1],1));}
+const pathLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pathPts),pathMat);pathLine.visible=false;dockG.add(pathLine);
+const rulerMat=new THREE.LineBasicMaterial({color:0xc8641e});
+const rx0=HAND_X+CAM.x;
+const ruler=new THREE.Group();
+ruler.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(rx0,HAND.y,2),new THREE.Vector3(TAG.x,HAND.y,2)]),rulerMat));
+[rx0,TAG.x].forEach(x=>ruler.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,HAND.y-14,2),new THREE.Vector3(x,HAND.y+14,2)]),rulerMat)));
+{const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');
+ g.fillStyle='rgba(0,0,0,.72)';g.beginPath();g.roundRect(8,12,240,72,18);g.fill();g.fillStyle='#fff';g.font='600 44px "IBM Plex Sans",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('160 mm',128,50);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));
+ s.scale.set(80,30,1);s.position.set((rx0+TAG.x)/2,HAND.y,34);s.renderOrder=10;ruler.add(s);}
+ruler.visible=false;dockG.add(ruler);
+
+function themeColors(){
+  floorMat.color.set(tok('--floor'));
+  if(grid){scene.remove(grid);grid.geometry.dispose();grid.material.dispose();}
+  grid=new THREE.GridHelper(3200,16,tok('--grid'),tok('--grid'));grid.position.y=-0.2;
+  grid.material.transparent=true;grid.material.opacity=.55;scene.add(grid);
+  accent.set(tok('--accent'));
+  [coneMat,coneEdge,pathMat,rulerMat].forEach(m=>m.color.copy(accent));
+}
+
+/* ---------- parts ---------- */
+const nodes={};      /* id -> Group (explode, wheel spin and pin squash are applied here) */
+const meshes=[];
+const loader=new STLLoader();
+const st={iso:null,hover:null,exp:0,xray:false,coneOn:false,slow:false,charge:0,tilt:0};
+const demo={on:false,t0:0},lev={on:false,from:0};
+const LOOK=[[0,0],[1,0],[2.6,35],[4.8,-10],[6.6,0]];   /* look-around sweep: [seconds, tilt deg] */
+for(const p of P){
+  const d=MATS[p.mat];
+  p.material=new THREE.MeshStandardMaterial({color:d.c,roughness:d.r,metalness:d.m,emissive:0x000000,side:(p.id==='shell'||p.id==='chassis'||p.id==='dock')?THREE.DoubleSide:THREE.FrontSide});
+  p.base=new THREE.Vector3(0,0,0);
+}
+function tagTexture(){
+  const n=10,s=48,c=document.createElement('canvas');c.width=c.height=n*s;const g=c.getContext('2d');
+  for(let r=0;r<n;r++)for(let q=0;q<n;q++){g.fillStyle=TAG_BITS[r][q]==='1'?'#f6f2ea':'#141210';g.fillRect(q*s,r*s,s,s);}
+  const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
+}
+async function loadAll(){
+  const pack=await (await fetch('meshes.json')).json();   /* {name: base64 binary STL}, built from cad/out/web */
+  const b64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;};
+  const jobs=P.map(p=>pack[p.id]?Promise.resolve([p,loader.parse(b64(pack[p.id]))]):Promise.reject(new Error(p.id)));
+  const out=await Promise.all(jobs);
+  for(const [p,geo0] of out){
+    let geo=geo0;
+    if(p.spin){geo.translate(-p.spin[0],-p.spin[1],-p.spin[2]);p.base.set(...p.spin);}
+    if(p.pin){geo.translate(-PIN_BASE_X,0,0);p.base.set(PIN_BASE_X,0,0);}
+    if(p.piv){geo.translate(-p.piv[0],-p.piv[1],-p.piv[2]);p.base.set(...p.piv);}   /* tilt and horn parts turn about their axis */
+    geo=toCreasedNormals(geo,32*DEG);
+    const mesh=new THREE.Mesh(geo,p.material);mesh.userData.id=p.id;meshes.push(mesh);
+    const node=new THREE.Group();node.position.copy(p.base);node.add(mesh);
+    if(p.id==='apriltag'){
+      const pg=new THREE.PlaneGeometry(100,100);pg.rotateX(Math.PI/2);pg.rotateZ(-Math.PI/2);   /* faces -X, image up = +Z */
+      const pm=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({map:tagTexture(),transparent:true}));
+      pm.position.set(TAG.x-0.45,0,TAG.z);pm.userData.id='apriltag';p.tagMat=pm.material;node.add(pm);meshes.push(pm);
+    }
+    nodes[p.id]=node;((p.side==='dock')?dockG:robotG).add(node);
+  }
+}
+
+/* ---------- explode, isolate, x-ray ---------- */
+function applyVis(){
+  for(const p of P){
+    const m=p.material;
+    let o=1;
+    if(st.iso&&st.iso!==p.id)o=.06;
+    else if(st.xray&&(p.id==='shell'||p.id==='dock'))o=.22;
+    m.transparent=o<1;m.opacity=o;m.depthWrite=o>=.5;m.needsUpdate=true;
+    if(p.tagMat)p.tagMat.opacity=o<1?Math.max(o,.15):1;
+    p.faded=!!(st.iso&&st.iso!==p.id);
+  }
+  document.querySelectorAll('#plistWrap li').forEach(li=>li.classList.toggle('on',li.dataset.id===st.iso));
+}
+/* camera tilt: drum, cap, camera and LEDs turn about the tilt axis (+ looks up = rotation about Y by -deg);
+   the horn turns the same angle about the servo shaft; the 1:1 link only translates */
+function applyTilt(){
+  const t=st.tilt*DEG;
+  for(const p of P){const n=nodes[p.id];if(!n)continue;
+    if(p.tilt||p.horn)n.rotation.y=-t;
+    if(p.link)n.position.set(p.exp[0]*st.exp-10*Math.sin(t),p.exp[1]*st.exp,p.exp[2]*st.exp+10*Math.cos(t)-10);}
+  coneG.position.set(TILT.x+(CAM.x-TILT.x)*Math.cos(t),0,TILT.z+(CAM.x-TILT.x)*Math.sin(t));coneG.rotation.y=-t;
+  $('tilt').value=Math.round(st.tilt);$('tiltO').textContent=Math.round(st.tilt)+'°';
+}
+function applyExplode(){
+  for(const p of P){const n=nodes[p.id];if(!n)continue;
+    n.position.set(p.base.x+p.exp[0]*st.exp,p.base.y+p.exp[1]*st.exp,p.base.z+p.exp[2]*st.exp);}
+  applyTilt();
+}
+const glowLight=new THREE.PointLight(0xe88a45,0,260,2);glowLight.position.set(85,0,26);robotG.add(glowLight);
+function emissive(){
+  const pulse=.6+.4*Math.sin(performance.now()/1000*3.2);
+  for(const p of P){
+    const m=p.material;
+    if(st.hover===p.id&&!p.faded){m.emissive.set(0x3a1d08);m.emissiveIntensity=1;}
+    else if(st.charge&&PADS.includes(p.id)){m.emissive.copy(accent);m.emissiveIntensity=(1.1+1.6*pulse)*st.charge;}
+    else{m.emissive.set(0x000000);m.emissiveIntensity=0;}
+  }
+  glowLight.intensity=st.charge*(300+300*pulse);
+}
+
+/* ---------- docking timeline ---------- */
+const STEPS=[
+ {t:'Out in the room',d:'Low battery and nobody driving, so it heads home. It levels the camera first, then starts about 1 m out, pointing the wrong way.',dur:2},
+ {t:'Look for the tag',d:'It turns on the spot until the AprilTag falls inside the camera’s 102 × 67° view, then centres it.',dur:3.6},
+ {t:'Drive to the hand-off point',d:'From the tag’s pose it steers a smooth curve at 0.2 m/s to a spot 160 mm in front of the tag, square on.',dur:pathLen/200},
+ {t:'Hand-off',d:'At 160 mm the tag still fits the frame (±14° across). The camera is level by now. This is the last visual fix; the arc is lower than the tag’s border, so it never hides it.',dur:1.8},
+ {t:'Blind push',d:'156 mm straight on wheel encoders at 0.08 m/s. The 35° funnel arms absorb up to ±33 mm of sideways error and slide it into the arc.',dur:156/80},
+ {t:'Pins compress',d:'The brass pads meet the two spring pogo pins and press them in about 1.2 mm (0.7 to 1.2 mm over every touch angle checked). Pad height sets polarity.',dur:1.6},
+ {t:'Charging',d:'Charge current shows above 50 mA within 3 s: docked. If not, it backs out 250 mm and retries, 3 tries at most.',dur:3}
+];
+const STARTS=[];let END=0;STEPS.forEach(s=>{STARTS.push(END);END+=s.dur;});
+function sample(T){
+  let i=STEPS.length-1;for(let k=0;k<STEPS.length;k++){if(T<STARTS[k]+STEPS[k].dur){i=k;break;}}
+  const u=cl((T-STARTS[i])/STEPS[i].dur);
+  let x=DOCKED_X,y=0,yaw=0,c=0,charge=0;
+  if(i===0){x=START.x;y=START.y;yaw=START.yaw;}
+  else if(i===1){x=START.x;y=START.y;yaw=START.yaw-(START.yaw-AIM)*sm(u);}
+  else if(i===2){const uu=uAt(u*pathLen);[x,y]=bez(uu);yaw=bezT(uu);}
+  else if(i===3){x=HAND.x;y=HAND.y;yaw=0;}
+  else if(i===4){
+    const prof=px=>HAND.y*(1-sm(cl((px+100)/80)));   /* funnel slides it onto the centre line */
+    x=HAND.x+(DOCKED_X-HAND.x)*u;y=prof(x);yaw=Math.atan2(prof(x+1)-prof(x),1);
+  }
+  else{c=i===5?PIN_C*sm(u):PIN_C;charge=i===6?1:0;}
+  return {x,y,yaw,c,charge,i};
+}
+const REST={x:DOCKED_X,y:0,yaw:0,c:0,charge:0,i:-1};
+const dk={mode:'idle',T:0,playing:false,step:-1,jump:false};
+let prev=null,wheelA=0,wheelB=0;
+function setPose(s){
+  robotG.position.set(s.x,s.y,0);robotG.rotation.z=s.yaw;
+  if(prev){
+    const dx=s.x-prev.x,dy=s.y-prev.y;let dyaw=s.yaw-prev.yaw;dyaw=Math.atan2(Math.sin(dyaw),Math.cos(dyaw));
+    const ds=dx*Math.cos(s.yaw)+dy*Math.sin(s.yaw);
+    if(Math.abs(ds)<60&&Math.abs(dyaw)<1){wheelA+=(ds-dyaw*53.5)/21;wheelB+=(ds+dyaw*53.5)/21;}
+  }
+  prev={x:s.x,y:s.y,yaw:s.yaw};
+  if(nodes.wheel_L)nodes.wheel_L.rotation.y=wheelA;
+  if(nodes.wheel_R)nodes.wheel_R.rotation.y=wheelB;
+  const sx=(PIN_LEN-s.c)/PIN_LEN;['pogo_minus','pogo_plus'].forEach(k=>{if(nodes[k])nodes[k].scale.x=sx;});
+  st.charge=s.charge;
+  /* is the tag centre inside the camera's view pyramid? */
+  const cx=s.x+CAM.x*Math.cos(s.yaw),cy=s.y+CAM.x*Math.sin(s.yaw);
+  const ddx=TAG.x-cx,ddy=-cy,fx=ddx*Math.cos(s.yaw)+ddy*Math.sin(s.yaw),fy=-ddx*Math.sin(s.yaw)+ddy*Math.cos(s.yaw);
+  const az=Math.atan2(fy,fx)/DEG,el=Math.atan2(TAG.z-CAM.z,Math.hypot(fx,fy))/DEG;
+  const seen=fx>0&&Math.abs(az)<CAM.hfov/2&&Math.abs(el)<CAM.vfov/2;
+  if(seen!==tagSeen){tagSeen=seen;paintCone();}
+  return {fx,az,seen};
+}
+const CAMS=[
+ {p:[-1350,-1100,800],t:[-450,150,40]},{p:[-1350,-1100,800],t:[-450,150,40]},{p:[-900,-700,520],t:[-300,80,40]},
+ {p:[-330,-380,260],t:[-60,10,50]},{p:[-250,-300,250],t:[10,0,50]},{p:[-20,-170,170],t:[70,0,28]},{p:[-60,-260,200],t:[60,0,30]}];
+const VIEWS={home:{p:[-330,-380,300],t:[10,0,45]},top:{p:[10,-30,560],t:[10,0,0]},side:{p:[10,-520,90],t:[10,0,45]}};
+let fly=null;
+function flyTo(c,dur=1.1){fly={t0:performance.now(),dur:dur*1000,p0:camera.position.clone(),a0:controls.target.clone(),p1:ZV(...c.p),a1:ZV(...c.t)};}
+function syncCone(){coneG.visible=st.coneOn;$('cone').setAttribute('aria-pressed',st.coneOn);}
+function setXray(v){st.xray=v;$('xray').setAttribute('aria-pressed',v);applyVis();}
+function setStep(i){
+  dk.step=i;
+  document.querySelectorAll('#steps li').forEach((li,k)=>li.classList.toggle('on',k===i));
+  if(i<0){$('stT').textContent='On its dock';$('stD').textContent='Press Dock to watch it drive home from 1 m away.';return;}
+  $('stT').textContent=(i+1)+' of '+STEPS.length+' · '+STEPS[i].t;$('stD').textContent=STEPS[i].d;
+  pathLine.visible=i<=2;ruler.visible=i===3||i===4;
+  if(i>=5&&st.coneOn){st.coneOn=false;syncCone();}
+  setXray(i>=5);
+  flyTo(CAMS[i]);
+}
+function startDock(from=0){
+  dk.mode='dock';dk.T=from;dk.playing=true;dk.step=-3;
+  st.exp=0;$('exp').value=0;$('expO').textContent='0%';applyExplode();
+  st.iso=null;applyVis();st.coneOn=from<STARTS[5];syncCone();
+  demo.on=false;$('look').setAttribute('aria-pressed',false);lev.on=Math.abs(st.tilt)>.01;lev.from=st.tilt;   /* level the camera first */
+  $('act').textContent='Replay';
+}
+
+/* ---------- UI: parts list, steps, specs ---------- */
+const money=v=>'~$'+v.toFixed(2);
+{
+  const wrap=$('plistWrap');
+  let robotG_=WIRING_G,all=0;
+  for(const g of GROUPS){
+    const items=P.filter(p=>p.grp===g);
+    const gm=items.reduce((a,p)=>a+(p.m||0),0),gp=items.reduce((a,p)=>a+p.price,0);
+    items.forEach(p=>{if(p.side!=='dock')robotG_+=p.m;});all+=gp;
+    const h=document.createElement('h3');h.textContent=g;wrap.appendChild(h);
+    const ul=document.createElement('ul');ul.className='plist';
+    for(const p of items){
+      const li=document.createElement('li');li.dataset.id=p.id;li.tabIndex=0;li.setAttribute('role','button');
+      li.innerHTML=`<span class="sw" style="background:${MATS[p.mat].c}"></span><span class="n">${p.name}</span><span class="q">${p.m==null?'–':'~'+(p.m<10?p.m:Math.round(p.m))+' g'}</span><span class="m">${p.pn}</span><span class="r">${p.role}</span>`;
+      li.onclick=()=>toggleIso(p.id);li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleIso(p.id);}};
+      li.onmouseenter=()=>{st.hover=p.id;};li.onmouseleave=()=>{st.hover=null;};
+      ul.appendChild(li);
+    }
+    wrap.appendChild(ul);
+    const sub=document.createElement('div');sub.className='sub3';
+    sub.innerHTML=`<span>${g} total</span><span>${gm?'~'+Math.round(gm)+' g · ':''}${money(gp)}</span>`;wrap.appendChild(sub);
+  }
+  $('sumG').textContent=Math.round(robotG_)+' g';$('sumP').textContent=money(all);
+  const n=document.createElement('p');n.className='note';
+  n.textContent='Click a part here or in the model to isolate it; click it again to bring everything back. Prices marked ~ are estimates; printed parts are ~$0.10 per gram of PETG. Robot mass includes '+WIRING_G+' g of wiring and screws; the ~ price total covers the robot and the dock.';
+  wrap.appendChild(n);
+}
+function toggleIso(id){st.iso=st.iso===id?null:id;applyVis();}
+STEPS.forEach((s,i)=>{
+  const li=document.createElement('li');li.tabIndex=0;li.setAttribute('role','button');li.innerHTML=`<b>${s.t}</b><span>${s.d}</span>`;
+  const go=()=>startDock(STARTS[i]+0.001);li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};
+  $('steps').appendChild(li);
+});
+const CHECKS=[
+ ['Parts fit together','27 parts, 351 pairs: 0 overlaps',[['Overlapping parts','0 of 351 pairs']]],
+ ['Pinch points','wheel gap 3.0 mm, hub gap 2.0 mm',[['Wheel to chassis slot','3.0 mm (rule: 4 mm or less)'],['Wheel hub to gearbox','2.0 mm'],['Motor stall force at the rim','about 3 N (approx)']]],
+ ['Ground clearance','lowest body point 13.5 mm',[['Lowest body point','13.5 mm'],['Track width','107 mm'],['Front caster rocks','1.5°']]],
+ ['Camera and IR beams','102 × 67° view clear of the shell at every tilt',[['Camera cone inside shell, tilt −10 / 0 / +15 / +35°','0.000 mm³ at each'],['IR LED beams inside shell, same four tilts','0.000 mm³ each']]],
+ ['Camera tilt','sweep −10 to +35° clears every part',[['Tilt sweep against every fixed part','10 positions, 0 overlaps'],['Drum skin to shell window edge','1.00 mm (rule: 4 mm or less)'],['Drum bulge outside the shell','3.6 mm, fully round, window never opens'],['Camera looks from / to','−44° (floor at its feet) to +68° (couch tops, cat trees)'],['Drive','MG90S, 1:1 link with 10 mm arms; pulses stop 0.6 s after a move']]],
+ ['Dock fit and pins','15 touch cases, all fit',[['Touch angles / yaw','±60° / ±10°, 15 cases'],['Shell to dock overlap','0 in every case'],['Pin compression','0.69 to 1.20 mm of ~1.6 mm (approx)'],['Polarity','by height: minus z 17–23, plus z 29–35 mm']]],
+ ['Funnel capture','±33 mm at the mouth',[['Mouth half-width','108.1 mm'],['Arm angle','35° to the drive line'],['Push along wall vs friction','0.82 F vs 0.20 F'],['Starts 10 / 20 / 28 mm off centre','0 overlap, all slide in'],['Straight-in from 160 mm','0 collisions']]],
+ ['Tag visibility','21 px at 2 m, 41 px at 1 m',[['Tag width at 2.0 m','21 px'],['at 1.5 m','28 px'],['at 1.0 m','41 px (needs ~20 px)'],['Tag at 160 mm hand-off (camera level)','−2.5 to +24.5° vertical, ±14° across'],['Arc top vs tag border','z 40 below z 45 mm']]],
+ ['Printability','8 printed parts, no supports',[['Chassis','145 × 145 × 58 mm'],['Shell','150 × 150 × 77 mm'],['Motor clamps','20 × 20 × 12 mm each'],['Camera drum / cap / link','40 × 40 × 45 / 40 × 40 × 5 / 39 × 6 × 2 mm'],['Dock','114 × 236 × 150 mm'],['Supports needed','none, any part']]],
+ ['Cat safety','only the caster is a small part',[['Too small to swallow','only the rear caster (underneath, screwed on)'],['Screws outside','4 flush pad screws, threadlocked and epoxied'],['Everything else','too big to swallow']]],
+ ['Mass and tip-over','295 g, tips at 44°',[['Total mass','295 g'],['Centre of gravity','x +0.7, y −0.6, z 42.2 mm'],['Tips sideways at','44° of lean'],['Sideways shove at the top','1.29 N (132 gf)']]]
+];
+{
+  const w=$('checks');
+  for(const [t,sum,rows] of CHECKS){
+    const d=document.createElement('details');
+    d.innerHTML=`<summary><span>${t}</span><span class="ok">PASS</span></summary><div class="body"><div class="note" style="margin:2px 0 6px">${sum}</div><table class="kv">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>`;
+    w.appendChild(d);
+  }
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  ['parts','dock','specs'].forEach(k=>$('pane-'+k).hidden=k!==b.dataset.tab);
+});
+
+/* ---------- controls ---------- */
+$('act').onclick=()=>startDock(0);
+$('slow').onclick=e=>{st.slow=!st.slow;e.currentTarget.setAttribute('aria-pressed',st.slow);};
+$('exp').oninput=e=>{st.exp=+e.target.value;$('expO').textContent=Math.round(st.exp*100)+'%';applyExplode();};
+$('cone').onclick=()=>{st.coneOn=!st.coneOn;syncCone();};
+$('xray').onclick=()=>setXray(!st.xray);
+$('tilt').oninput=e=>{demo.on=false;lev.on=false;$('look').setAttribute('aria-pressed',false);st.tilt=+e.target.value;applyTilt();};
+$('look').onclick=e=>{demo.on=!demo.on;e.currentTarget.setAttribute('aria-pressed',demo.on);if(demo.on){lev.on=false;demo.t0=performance.now();}};
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>flyTo(VIEWS[b.dataset.view]));
+
+/* ---------- picking and tooltip ---------- */
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),tip=$('tip');let down=null;
+function pick(e){
+  const r=canvas.getBoundingClientRect();ptr.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ptr,camera);
+  const hits=ray.intersectObjects(meshes.filter(m=>{const p=byId[m.userData.id];return !p.faded&&!(st.xray&&(p.id==='shell'||p.id==='dock'));}),false);
+  return hits.length?hits[0].object.userData.id:null;
+}
+canvas.addEventListener('pointermove',e=>{
+  if(e.buttons)return;
+  const id=pick(e);st.hover=id;
+  if(id){const p=byId[id];tip.innerHTML=`<b>${p.name}</b><i>${p.grp}${p.m!=null?' · ~'+(p.m<10?p.m:Math.round(p.m))+' g':''} · ${p.pn}</i>`;tip.hidden=false;tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tip.style.top=(e.clientY+14)+'px';canvas.style.cursor='pointer';}
+  else{tip.hidden=true;canvas.style.cursor='';}
+});
+canvas.addEventListener('pointerleave',()=>{tip.hidden=true;st.hover=null;});
+canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};fly=null;});
+canvas.addEventListener('wheel',()=>{fly=null;},{passive:true});
+canvas.addEventListener('pointerup',e=>{
+  if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y)>5;down=null;if(moved)return;
+  const id=pick(e);if(id)toggleIso(id);else if(st.iso){st.iso=null;applyVis();}
+});
+
+/* ---------- sizing, theme, loop ---------- */
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTimeout(themeColors,0));
+new MutationObserver(themeColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  let s=REST,info=null;
+  if(dk.mode==='dock'){
+    if(dk.playing){dk.T+=dt*(st.slow?.25:1);if(dk.T>=END){dk.T=END;dk.playing=false;}}
+    s=sample(dk.T);if(s.i!==dk.step)setStep(s.i);
+  }
+  info=setPose(s);
+  if(dk.mode==='dock'&&lev.on){const k=cl(dk.T/1);st.tilt=lev.from*(1-sm(k));if(k>=1)lev.on=false;applyTilt();}
+  else if(demo.on){
+    const t=(now-demo.t0)/1000;let v=0;
+    if(t>=LOOK[LOOK.length-1][0]){demo.on=false;$('look').setAttribute('aria-pressed',false);}
+    else for(let k=1;k<LOOK.length;k++)if(t<LOOK[k][0]){const a=LOOK[k-1],b=LOOK[k];v=a[1]+(b[1]-a[1])*sm((t-a[0])/(b[0]-a[0]));break;}
+    st.tilt=v;applyTilt();
+  }
+  let live='';
+  if(dk.mode==='dock'){
+    if(dk.step<=4){live=info.seen?'Tag in view: '+Math.round(info.fx)+' mm ahead, '+Math.abs(Math.round(info.az))+'° '+(info.az>0?'to the left':'to the right'):'Tag not in view yet';}
+    else if(dk.step===5)live='Pin compression: '+s.c.toFixed(2)+' mm';
+    else live='Pads glowing: charging';
+  }
+  $('stL').textContent=live;
+  if(fly){const k=cl((now-fly.t0)/fly.dur),e=sm(k);camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.a0,fly.a1,e);if(k>=1)fly=null;}
+  emissive();controls.update();renderer.render(scene,camera);requestAnimationFrame(frame);
+}
+
+themeColors();resize();
+camera.position.copy(ZV(...VIEWS.home.p));controls.target.copy(ZV(...VIEWS.home.t));
+requestAnimationFrame(frame);
+loadAll().then(()=>{applyExplode();applyVis();}).catch(e=>{$('err').textContent='Could not load the 3D parts ('+e.message+'). Check that the meshes folder is next to this page.';});
+</script>
