@@ -14,6 +14,14 @@ N_CASES = sum(1 for r in _LIVE['rooms'] for it in r['items'] if it.get('kind') =
 
 # newest first; href is relative to styles/index.html
 VERSIONS = [
+    dict(key='t', name='Radio Parslow', date='Dec 2026', href='../mockup-t/index.html', family='Valve radio',
+         line='Five wavebands and a hundred stations: every area of the site is a band, every build a station, and the tuning dial plays whichever one you land on.',
+         knobs=dict(ground='Dark bakelite, cream scale and an amber dial', type='Bricolage Grotesque', layout='A lit radio, a working tuning dial, then the bands station by station',
+                    motion='Drag the dial; station pictures tilt in 3D under the pointer', signature='Tune from LW 101 to FM 526')),
+    dict(key='s', name='Parslow Works', date='Dec 2026', href='../mockup-s/index.html', family='Workshop pegboard',
+         line='Five benches and a hundred tools: every area of the site is a bench, every build a tool hung in its own painted outline, and the sign-out sheet lists three ready kits.',
+         knobs=dict(ground='Pegboard tan, tool steel and safety orange', type='Archivo', layout='A tool wall, a bench directory, then the benches hook by hook',
+                    motion='Tool pictures lift off their outlines in 3D under the pointer', signature='Hook 101 to hook 526')),
     dict(key='r', name='Hotel Parslow', date='Dec 2026', href='../mockup-r/index.html', family='Hotel front desk',
          line='Five floors and a hundred rooms: every area of the site is a floor, every build a numbered room with its key on the board, and the desk keeps three short tours.',
          knobs=dict(ground='Plaster cream, walnut and brass', type='Newsreader', layout='A key board, a lobby directory, then the floors room by room',
