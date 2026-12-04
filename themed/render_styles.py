@@ -14,6 +14,10 @@ N_CASES = sum(1 for r in _LIVE['rooms'] for it in r['items'] if it.get('kind') =
 
 # newest first; href is relative to styles/index.html
 VERSIONS = [
+    dict(key='r', name='Hotel Parslow', date='Dec 2026', href='../mockup-r/index.html', family='Hotel front desk',
+         line='Five floors and a hundred rooms: every area of the site is a floor, every build a numbered room with its key on the board, and the desk keeps three short tours.',
+         knobs=dict(ground='Plaster cream, walnut and brass', type='Newsreader', layout='A key board, a lobby directory, then the floors room by room',
+                    motion='Room pictures tilt in 3D under the pointer', signature='Room 101 to room 526')),
     dict(key='q', name='Off the Shelf', date='Dec 2026', href='../mockup-q/index.html', family='A room with three cats in it',
          line='Every project is a card on a shelf, and Simba, Skippy and Newton keep knocking them off. Throw the cards, shake the room, wave a laser pointer for the cats, or tidy up. Each area repaints the wall.',
          knobs=dict(ground='A moving three-colour wall that changes with the area', type='DynaPuff + Onest', layout='Shelves of project cards under real gravity, a page of its own for every project',
