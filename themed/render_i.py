@@ -785,13 +785,28 @@ def home():
                   '<details class="tt__more"><summary>%s</summary><div class="tt__w"><table class="ttt">%s<tbody>%s</tbody></table></div></details></section>'
                   ) % (t_eb, t_t, t_l, head, ''.join(trow(x) for x in trs[:first]), t_sum, head, ''.join(trow(x) for x in trs[first:]))
 
+    # skills and proficiencies
+    SK = HOME['skills']
+    n_sk = sum(len(g['items']) for g in SK['groups'])
+    n_ai = sum(len(g['items']) for g in SK['groups'][:4])
+    cards = []
+    for g in SK['groups']:
+        lis = ''.join('<li class="sk%s"><b>%s</b>%s</li>' % (' is-core' if core else '', esc(lab), ('<span>%s</span>' % esc(note)) if note else '')
+                      for lab, note, core in g['items'])
+        cards.append('<section class="skc" style="--c:%s;--f:%s" aria-label="%s"><h3 class="skc__h"><span>%s</span><span class="skc__n">%d</span></h3>%s<ul class="skl">%s</ul></section>'
+                     % (g['c'], g['f'], qa(g['name']), esc(g['name']), len(g['items']), ('<p class="skc__p">%s</p>' % esc(g['note'])) if g['note'] else '', lis))
+    skills_html = ('<section class="skills" id="skills" aria-labelledby="h-skills"><h2 id="h-skills" class="sec-h">%s</h2>'
+                   '<p class="sec-k">%s</p><p class="sec-l">%s</p>'
+                   '<ul class="sk__stats"><li><b>%d</b> skills and tools</li><li><b>%d</b> AI models, agents and AI tools</li><li><b>%d</b> builds on this site</li></ul>'
+                   '<div class="skg">%s</div></section>') % (esc(SK['title']), esc(SK['eyebrow']), esc(SK['lede']), n_sk, n_ai, N_CASES, ''.join(cards))
+
     notice = ('<section class="notice" id="archive" aria-labelledby="h-notice"><h2 id="h-notice" class="notice__h"><span class="notice__i" aria-hidden="true">!</span>Service notice</h2>'
               '<p><b>Style archive.</b> You&rsquo;re looking at: Transit Map. This site is also a running design experiment. Each version renders the same %d case studies in a completely different style, from a museum floor plan to a 1991 law-firm word processor. '
               '<a class="notice__a" href="../styles/index.html"><b>See every version &rarr;</b></a></p></section>') % N_CASES
 
     footer = footer_html(0)
 
-    inner = topbar(0, 'home') + '\n<main id="main">\n' + '\n'.join([title, routes_html(), net, index, rules_html, tools_html, notice]) + '\n</main>\n' + footer
+    inner = topbar(0, 'home') + '\n<main id="main">\n' + '\n'.join([title, routes_html(), net, index, rules_html, tools_html, skills_html, notice]) + '\n</main>\n' + footer
     redirect = '<script>(function(){var M=%s,h=location.hash.slice(1);if(h&&Object.prototype.hasOwnProperty.call(M,h))location.replace(M[h]+"/index.html#"+h)})()</script>\n' % HOME['redirect_map']
     desc = 'Myles Parslow: %d builds with AI, from law-firm software to novels and games, each shown with the work behind it, drawn as a transit map.' % N_CASES
     return page('Myles Parslow', desc, 0, 'pg-home', inner, redirect), L
@@ -1099,6 +1114,24 @@ h1,h2,h3,h4,p,ol,ul,dl,figure,table{margin:0}
 .tt__more[open] summary{margin-bottom:0}
 
 /* ---------- service notice ---------- */
+/* ---------- skills and proficiencies ---------- */
+.skills{max-width:var(--max);margin:0 auto;padding:clamp(36px,5vw,64px) var(--gut) 0;scroll-margin-top:var(--barh)}
+.sk__stats{list-style:none;padding:0;margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+.sk__stats li{border:3px solid var(--ink);background:var(--white);padding:8px 14px 6px;font-weight:600;font-size:15px}
+.sk__stats b{font-size:22px;font-weight:800;margin-right:4px}
+.skg{margin-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.skc{background:var(--white);border:3px solid var(--ink)}
+.skc__h{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--c);color:var(--f);border-bottom:3px solid var(--ink);font-weight:800;font-size:19px;line-height:1.2;padding:10px 14px 8px}
+.skc__n{display:grid;place-items:center;min-width:28px;height:28px;border-radius:999px;background:var(--white);color:var(--ink);font-size:14px;padding:2px 7px 0;box-shadow:0 0 0 2px var(--ink)}
+.skc__p{padding:12px 14px 0;font-size:15px;color:var(--mute)}
+.skl{list-style:none;margin:0;padding:12px 14px 16px;display:flex;flex-wrap:wrap;gap:8px}
+.sk{display:inline-flex;flex-direction:column;justify-content:center;border:2px solid var(--ink);border-radius:14px;padding:6px 12px 4px;background:var(--white);color:var(--ink);line-height:1.25;max-width:100%}
+.sk b{font-weight:800;font-size:15px}
+.sk span{font-size:12.5px;color:var(--mute);font-weight:500}
+.sk.is-core{background:var(--ink);color:var(--white)}
+.sk.is-core span{color:var(--white);opacity:.78}
+@media (max-width:860px){.skg{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.sk__stats{gap:6px}.sk__stats li{padding:6px 10px 4px;font-size:13px}.sk__stats b{font-size:18px}.sk:not(.is-core) span{display:none}.sk{padding:5px 10px 3px}.sk b{font-size:14px}.skl{gap:6px}}
 .notice{padding-bottom:clamp(40px,6vw,72px)}
 .notice>*{max-width:960px}
 .notice__h{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;background:#ffd300;color:var(--ink);border:3px solid var(--ink);border-bottom:0;padding:10px 16px 8px}
