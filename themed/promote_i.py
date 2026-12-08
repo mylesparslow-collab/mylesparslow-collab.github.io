@@ -45,6 +45,7 @@ out[ROOT / 'assets/site/i.css'] = (MI / 'i.css').read_text()
 out[ROOT / 'assets/site/i.js'] = (MI / 'i.js').read_text()
 
 h = (MI / 'index.html').read_text()
+h = h.replace('data-root="../"', 'data-root=""')
 h = h.replace('"../assets/', '"assets/').replace("'../assets/", "'assets/")
 h = h.replace('"../demos/', '"demos/')
 h = h.replace('href="i.css"', 'href="assets/site/i.css"').replace('src="i.js"', 'src="assets/site/i.js"')
@@ -53,6 +54,7 @@ out[ROOT / 'index.html'] = icons(h, '../')
 
 for a in AREAS:
     t = (MI / a / 'index.html').read_text()
+    t = t.replace('data-root="../../"', 'data-root="../"')
     t = t.replace('"../../assets/', '"../assets/').replace("'../../assets/", "'../assets/")
     t = t.replace('"../../demos/', '"../demos/')
     t = t.replace('href="../i.css"', 'href="../assets/site/i.css"').replace('src="../i.js"', 'src="../assets/site/i.js"')
