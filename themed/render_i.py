@@ -136,7 +136,7 @@ def plen(pts):
 #   Business (13) : E with Creative, then a long NE diagonal across the middle of the map
 #   Creative (11) : E with Business, SE, then E along the lower right
 #   Design (5)    : SE from the hub, then E along the bottom
-CX, CY = 560, 700
+CX, CY = 560, 710
 G = 14  # lane pitch
 h = G / 2
 o = round(h * S2, 3)
@@ -158,13 +158,13 @@ WRAPW = {'legal': 176, 'research': 290, 'business': 170, 'creative': 150, 'desig
 
 # The corridor: Legal on the W lane, Research on the E lane, two capsules on it.
 LW, RE = CX - h, CX + h
-Y1 = 549               # Skippy L06 / Atlas R05
+Y1 = 549               # Atlas R05; Skippy L07 sits 5px above it (still within the interchange gap) so six flagships fit below it
 Y2 = 58                # Citation Gate L11 / citation audit R16
 TOP = 16               # Legal's run along the top
 LX = 185               # Legal's west column
 ROUTE['legal'] = [P(LW, CY), P(LW, TOP + 30), P(LW - 30, TOP), P(LX + 30, TOP), P(LX, TOP + 30), P(LX, 905)]
-PINS['legal'] = {0: P(LW, CY - 48), 5: P(LW, Y1), 9: P(LW, Y2), 10: P(LX, 105), BY['legal']['n'] - 1: P(LX, 905)}
-SIDES['legal'] = ['W'] * 11 + ['E'] * (BY['legal']['n'] - 11)
+PINS['legal'] = {0: P(LW, CY - 48), 6: P(LW, Y1 - 5), 10: P(LW, Y2), 11: P(LX, 105), BY['legal']['n'] - 1: P(LX, 905)}
+SIDES['legal'] = ['W'] * 12 + ['E'] * (BY['legal']['n'] - 12)
 
 ROUTE['research'] = [P(RE, CY + 175), P(RE, Y2), P(RE, Y2 - 23)]
 PINS['research'] = {0: P(RE, CY + 175), 1: P(RE, CY + 110), 2: P(RE, CY - 85), 4: P(RE, Y1), BY['research']['n'] - 2: P(RE, Y2), BY['research']['n'] - 1: P(RE, Y2 - 23)}
