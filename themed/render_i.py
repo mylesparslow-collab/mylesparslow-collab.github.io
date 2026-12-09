@@ -23,6 +23,10 @@ D = json.load(open(os.path.join(ROOT, 'themed', 'live.json'), encoding='utf-8'))
 HOME, ROOMS = D['home'], D['rooms']
 unesc = html.unescape
 
+import importlib.util as _ilu
+_sp = _ilu.spec_from_file_location('site_search', os.path.join(ROOT, 'themed', 'site_search.py'))
+SS = _ilu.module_from_spec(_sp); _sp.loader.exec_module(SS)
+
 
 def esc(s):
     return html.escape(s, quote=False)
@@ -586,6 +590,10 @@ def topbar(depth, cur):
 
 def page(title, desc, depth, cls, inner, head_extra=''):
     up = '../' * depth
+    site = '../' * (depth + 1)   # mockup-i sits one level below the site root; promote_i strips one ../
+    inner = inner.replace('</nav></header>', '</nav></header>' + SS.mount(site, N_CASES), 1)
+    head_extra = SS.head_links(site) + head_extra
+    inner = inner + '\n' + SS.script(site).strip()
     return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             '<meta name="color-scheme" content="light">\n<meta name="theme-color" content="#fbfaf7">\n'
@@ -1737,6 +1745,7 @@ def write(path, s):
 
 
 def main():
+    SS.build_index(D, ROOT, LINE)
     hp, L = home()
     write(os.path.join(OUT, 'index.html'), hp)
     for r in ROOMS:
