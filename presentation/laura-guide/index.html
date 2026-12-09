@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Laura Demo Guide</title>
+</head><body>
+<p style="font:600 14px/1.4 Inter,system-ui,sans-serif;margin:12px 16px"><a href="/presentation/thursday-demo/">&larr; Thursday demo page</a> &middot; <a href="/demos/conflion-sleek-demo.html" target="_blank" rel="noopener">Open the Sleek demo</a></p>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #f6f7f5; --card: #ffffff; --fg: #1d2420; --muted: #5d6963; --line: #dfe4df;
+  --accent: #3f6b57; --accent-soft: #e7f0eb; --copy-bg: #eef3ef; --copy-line: #b9cbbf;
+  --ok: #2f7a4d; --warn-bg: #fbf3e2; --warn-line: #e3cf9c; --who: #26352e; --who-fg: #ffffff;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141816; --card: #1c2220; --fg: #e8ece9; --muted: #9daaa3; --line: #2e3733;
+  --accent: #8fc3a8; --accent-soft: #22302a; --copy-bg: #24302b; --copy-line: #456054;
+  --ok: #7fcf9f; --warn-bg: #2d281b; --warn-line: #5b4e2b; --who: #cfe3d8; --who-fg: #17201c; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141816; --card: #1c2220; --fg: #e8ece9; --muted: #9daaa3; --line: #2e3733;
+  --accent: #8fc3a8; --accent-soft: #22302a; --copy-bg: #24302b; --copy-line: #456054;
+  --ok: #7fcf9f; --warn-bg: #2d281b; --warn-line: #5b4e2b; --who: #cfe3d8; --who-fg: #17201c; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; line-height: 1.5; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 28px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 4px; font-weight: 700; letter-spacing: -0.01em; }
+.sub { color: var(--muted); margin: 0 0 20px; }
+h2 { font-size: 1.2rem; margin: 36px 0 6px; font-weight: 700; }
+.story { color: var(--muted); margin: 0 0 14px; }
+.tip { background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; margin: 0 0 18px; font-size: 0.95rem; }
+.tip b { font-weight: 600; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 0 0 10px; }
+.card ul, .card ol { margin: 6px 0 0; padding-left: 20px; }
+.card li { margin: 4px 0; }
+.before li { margin: 6px 0; }
+.step { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; }
+.num { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; display: grid; place-items: center; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.body { min-width: 0; }
+.who { display: inline-block; background: var(--who); color: var(--who-fg); border-radius: 999px; padding: 1px 10px; font-size: 0.8rem; font-weight: 600; margin-right: 6px; vertical-align: 1px; white-space: nowrap; }
+.head { font-weight: 600; margin: 2px 0 2px; }
+b.k { font-weight: 600; background: transparent; border-bottom: 2px solid var(--copy-line); }
+.say { color: var(--muted); font-size: 0.93rem; margin: 8px 0 0; padding-left: 10px; border-left: 3px solid var(--line); }
+.say em { font-style: normal; font-weight: 600; color: var(--fg); }
+.cp { font: inherit; font-size: 0.95em; color: var(--fg); background: var(--copy-bg); border: 1px solid var(--copy-line); border-radius: 7px; padding: 1px 8px; margin: 1px 0; cursor: pointer; text-align: left; max-width: 100%; overflow-wrap: anywhere; position: relative; }
+.cp:hover { border-color: var(--accent); }
+.cp:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cp::after { content: "copy"; font-size: 0.68rem; color: var(--muted); margin-left: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+.cp.done { border-color: var(--ok); }
+.cp.done::after { content: "copied ✓"; color: var(--ok); font-weight: 600; }
+.cp.block { display: block; width: 100%; padding: 10px 12px; font-size: 0.82rem; line-height: 1.45; white-space: pre-wrap; margin-top: 8px; }
+.cp.block::after { display: block; margin: 8px 0 0; }
+table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 0.95rem; }
+.scroll { overflow-x: auto; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 8px 4px 0; }
+td { padding: 5px 8px 5px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 12px; padding: 12px 16px; }
+.warn ul { margin: 6px 0 0; padding-left: 20px; }
+.warn li { margin: 5px 0; }
+#toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--who); color: var(--who-fg); padding: 7px 16px; border-radius: 999px; font-size: 0.9rem; font-weight: 600; opacity: 0; transition: opacity .15s; pointer-events: none; }
+#toast.on { opacity: 1; }
+@media (max-width: 520px) { .step { grid-template-columns: 1fr; gap: 6px; } }
+</style>
+
+<div class="wrap">
+  <h1>Laura demo guide</h1>
+  <p class="sub">Conflicts and lateral hires on Conflion Sleek (or Ledger). Two flows, about 15 minutes together. Short on time? Flow 1, steps 1 to 5, shows everything new in about 6 minutes.</p>
+
+  <div class="card before">
+    <div class="head">New since Brad's demo</div>
+    <ul>
+      <li><b>Full matter facts on every hit.</b> Each matter a hit lands on shows the client and client number, the responsible lawyer, when it opened, when it was last billed, and whether it is open or closed. Matters behind a wall are counted, never shown.</li>
+      <li><b>Low-risk hits default to No conflict.</b> One click confirms them all under the analyst's name. High and medium risk hits are still decided one by one.</li>
+      <li><b>Generate report.</b> A dense PDF or an interactive page (search, filter, sort) of every hit and its matters, led by the signed-off conflicts summary and the analyst's decisions. Every copy is written to the audit trail before the file is made.</li>
+    </ul>
+  </div>
+
+  <div class="card before">
+    <div class="head">Points that matter to firm leadership</div>
+    <ul>
+      <li><b>Speed without giving up judgment:</b> the rules suggest, a person decides, and the routine hits take one click instead of one each.</li>
+      <li><b>Everything is on the record:</b> who decided what and when, every report copy, every sign-off. Nothing is signed for anyone.</li>
+      <li><b>Walls hold everywhere:</b> on screen, in the reports and in the summary text, a walled matter is counted, never named.</li>
+      <li><b>One flow from first names to open matter:</b> the quick check becomes the request, and the matter opens itself after the last sign-off.</li>
+    </ul>
+  </div>
+
+  <div class="card before">
+    <div class="head">Talking points for Laura (COO and CFO)</div>
+    <ul>
+      <li><b>Cost.</b> Intapp quoted about $250,000 a year for conflicts alone. Conflion covers conflicts and new business intake in one system, with lateral hiring, walls and waivers built in, not sold as add-ons.</li>
+      <li><b>Time back for the conflicts team.</b> In this demo, 3 of the 8 hits clear in one click. The request carries over from the quick check without retyping, sign-offs route themselves, and the matter opens itself. The hit report is one button, not something put together by hand.</li>
+      <li><b>Billing is protected.</b> A matter can open "not cleared to work", but billing stays on hold until conflicts are signed off and every signed waiver is uploaded (Flow 1, steps 10 and 11). Finance confirms a lateral's fee exclusion before the hire is confirmed (Flow 2, step 7).</li>
+      <li><b>Aderant billing data where decisions are made.</b> Every hit shows when each matter was last billed and whether it is open or closed. With the Aderant connection on, client and matter pages show billing status and the last billed date. Write-back to Aderant is off by default and needs approval.</li>
+      <li><b>Audit and risk control.</b> Every decision, sign-off, waiver upload and report copy is recorded with who and when, in a tamper-evident audit trail. Overruling a rule needs a written reason. Walls are checked independently at every exit, reports included.</li>
+    </ul>
+  </div>
+
+  <div class="tip"><b>Click any shaded text to copy it</b>, then paste it into the field. A small "copied" note confirms it. Try it: <button class="cp" data-copy="Seaholm Cold Chain Corp.">Seaholm Cold Chain Corp.</button></div>
+
+  <div class="card before">
+    <div class="head">Before you start</div>
+    <ul>
+      <li><b>Switch people</b> by clicking the name at the bottom of the left menu. You need Priya Raman (associate), Dana Whitfield (conflicts analyst), Marcus Bell (practice group leader), Elena Sorensen (general counsel) and Rita Okonkwo (finance).</li>
+      <li><b>Keep one tab open</b> for the whole demo and do not try the flows first in the same tab, so the numbers match: quick check QC-2026-0010, request NBI-1131, matter 019968.0001, wall W-0010. To start over, use an Incognito window or Reset demo data.</li>
+      <li><b>Have any PDF ready</b> on your Mac to upload as the two signed waivers in Flow 1, step 11.</li>
+      <li>Every Sleek step was clicked through again on the live Sleek demo on December 8, 2026 (29 of 29); Ledger was checked on December 4 (28 of 28). The names are fictional sample stories.</li>
+      <li><b>Ledger look:</b> the same steps work. Hits are a table there: click a row to open its side card with the matter facts and the decision buttons.</li>
+    </ul>
+  </div>
+
+  <h2>Flow 1: check names, new business request, opening</h2>
+  <p class="story">A tug hit Seaholm's barge at the port. Seaholm is a new client, the tug company is the other side, and the port (a current firm client) may share the blame. That gives a real conflict, a waiver and a clean opening.</p>
+
+  <div class="card step"><div class="num">1</div><div class="body">
+    <div class="head"><span class="who">Priya Raman</span>Click <b class="k">New</b> in the menu, then the card <b class="k">Quick Check</b>.</div>
+    <div class="scroll"><table>
+      <tr><th>Party</th><th>Name</th><th>Relationship</th><th>Side</th></tr>
+      <tr><td>1</td><td><button class="cp" data-copy="Seaholm Cold Chain Corp.">Seaholm Cold Chain Corp.</button></td><td>Plaintiff</td><td>Client (already set)</td></tr>
+      <tr><td>2</td><td><button class="cp" data-copy="Kittredge Tug &amp; Barge Co.">Kittredge Tug &amp; Barge Co.</button></td><td>Defendant</td><td>Adverse</td></tr>
+      <tr><td>3</td><td><button class="cp" data-copy="Bayport Harbor District">Bayport Harbor District</button></td><td>Interested party</td><td>Potentially adverse</td></tr>
+    </table></div>
+    <ul>
+      <li>Party 2 description: <button class="cp" data-copy="Owns the tug that hit the barge">Owns the tug that hit the barge</button></li>
+      <li>Click <b class="k">Add a party</b> to get the row for party 3.</li>
+      <li>Practice area: <b class="k">Litigation</b></li>
+      <li>Anything the conflicts team should know: <button class="cp" data-copy="A tug hit Seaholm's barge at the Port of Bayport. Seaholm wants to sue the tug owner; the port may share the blame.">A tug hit Seaholm's barge at the Port of Bayport. Seaholm wants to sue the tug owner; the port may share the blame.</button></li>
+      <li>Click <b class="k">Send quick check</b>.</li>
+    </ul>
+    <p class="say"><em>Point out:</em> names only, under a minute. No matter details are needed yet.</p>
+  </div></div>
+
+  <div class="card step"><div class="num">2</div><div class="body">
+    <div class="head"><span class="who">Dana Whitfield</span>Open <b class="k">Requests</b> and click the Seaholm quick check (QC-2026-0010).</div>
+    <p style="margin:4px 0 0">It opens straight on the hit review, one page, 8 hits: 2 high risk, 3 medium, 3 low.</p>
+    <p class="say"><em>Point out:</em> the small table under each hit. For the first Seaholm hit it shows matter 019881.0001, Halvorsen Shipping LLC (019881), Marcus Bell, opened April 2011, closed September 2014. Bayport Harbor District is a current client, so it is high risk. Kittredge was found under its new name, Bayport Tug &amp; Barge. Ethical wall W-0007 covers some of these matters, and the wall tag says so.</p>
+  </div></div>
+
+  <div class="card step"><div class="num">3</div><div class="body">
+    <div class="head"><span class="who">Dana Whitfield</span>Clear the 3 low-risk hits in one click, then decide the other 5.</div>
+    <ol>
+      <li>In the green bar at the top, click <b class="k">Confirm No conflict for 3 low-risk hits</b>.</li>
+      <li>On each remaining hit the suggested button has a <b>dashed outline</b>. Click it.</li>
+      <li>The second Seaholm hit ("named on request NBI-1109", high risk) needs a reason before No conflict. Paste this into its <b>Why</b> box, then click <b class="k">No conflict</b>: <button class="cp" data-copy="Our own new client, named as adverse on the other pending request; the requester confirmed. No conflict.">Our own new client, named as adverse on the other pending request; the requester confirmed. No conflict.</button></li>
+      <li>On Bayport Harbor District the dashed button is <b class="k">Needs a waiver</b>.</li>
+    </ol>
+    <p class="say"><em>Point out:</em> the routine hits took one click, recorded under Dana's name. The risky ones still get a person's decision, and a high-risk hit set aside needs a written reason.</p>
+  </div></div>
+
+  <div class="card step"><div class="num">4</div><div class="body">
+    <div class="head"><span class="who">Dana Whitfield</span>Click <b class="k">Sign off and send results</b> on the same page.</div>
+    <p class="say"><em>Point out:</em> marking the hit "Needs a waiver" created the waiver requirement by itself. The results text is written from Dana's decisions, without AI.</p>
+  </div></div>
+
+  <div class="card step"><div class="num">5</div><div class="body">
+    <div class="head"><span class="who">Dana Whitfield</span>Click <b class="k">Generate report</b>, then <b class="k">PDF report</b>. Open the download.</div>
+    <p style="margin:4px 0 0">Then click <b class="k">Generate report</b> again and pick <b class="k">Interactive report (HTML)</b>. Open it and try the search box or the High risk filter.</p>
+    <p class="say"><em>Point out:</em> the signed-off conflicts summary leads the report, then the decisions (who, when, why, which waivers are still missing), then every hit with its matters. A note on screen confirms the copy went into the audit trail. The interactive page works offline and makes no outside requests.</p>
+  </div></div>
+
+  <div class="card step"><div class="num">6</div><div class="body">
+    <div class="head"><span class="who">Priya Raman</span>Click <b class="k">Home</b>, open <b class="k">Quick check results are back</b>, then click <b class="k">Start the new business request</b>.</div>
+    <p class="say"><em>Point out:</em> one flow, not two. The parties, the search and all 8 decisions carry over. QC-2026-0010 becomes NBI-1131, and only new names are searched again. The quick check summary on the form has its own Generate report button too.</p>
+  </div></div>
+
+  <div class="card step"><div class="num">7</div><div class="body">
+    <div class="head"><span class="who">Priya Raman</span>Fill the request. Nothing to type.</div>
+    <ol>
+      <li>Click <b class="k">Use Seaholm Cold Chain: dispute</b>.</li>
+      <li>Click the <b class="k">Continue</b> button.</li>
+      <li>Choose <b class="k">New client</b>, then <b class="k">Continue</b>.</li>
+      <li><b class="k">Continue</b> once more to reach the review.</li>
+      <li>Click <b class="k">Send to conflicts</b>.</li>
+    </ol>
+  </div></div>
+
+  <div class="card step"><div class="num">8</div><div class="body">
+    <div class="head"><span class="who">Dana Whitfield</span>Open <b class="k">Requests</b>, click <b class="k">NBI-1131</b>, then <b class="k">Sign off conflicts</b>.</div>
+    <p style="margin:4px 0 0">If an Approve button shows afterwards, click it.</p>
+    <p class="say"><em>Point out:</em> the top line says what is left and who it is waiting on.</p>
+  </div></div>
+
+  <div class="card step"><div class="num">9</div><div class="body">
+    <div class="head"><span class="who">Marcus Bell</span>Click <b class="k">Home</b>, open <b class="k">Seaholm Cold Chain: dispute</b>, click <b class="k">Approve</b>.</div>
+    <div class="head" style="margin-top:8px"><span class="who">Elena Sorensen</span>The same: <b class="k">Home</b>, the request, <b class="k">Approve</b>.</div>
+    <p style="margin:4px 0 0">Either order works.</p>
+    <p class="say"><em>Point out:</em> the sign-off route is built from the firm's rules. The general counsel step was added because of the high-risk hit.</p>
+  </div></div>
+
+  <div class="card step"><div class="num">10</div><div class="body">
+    <div class="head"><span class="who">Dana Whitfield</span>Open <b class="k">Requests</b>, click <b class="k">NBI-1131</b>, then <b class="k">Go to the matter</b>.</div>
+    <p class="say"><em>Point out:</em> nobody had to open the matter. It opened by itself after the last sign-off, as 019968.0001. It is not cleared to work until both signed waivers arrive, and billing is on hold.</p>
+  </div></div>
+
+  <div class="card step"><div class="num">11</div><div class="body">
+    <div class="head"><span class="who">Dana Whitfield</span>Clear it with the two signed waivers.</div>
+    <ol>
+      <li>On the matter, click <b class="k">View intake NBI-1131</b>, then <b class="k">Open the full waiver</b>. There is one row for each client whose consent is needed.</li>
+      <li>Bayport Harbor District row, who signed: <button class="cp" data-copy="Joan Achterberg, General Counsel, Bayport Harbor District">Joan Achterberg, General Counsel, Bayport Harbor District</button>. Tick <b class="k">Informed written consent confirmed</b>, click <b class="k">Upload signed copy</b> and pick any PDF.</li>
+      <li>The page still names Seaholm as missing. Seaholm row, who signed: <button class="cp" data-copy="Mara Lindqvist, Chief Executive Officer, Seaholm Cold Chain Corp.">Mara Lindqvist, Chief Executive Officer, Seaholm Cold Chain Corp.</button>. Tick the box and upload a PDF the same way.</li>
+    </ol>
+    <p class="say"><em>Point out:</em> the waiver follows the hit: both clients must consent, and the matter stays not cleared until both signed copies are in. Conflion never signs for anyone. The page now reads "Nothing. The team may start work."</p>
+  </div></div>
+
+  <div class="card step"><div class="num">12</div><div class="body">
+    <div class="head"><span class="who">Dana Whitfield</span>Optional: two quick searches. Click <b class="k">Work</b> at the top, then <b class="k">Search</b> in the menu.</div>
+    <ul>
+      <li>Search by client number: <button class="cp" data-copy="019883">019883</button> finds Bayport Harbor District.</li>
+      <li>Search a broad word: <button class="cp" data-copy="Holdings">Holdings</button> lists about 430 close matches out of about 1,500, with a button to include all.</li>
+    </ul>
+  </div></div>
+
+  <h2>Flow 2: a lateral hire</h2>
+  <p class="story">Nora Castellanos, a litigator at Whitcombe Reyes LLP, is joining. At her old firm she acted for Kittredge against Bayport Harbor District, the firm's current client, and she knows Bayport's confidences. That needs consent. One other matter only needs a screen, and three are clean.</p>
+
+  <div class="card step"><div class="num">1</div><div class="body">
+    <div class="head"><span class="who">Dana Whitfield</span>Click <b class="k">Lateral hires</b> in the menu, then <b class="k">New candidate</b>.</div>
+    <ul>
+      <li>Candidate name: <button class="cp" data-copy="Nora Castellanos">Nora Castellanos</button></li>
+      <li>Current or former employer: <button class="cp" data-copy="Whitcombe Reyes LLP">Whitcombe Reyes LLP</button></li>
+      <li>Practice area: <b class="k">Litigation</b></li>
+      <li>Expected start date, typed into the date box: <button class="cp" data-copy="01/11/2027">01/11/2027</button></li>
+      <li>Click <b class="k">Create questionnaire</b>.</li>
+    </ul>
+  </div></div>
+
+  <div class="card step"><div class="num">2</div><div class="body">
+    <div class="head"><span class="who">Dana Whitfield</span>Click <b class="k">Import a spreadsheet</b>, paste this, then click <b class="k">Import 5 prior matters</b>.</div>
+    <button class="cp block" id="csv"></button>
+    <p class="say"><em>Point out:</em> every client and adverse name was searched against the firm at once: 2 rows with hits, 3 clean.</p>
+  </div></div>
+
+  <div class="card step"><div class="num">3</div><div class="body">
+    <div class="head"><span class="who">Dana Whitfield</span>Click <b class="k">Accept all 3 recommended</b>.</div>
+    <p style="margin:4px 0 0">Only rows with no hits at all are cleared. The other two stay for a person.</p>
+  </div></div>
+
+  <div class="card step"><div class="num">4</div><div class="body">
+    <div class="head"><span class="who">Dana Whitfield</span>Kittredge row: click <b class="k">Consent needed</b>.</div>
+    <p class="say"><em>Point out:</em> she substantially took part and has Bayport's confidential information, so a screen is not enough under the California rule. The star marks the recommended call. A lawyer can still pick another answer, which asks for a reason and is recorded as overruling the rule.</p>
+  </div></div>
+
+  <div class="card step"><div class="num">5</div><div class="body">
+    <div class="head"><span class="who">Dana Whitfield</span>Orchid Bay row: click <b class="k">Screen</b>.</div>
+    <p class="say"><em>Point out:</em> minor participation and no confidences, so a screen is enough. Clicking Screen made wall W-0010 by itself. There is no separate "create wall" step.</p>
+  </div></div>
+
+  <div class="card step"><div class="num">6</div><div class="body">
+    <div class="head"><span class="who">Dana Whitfield</span>Work down the pre-start checklist.</div>
+    <ol>
+      <li>Click <b class="k">Record written consent</b>. In the box that pops up, paste: <button class="cp" data-copy="Joan Achterberg, GC; signed consent in the lateral file">Joan Achterberg, GC; signed consent in the lateral file</button></li>
+      <li>Optional: open the <b class="k">Cohort check</b> section. It already ran with the search. Click <b class="k">Run again</b> if you want to show it.</li>
+      <li>Click <b class="k">Mark sent</b> (the notice to the former client).</li>
+      <li>Click <b class="k">Record signed acknowledgment</b> (Nora's). If it already shows as recorded, skip it.</li>
+    </ol>
+    <p class="say"><em>Point out:</em> the checklist ticks itself off with who did what and when. Only the fee exclusion by finance is left.</p>
+  </div></div>
+
+  <div class="card step"><div class="num">7</div><div class="body">
+    <div class="head"><span class="who">Rita Okonkwo</span>Click <b class="k">Home</b>, open <b class="k">Confirm the fee exclusion in billing</b>, then click <b class="k">Confirm fee exclusion in billing</b>.</div>
+    <p class="say"><em>Point out:</em> finance confirms that Nora gets no share of fees from the screened matter before she starts.</p>
+  </div></div>
+
+  <div class="card step"><div class="num">8</div><div class="body">
+    <div class="head"><span class="who">Dana Whitfield</span>Open <b class="k">Lateral hires</b>, click <b class="k">Nora Castellanos</b>, then <b class="k">Confirm hire</b>.</div>
+    <p style="margin:4px 0 0">Her page ends on Hired.</p>
+  </div></div>
+
+  <h2>What to avoid</h2>
+  <div class="warn">
+    <ul>
+      <li><b>Do not start the request as Marcus Bell.</b> The demo records a personal interest for him, so his approval goes to Elena Sorensen. Use Priya as written.</li>
+      <li><b>Skip the AI buttons</b> unless you are on the live-AI demo. Without a model connected they say so.</li>
+      <li><b>The big firm (54,000 matters) is not in the browser demo.</b> The demo uses the normal Ashford &amp; Vale sample data.</li>
+      <li><b>Never put real firm data in a browser demo.</b></li>
+    </ul>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite">Copied</div>
+
+<script>
+(function () {
+  var csv = [
+    'Client,Adverse parties,Description,Role,From,To,Participation,Confidential information',
+    'Kittredge Tug & Barge Co.,Bayport Harbor District,Berth damage claim against the port,client,2022,2024,substantial,yes',
+    'Orchid Bay Marine LLC,Halvorsen Shipping LLC,Cargo spoilage claim,client,2019,2021,minor,no',
+    'Larkspur Ferry Lines,Coastal Grain Cooperative,Charter dispute,client,2020,2022,minor,no',
+    'Tamarind Row Restaurants,Fenwick Dairy Group,Lease dispute,client,2021,2022,minor,no',
+    'Northgate Cold Storage,Yarrow Packaging LLC,Warranty claim,client,2022,2023,minor,no'
+  ].join('\n');
+  var c = document.getElementById('csv'); c.textContent = csv; c.setAttribute('data-copy', csv);
+  var toast = document.getElementById('toast'), t1;
+  function mark(el) {
+    el.classList.add('done'); toast.classList.add('on');
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('done'); }, 2500);
+    clearTimeout(t1); t1 = setTimeout(function () { toast.classList.remove('on'); }, 1200);
+  }
+  function fallback(el, text) {
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    if (ok) mark(el); else { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('.cp') : null; if (!el) return;
+    var text = el.getAttribute('data-copy');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { mark(el); }, function () { fallback(el, text); });
+    else fallback(el, text);
+  });
+})();
+</script>
+
+</body></html>
