@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#fbfaf7">
+<title>Conflion: Copilot prompts and info sheets — Myles Parslow</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{--paper:#fbfaf7;--white:#fff;--ink:#16161a;--mute:#56565e;--rule:#d8d4cb;--blue:#0019a8;--orange:#e16e39;
+  --ff:"Overpass",system-ui,-apple-system,"Segoe UI",sans-serif;--gut:clamp(16px,4vw,48px)}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--ff);overflow-x:clip}
+h1,h2,h3,p,ol,ul{margin:0}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 var(--gut)}
+/* gate */
+.gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px var(--gut)}
+.gate__box{width:100%;max-width:400px;border:2px solid var(--ink);background:var(--white);padding:32px 28px}
+.gate__k{font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.gate h1{font-weight:800;font-size:30px;line-height:1.1;margin-top:8px}
+.gate p{color:var(--mute);margin-top:8px}
+.gate form{display:flex;gap:8px;margin-top:20px}
+.gate input{flex:1;min-width:0;font:600 20px/1 var(--ff);letter-spacing:.3em;padding:12px 14px;border:2px solid var(--ink);border-radius:0;background:var(--paper)}
+.gate button{font:800 16px/1 var(--ff);padding:12px 18px;border:2px solid var(--ink);background:var(--ink);color:var(--white);cursor:pointer;border-radius:0}
+.gate__err{color:#b00020!important;font-weight:600;min-height:1.55em}
+/* page */
+.top{border-bottom:2px solid var(--ink)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px}
+.top a{font-weight:800;text-decoration:none}
+.top a.back{font-weight:600;font-size:15px;text-decoration:underline}
+.hero{padding:44px 0 8px}
+.hero h1{font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.04}
+.hero p{color:var(--mute);margin-top:12px;max-width:64ch;font-size:18px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.jump a{font-weight:600;font-size:15px;border:2px solid var(--ink);padding:6px 12px;border-radius:999px;text-decoration:none;background:var(--white)}
+.jump a:hover{background:var(--ink);color:var(--white)}
+.warn{margin-top:22px;border:3px solid var(--ink);background:var(--white);padding:16px 18px;font-weight:600}
+.warn b{color:var(--orange)}
+.steps{margin-top:16px;padding-left:1.3em;display:grid;gap:6px}
+section{padding:40px 0 4px}
+.sh{border-bottom:2px solid var(--ink);padding-bottom:8px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sh h2{font-weight:800;font-size:clamp(22px,2.6vw,30px);line-height:1.1}
+.sh span{color:var(--mute);font-size:15px}
+h3.group{font-weight:800;font-size:19px;margin:26px 0 4px}
+.lead{color:var(--mute);margin-top:12px;max-width:70ch}
+.prompt{border:2px solid var(--ink);background:var(--white);padding:14px 16px;margin-top:12px}
+.prompt__h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.prompt__t{font-weight:800;font-size:17px}
+.prompt pre{margin:10px 0 0;white-space:pre-wrap;word-wrap:break-word;font:400 15.5px/1.55 var(--ff);color:var(--ink);background:var(--paper);border-left:4px solid var(--rule);padding:10px 12px}
+.prompt.key{border-width:3px}
+.prompt.key pre{border-left-color:var(--orange)}
+.btns{display:flex;gap:8px;flex:none}
+.copy,.print{flex:none;font:600 14px/1 var(--ff);background:none;border:2px solid var(--ink);padding:7px 12px;cursor:pointer;border-radius:999px;color:var(--ink)}
+.copy:hover,.print:hover{background:var(--ink);color:var(--white)}
+.sheet{border:3px solid var(--ink);background:var(--white);padding:22px 24px;margin-top:16px}
+.sheet__h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.sheet__k{font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.sheet h3{font-weight:800;font-size:24px;line-height:1.15;margin-top:4px}
+.sheet h4{font-weight:800;font-size:16px;margin:18px 0 4px;text-transform:uppercase;letter-spacing:.06em;color:var(--blue)}
+.sheet p{margin-top:10px}
+.sheet ul{margin-top:6px;padding-left:1.2em;display:grid;gap:4px}
+.sheet .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.sheet .fig{border:2px solid var(--ink);padding:10px 12px}
+.sheet .fig b{display:block;font-size:24px;font-weight:800;line-height:1.1;color:var(--orange)}
+.sheet .fig span{font-size:14px;color:var(--mute)}
+.sheet .foot{color:var(--mute);font-size:14px;margin-top:16px}
+footer{padding:48px 0 40px;color:var(--mute);font-size:14px}
+@media (max-width:560px){.prompt__h{flex-wrap:wrap}}
+@media print{
+  body{background:#fff;font-size:12pt}
+  .top,.hero,.warn,section:not(.printing),footer,.btns,.gate,.sh{display:none!important}
+  section.printing{padding:0}
+  section.printing .sheet:not(.printing),section.printing>p,section.printing>h3{display:none!important}
+  .sheet{border:none;padding:0;margin:0}
+}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+  <div class="gate__box">
+    <p class="gate__k">Myles Parslow</p>
+    <h1>Conflion at work</h1>
+    <p>Enter the key to open the Copilot prompts and info sheets.</p>
+    <form id="gateForm" autocomplete="off">
+      <label for="key" style="position:absolute;left:-9999px">Key</label>
+      <input id="key" type="password" inputmode="numeric" autocomplete="off" required autofocus>
+      <button type="submit">Open</button>
+    </form>
+    <p class="gate__err" id="gateErr" aria-live="polite"></p>
+  </div>
+</div>
+
+<div id="page" hidden>
+<header class="top"><div class="wrap"><a href="/">Myles Parslow</a><a class="back" href="/presentation/">Back to the presentation</a></div></header>
+<main class="wrap">
+  <div class="hero">
+    <h1>Conflion at work: Copilot prompts and info sheets</h1>
+    <p>Prompts to paste into Microsoft 365 Copilot on the work computer, and short sheets on Conflion to read, print or share.</p>
+    <nav class="jump" aria-label="On this page">
+      <a href="#start">Start here</a><a href="#explain">Explain it</a><a href="#fields">Map the fields</a><a href="#pilot">Plan the pilot</a><a href="#it">IT and security</a><a href="#sheets">Info sheets</a>
+    </nav>
+  </div>
+  <div class="warn"><b>Keep client names out.</b> None of these prompts needs a client, a matter or a person&rsquo;s name. When mapping fields, paste only the column headings, never rows of data. Copilot can be wrong, so check anything important.</div>
+
+  <section id="start" aria-labelledby="h-start">
+    <div class="sh"><h2 id="h-start">Start here</h2><span>once per new Copilot chat</span></div>
+    <ol class="steps">
+      <li>Open Microsoft 365 Copilot (the Copilot app, or copilot.microsoft.com signed in with your work account).</li>
+      <li>Start a new chat and paste the <b>Conflion briefing</b> below. Copilot does not know Conflion, and a new chat forgets the last one.</li>
+      <li>Then paste any prompt from this page. Fill in the words in [square brackets] first.</li>
+    </ol>
+    <div class="prompt key">
+      <div class="prompt__h"><span class="prompt__t">The Conflion briefing (paste first)</span><span class="btns"><button class="copy" type="button">Copy</button></span></div>
+<pre>Here is background for the rest of this chat. Please read it and reply "Ready" before I ask anything.
+
+Conflion is a conflicts-checking and new business intake system for law firms, built by me (Myles). Today it is demo ready and has been tested only on a made-up firm.
+
+What it does:
+- New business intake: quick checks and new matter forms, with a quick check summary carried onto the form and a one-click "No changes, skip this stage" re-check at submission.
+- Conflict searches across clients, matters and parties that catch spelling variants, nicknames, former names and corporate families, with wildcard and Boolean search as a backup. Client numbers are searchable everywhere.
+- Hit review: full matter facts on every hit, keyboard shortcuts, low-risk hits that clear in one click, decisions with reasons, and a hit report as PDF or interactive web page.
+- Waivers that follow the hit: one row and one signed upload per consenting client; affiliates are treated like clients. Conflion never signs for anyone; a waiver counts only once the signed copy is uploaded.
+- Ethical walls checked twice (in the server and again inside the database); screened lawyers' secretaries are screened too. A walled matter is never sent to a screened person's screen.
+- Lateral hires and incoming firms: the same search and review screens, portable and former clients flagged, and earlier decisions re-checked when the lateral arrives.
+- Escalation to the general counsel, a full audit screen, and a tamper-evident, hash-chained record of every change.
+- Two looks for the same program (Sleek and Ledger), chosen firm-wide.
+
+How it runs:
+- On the firm's own server inside the firm network (Rust server, PostgreSQL database), used in a browser or a desktop app. No firm data goes to me or to any outside service.
+- Sign-in through Microsoft Entra ID, with Duo applied as for any firm app.
+- Connects to Aderant through Aderant's supported API, read-only first; any write-back is off by default, starts as a dry run and needs a person's approval. Spreadsheet import is available from day one.
+- AI is optional and can be locked off for everyone by policy. AI never decides a conflict; a person always decides.
+
+Rules for your answers: do not include client names, matter names or other confidential details; write in plain English for busy lawyers and staff; keep it short unless I ask for more.</pre>
+    </div>
+  </section>
+
+  <section id="explain" aria-labelledby="h-explain">
+    <div class="sh"><h2 id="h-explain">Explain Conflion to colleagues</h2></div>
+    <div class="prompt"><div class="prompt__h"><span class="prompt__t">A two-minute explanation</span><span class="btns"><button class="copy" type="button">Copy</button></span></div>
+<pre>Using the Conflion briefing, write a short explanation (about 150 words) I can say out loud to [a conflicts analyst / a partner / the general counsel / firm leadership]. Lead with what it saves them, not how it is built.</pre></div>
+    <div class="prompt"><div class="prompt__h"><span class="prompt__t">An email asking for 20 minutes</span><span class="btns"><button class="copy" type="button">Copy</button></span></div>
+<pre>Using the Conflion briefing, draft a short, friendly email from me to [name and role] asking for 20 minutes to show them Conflion. Mention one thing that matters to their job: [for example, faster hit review / fewer keystrokes / walls checked twice / lateral checks]. Give me two subject line options. Do not send anything.</pre></div>
+    <div class="prompt"><div class="prompt__h"><span class="prompt__t">Questions people will ask, with answers</span><span class="btns"><button class="copy" type="button">Copy</button></span></div>
+<pre>Using the Conflion briefing, list the 10 questions [conflicts staff / lawyers / IT / firm management] are most likely to ask about Conflion, each with a two-sentence answer. Where the briefing does not give the answer, say "Ask Myles" instead of guessing.</pre></div>
+    <div class="prompt"><div class="prompt__h"><span class="prompt__t">Compare it with how we work today</span><span class="btns"><button class="copy" type="button">Copy</button></span></div>
+<pre>Here are the steps our team follows today for a new matter, from request to opening: [describe the steps, no client names]. Using the Conflion briefing, make a two-column table: today's step, and how that step would work in Conflion. Then list the three places where time would be saved most.</pre></div>
+  </section>
+
+  <section id="fields" aria-labelledby="h-fields">
+    <div class="sh"><h2 id="h-fields">Map the firm&rsquo;s Aderant and iManage fields</h2><span>headings only, no data</span></div>
+    <p class="lead">This is how the earlier Aderant import was matched to the firm&rsquo;s own report headings. Paste only the header row of a report, never the rows under it.</p>
+    <div class="prompt"><div class="prompt__h"><span class="prompt__t">Which reports hold what Conflion needs</span><span class="btns"><button class="copy" type="button">Copy</button></span></div>
+<pre>For a conflicts system import, I need these kinds of information from Aderant: clients (number, name, open date, status), matters (number, name, client number, open and close dates, status, responsible and billing attorney, practice area, office), parties on each matter (party name, relationship or position to our client, whether a person or an organisation), corporate parents and affiliates, and adverse parties. Which Aderant reports or exports at our firm are likely to hold each of these, and who usually runs them? List any report names you can find in our files or sites. Show only report names and column headings, never client or matter data.</pre></div>
+    <div class="prompt"><div class="prompt__h"><span class="prompt__t">Match the headings to Conflion&rsquo;s fields</span><span class="btns"><button class="copy" type="button">Copy</button></span></div>
+<pre>Below are column headings from one of our Aderant reports. Match each heading to the closest of these Conflion import fields: Client Number, Client Name, Client Open Date, Client Status, Matter Number, Matter Name, Matter Open Date, Matter Close Date, Matter Status, Responsible Attorney, Billing Attorney, Practice Area, Office, Party Name, Party Relationship Code, Party Position (client / adverse / related / other), Person or Organisation, Parent Company, Aderant Entity ID. Give me a table: heading, Conflion field, how sure you are (high / medium / low), and a note on anything that needs splitting, such as "Name (code)" in one column. List any headings that match nothing, and any Conflion fields that no heading covers.
+
+Headings:
+[paste the header row only]</pre></div>
+    <div class="prompt"><div class="prompt__h"><span class="prompt__t">Relationship codes</span><span class="btns"><button class="copy" type="button">Copy</button></span></div>
+<pre>Our matter party reports use short relationship codes. Find where our firm lists these codes and what each means (for example in a conflicts procedures document or an Aderant guide). Give me a table of code, meaning, and whether that party is usually our client, adverse, related to the client, or other. Do not include any party names.</pre></div>
+    <div class="prompt"><div class="prompt__h"><span class="prompt__t">iManage workspaces and security</span><span class="btns"><button class="copy" type="button">Copy</button></span></div>
+<pre>For a possible link between a conflicts system and iManage: How are our iManage workspaces organised (by client and matter number or otherwise)? Which tool manages ethical walls or security in iManage today? Who in IT owns iManage? Answer from our own documents if you can, and say where you found each answer.</pre></div>
+  </section>
+
+  <section id="pilot" aria-labelledby="h-pilot">
+    <div class="sh"><h2 id="h-pilot">Plan the pilot</h2></div>
+    <div class="prompt"><div class="prompt__h"><span class="prompt__t">A one-page pilot plan</span><span class="btns"><button class="copy" type="button">Copy</button></span></div>
+<pre>Using the Conflion briefing, draft a one-page plan for a supervised side-by-side pilot of Conflion's conflicts features. Our current conflicts system stays the system of record during the pilot. Include: goal, who takes part, what IT provides (a test server, sign-in setup, a copy of client, matter and party history), the steps in order, how long each takes, how we measure success, and who signs off. Pilot length: [for example, 4 weeks]. Team: [roles only].</pre></div>
+    <div class="prompt"><div class="prompt__h"><span class="prompt__t">How to measure success</span><span class="btns"><button class="copy" type="button">Copy</button></span></div>
+<pre>Suggest 6 to 8 measures for a conflicts-system pilot that the conflicts team and firm management would both trust. Include: replaying past searches through both systems and explaining every difference in writing, time from request to cleared, keystrokes or clicks per check, missed hits (target zero), wall incidents (target zero), and user satisfaction. For each, say how to collect it without extra work for the team.</pre></div>
+    <div class="prompt"><div class="prompt__h"><span class="prompt__t">A short business case for management</span><span class="btns"><button class="copy" type="button">Copy</button></span></div>
+<pre>Using the Conflion briefing, draft a one-page memo to firm management on why a Conflion pilot is worth doing. Cover operations (time saved per check, fewer hand-offs), risk (walls checked twice, tamper-evident audit trail, a person decides every conflict) and cost (what we spend on conflicts software and staff time today: [figures if known]). Keep it sober and factual, no hype.</pre></div>
+    <div class="prompt"><div class="prompt__h"><span class="prompt__t">A pilot kickoff agenda</span><span class="btns"><button class="copy" type="button">Copy</button></span></div>
+<pre>Draft a 30-minute kickoff meeting agenda for a Conflion pilot with [roles attending]. End with a list of decisions we need from the meeting and who owns each next step.</pre></div>
+  </section>
+
+  <section id="it" aria-labelledby="h-it">
+    <div class="sh"><h2 id="h-it">IT and security</h2></div>
+    <div class="prompt"><div class="prompt__h"><span class="prompt__t">What IT will ask, and the answers</span><span class="btns"><button class="copy" type="button">Copy</button></span></div>
+<pre>Using the Conflion briefing and the IT and security sheet I paste below, list the questions our IT and security team will ask before approving a pilot, grouped by sign-in, data and hosting, walls, audit, backups, integrations, AI and support. Answer each one from the sheet. Where the sheet does not answer, write "Ask Myles".
+
+[paste the IT and security sheet]</pre></div>
+    <div class="prompt"><div class="prompt__h"><span class="prompt__t">How our firm approves new software</span><span class="btns"><button class="copy" type="button">Copy</button></span></div>
+<pre>What is our firm's process for approving and installing new software, including a pilot or test? Who approves it, what forms or reviews are needed (security review, vendor questionnaire, testing), and how is approved software installed on firm computers? Point me to the policy documents you used.</pre></div>
+    <div class="prompt"><div class="prompt__h"><span class="prompt__t">A request to IT for a test server</span><span class="btns"><button class="copy" type="button">Copy</button></span></div>
+<pre>Using the Conflion briefing, draft a polite, short request to [IT contact and role] for a pilot environment: one Windows Server test VM with PostgreSQL 16 (4 cores, 8 GB memory, 50 GB disk at minimum), a test Entra ID app registration with Duo through Conditional Access, a certificate and DNS name from our internal CA, and a file share on another machine for backups. Say that no firm data leaves the firm's network and that the current conflicts system stays the record. Do not send anything.</pre></div>
+    <div class="prompt"><div class="prompt__h"><span class="prompt__t">Our AI policy</span><span class="btns"><button class="copy" type="button">Copy</button></span></div>
+<pre>What does our firm's policy say about AI tools, including AI that runs only on the firm's own servers? If a piece of software has optional AI features that can be locked off for everyone, what would we need to do to use it with AI switched off?</pre></div>
+  </section>
+
+  <section id="sheets" aria-labelledby="h-sheets">
+    <div class="sh"><h2 id="h-sheets">Info sheets</h2><span>copy, print or save as PDF</span></div>
+    <p class="lead">Each sheet copies as plain text for Copilot or an email, or prints on its own (choose &ldquo;Save as PDF&rdquo; in the print window for a file).</p>
+
+    <article class="sheet" id="s-what">
+      <div class="sheet__h"><div><p class="sheet__k">Info sheet 1</p><h3>What Conflion is</h3></div><span class="btns"><button class="copy" type="button">Copy</button><button class="print" type="button">Print</button></span></div>
+      <div class="sheet__b">
+      <p>Conflion is a conflicts-checking and new business intake system for law firms. It takes a new piece of work from the first quick check, through the conflict search and hit review, to waivers, walls and an opened matter, with every step recorded. It runs on the firm&rsquo;s own server and works alongside Aderant.</p>
+      <h4>Why it matters</h4>
+      <ul>
+        <li><b>Fewer keystrokes.</b> Keyboard shortcuts through every hit, low-risk hits that clear in one click, and a quick check summary that carries onto the new matter form.</li>
+        <li><b>Searches that catch the variants.</b> Spelling variants, nicknames, former names and corporate families are found automatically, with wildcard and Boolean search as a backup.</li>
+        <li><b>Walls that hold.</b> Every wall is checked twice, and a walled matter is never sent to a screened person&rsquo;s screen.</li>
+        <li><b>A record you can trust.</b> A tamper-evident, hash-chained audit trail of every change, and a full audit screen.</li>
+        <li><b>People decide.</b> Conflion never signs for anyone and never decides a conflict. AI is optional and can be locked off for the whole firm.</li>
+      </ul>
+      <h4>Who uses it</h4>
+      <ul>
+        <li>Lawyers and assistants submit quick checks and new matter requests and see what is left to do.</li>
+        <li>Conflicts analysts search, review hits, record decisions, handle waivers and notices, and set up walls.</li>
+        <li>The general counsel reviews escalated hits; recruiting and the conflicts team run lateral hire checks.</li>
+        <li>Finance sees billing status from Aderant; IT manages sign-in, backups and connections.</li>
+      </ul>
+      <p class="foot">Status: demo ready, shown on a made-up firm (Ashford &amp; Vale). A firm would start with a supervised side-by-side pilot while its current system stays the record.</p>
+      </div>
+    </article>
+
+    <article class="sheet" id="s-features">
+      <div class="sheet__h"><div><p class="sheet__k">Info sheet 2</p><h3>Conflion features</h3></div><span class="btns"><button class="copy" type="button">Copy</button><button class="print" type="button">Print</button></span></div>
+      <div class="sheet__b">
+      <h4>Intake</h4>
+      <ul>
+        <li>Quick checks that turn into a full new matter request without retyping.</li>
+        <li>New matter form with the quick check summary on it, and a one-click &ldquo;No changes, skip this stage&rdquo; re-check at submission.</li>
+        <li>A relationship selector wherever parties are added; changing a party&rsquo;s side re-runs the check.</li>
+        <li>&ldquo;Other terms to search&rdquo; box, and a &ldquo;What is left&rdquo; line at the top of each request.</li>
+      </ul>
+      <h4>Search</h4>
+      <ul>
+        <li>Clients, matters and parties searched together; client numbers searchable everywhere.</li>
+        <li>Automatic matching of spelling variants, nicknames, first names alone, former names and company families.</li>
+        <li>Wildcard and Boolean search in every search screen, with default search settings set in Setup.</li>
+        <li>A &ldquo;Parties searched&rdquo; panel above the hits, and earlier searches shown beside each name.</li>
+      </ul>
+      <h4>Hit review and decisions</h4>
+      <ul>
+        <li>Full matter facts on every hit; move through hits with J and K, decide with Enter or 1 to 4.</li>
+        <li>Low-risk hits default to &ldquo;no conflict&rdquo; and clear in one click; overruling asks for a reason.</li>
+        <li>Escalation to the general counsel; hit reports as PDF or interactive web page, recorded in the audit trail.</li>
+      </ul>
+      <h4>Waivers, walls and opening</h4>
+      <ul>
+        <li>Waivers follow the hit: one row and one signed upload per consenting client; affiliates treated like clients.</li>
+        <li>A matter can open &ldquo;not cleared to work&rdquo; until the signed waiver arrives; open waiver tasks block billing.</li>
+        <li>Ethical walls checked in the server and again in the database; secretaries of screened lawyers screened by default.</li>
+      </ul>
+      <h4>Lateral hires and incoming firms</h4>
+      <ul>
+        <li>Lateral and incoming-firm reviews use the same search and hit screens as a normal conflicts check.</li>
+        <li>Portable and former clients flagged; earlier decisions re-checked when the lateral or firm arrives.</li>
+      </ul>
+      <h4>Running it</h4>
+      <ul>
+        <li>Two looks, Sleek and Ledger, for the same program; an adjustable side menu for each person.</li>
+        <li>Microsoft Entra ID sign-in; Aderant connection through its supported API, plus spreadsheet import.</li>
+        <li>Tamper-evident audit trail, a full audit screen, nightly backups and a one-step restore.</li>
+      </ul>
+      </div>
+    </article>
+
+    <article class="sheet" id="s-it">
+      <div class="sheet__h"><div><p class="sheet__k">Info sheet 3</p><h3>IT and security summary</h3></div><span class="btns"><button class="copy" type="button">Copy</button><button class="print" type="button">Print</button></span></div>
+      <div class="sheet__b">
+      <div class="figs">
+        <div class="fig"><b>0.38 s</b><span>search, 95th percentile, at a busy hour in the pilot-size load test</span></div>
+        <div class="fig"><b>0</b><span>wall leaks across 61 screened people under peak load</span></div>
+        <div class="fig"><b>3,800+</b><span>automated tests passing on the last full run</span></div>
+      </div>
+      <h4>Where it runs</h4>
+      <ul>
+        <li>Entirely on the firm&rsquo;s own server: one Rust server running as a Windows service, with PostgreSQL 16 on the same machine. People use a browser or a desktop app.</li>
+        <li>No outside service is needed and no firm data is sent to the maker. One installation serves one firm.</li>
+        <li>Pilot server: Windows Server 2019 or later, 4 cores, 8 GB memory, 50 GB disk at minimum.</li>
+      </ul>
+      <h4>Sign-in and access</h4>
+      <ul>
+        <li>Microsoft Entra ID (OpenID Connect with PKCE), the firm&rsquo;s own tenant only; Duo through Conditional Access as for any firm app.</li>
+        <li>Sessions end after 12 hours or 30 minutes idle; every request is checked on the server.</li>
+        <li>Actions that could weaken walls need a second administrator. An emergency lockdown switch signs everyone out and pauses exports, email and the Aderant sync.</li>
+      </ul>
+      <h4>Data protection</h4>
+      <ul>
+        <li>HTTPS required; strict browser security headers; the app makes no outside requests when it opens.</li>
+        <li>Uploaded files encrypted with AES-256-GCM and virus-scanned. Logs never hold party names or searches.</li>
+        <li>Ethical walls enforced twice, in the server and inside the database. Emails are checked against walls for each recipient.</li>
+      </ul>
+      <h4>Audit, backups and recovery</h4>
+      <ul>
+        <li>Every change is an entry in a hash-chained, append-only log, verified at start and every 15 minutes, with hourly anchors on a separate share.</li>
+        <li>Nightly backups kept 30 days on another machine; one script restores a chosen night. In the restore drill the server was back in about 14 seconds after being stopped.</li>
+      </ul>
+      <h4>Aderant and AI</h4>
+      <ul>
+        <li>Aderant through its supported API, read-only first. Write-back is off by default, starts as a dry run, and each write needs a second person&rsquo;s approval. Conflion never writes Aderant&rsquo;s tables directly or changes billing, time or trust data.</li>
+        <li>AI is optional. A policy switch locks all AI off for everyone. AI never decides a conflict.</li>
+      </ul>
+      <h4>Suggested rollout</h4>
+      <ul>
+        <li>Install on a test server; test sign-in with a few test accounts; import a copy of history and replay past searches side by side; supervised pilot with the current system as the record; then Aderant read-only, then writes after approval.</li>
+      </ul>
+      <p class="foot">A full IT guide is available on request.</p>
+      </div>
+    </article>
+  </section>
+</main>
+<footer class="wrap">All examples use the made-up firm Ashford &amp; Vale. Copilot only knows what the firm&rsquo;s Microsoft 365 holds, so check anything important with the right team.</footer>
+</div>
+<script>
+(function(){
+  // A light lock for casual visitors only, shared with /presentation/. It is not security: the page source is public.
+  var HASH = "025ac3ddef52e0aaa62896954c6fe57948a7c144cb203610499a912b832fd473";
+  var KEY = "mp-presentation-ok";
+  function open(){document.getElementById("gate").hidden=true;document.getElementById("page").hidden=false;}
+  function ok(){try{return sessionStorage.getItem(KEY)==="1"}catch(e){return false}}
+  async function sha(s){
+    if(window.crypto&&crypto.subtle){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+    return null;
+  }
+  if(ok()) open();
+  document.getElementById("gateForm").addEventListener("submit",async function(e){
+    e.preventDefault();
+    var h=await sha(document.getElementById("key").value.trim());
+    if(h===HASH){try{sessionStorage.setItem(KEY,"1")}catch(e){} open();}
+    else{document.getElementById("gateErr").textContent="That key didn't work.";document.getElementById("key").select();}
+  });
+
+  // Plain text of a sheet: headings, paragraphs and bullet lists.
+  function sheetText(sheet){
+    var out=[sheet.querySelector("h3").textContent.trim(),""];
+    sheet.querySelectorAll(".fig").forEach(function(f){out.push("- "+f.querySelector("b").textContent+" "+f.querySelector("span").textContent)});
+    if(sheet.querySelector(".fig")) out.push("");
+    sheet.querySelectorAll(".sheet__b > p, .sheet__b > h4, .sheet__b > ul").forEach(function(el){
+      if(el.tagName==="UL"){el.querySelectorAll("li").forEach(function(li){out.push("- "+li.textContent.replace(/\s+/g," ").trim())});out.push("");}
+      else if(el.tagName==="H4"){out.push(el.textContent.trim().toUpperCase());}
+      else{out.push(el.textContent.replace(/\s+/g," ").trim());out.push("");}
+    });
+    return out.join("\n").trim();
+  }
+  function copyText(t,b){
+    function done(){var o=b.textContent;b.textContent="Copied";setTimeout(function(){b.textContent=o},1500)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fallback)}else fallback();
+    function fallback(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){}ta.remove();}
+  }
+  document.querySelectorAll(".copy").forEach(function(b){
+    b.addEventListener("click",function(){
+      var p=b.closest(".prompt"), s=b.closest(".sheet");
+      copyText(p?p.querySelector("pre").textContent:sheetText(s), b);
+    });
+  });
+  document.querySelectorAll(".print").forEach(function(b){
+    b.addEventListener("click",function(){
+      var s=b.closest(".sheet"), sec=s.closest("section");
+      s.classList.add("printing");sec.classList.add("printing");
+      window.print();
+      setTimeout(function(){s.classList.remove("printing");sec.classList.remove("printing")},500);
+    });
+  });
+})();
+</script>
+</body>
+</html>
