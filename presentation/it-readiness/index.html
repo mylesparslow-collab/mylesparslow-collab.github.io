@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Conflion readiness package for IT</title>
+<style>
+/* VOICE: sober readiness pack for firm IT, plain language, honest about what is unproven
+   IDEA: a vendor readiness dossier handed across the table
+   PICTURE: a proof ladder showing what is proven where
+   COLOUR and TYPE: black on white, one muted green, amber and grey for status; Source Sans 3
+   LAYOUT: single column up to 900px, tables that stack on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#16181b,#e8eaed);--mute:light-dark(#5b6168,#a2a8b0);--line:light-dark(#dcdfe3,#2c3036);--soft:light-dark(#f5f6f7,#1a1d21);--ok:light-dark(#1d6b45,#5cc28f);--part:light-dark(#9a5b00,#e0a548);--gap:light-dark(#8a8f96,#8a8f96)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px) 64px}
+h1{font-size:clamp(28px,4.5vw,40px);line-height:1.1;margin:0 0 8px;text-wrap:balance;font-weight:700}
+h2{font-size:22px;line-height:1.25;margin:44px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+.meta{color:var(--mute);font-size:14px;margin:0 0 22px}
+.lead{font-size:18px}
+.strip{display:flex;height:34px;border-radius:4px;overflow:hidden;margin:18px 0 6px}
+.strip div{display:flex;align-items:center;padding:0 10px;color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+.k{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13.5px;color:var(--mute);font-weight:600;background:var(--soft)}
+td.n{white-space:nowrap;text-align:right}
+.tag{font-size:13px;font-weight:600;white-space:nowrap}
+.ok{color:var(--ok)}.part{color:var(--part)}.gap{color:var(--gap)}
+.note{background:var(--soft);border-left:3px solid var(--part);padding:12px 16px;margin:16px 0;font-size:15.5px}
+ol li,ul li{margin:6px 0}
+.small{font-size:14px;color:var(--mute)}
+.scroll{display:flex;gap:16px;overflow-x:auto;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.scroll a{color:var(--mute);text-decoration:none;flex:none}.scroll a:hover{color:var(--ink)}
+@media(min-width:900px){.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+html{scroll-padding-top:56px}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12.5px}.stack td:empty{display:none}.strip div{font-size:12px;padding:0 6px}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body><div class="wrap">
+<h1>Conflion readiness package for IT</h1>
+<p class="meta">10 December 2026, updated in the evening after the Aderant integration was merged. A short summary for the firm's IT team. The <a href="/presentation/it-guide/">full IT guide</a> (version 4) has the detail behind each section; server size, stages and questions match the implementation plan.</p>
+<p class="lead"><b>Conflion is ready for a supervised, read-only pilot on a firm-controlled server. It is not yet ready to replace the current system.</b> Everything below has been tested on our machines or against stand-ins. Nothing has run on the firm's own systems yet, and we say so wherever it matters.</p>
+
+<nav class="scroll"><a href="#what">What it is</a><a href="#where">Where it runs</a><a href="#sec">Security, walls, audit</a><a href="#aderant">Aderant</a><a href="#tests">Testing done</a><a href="#proof">What is proven where</a><a href="#risks">Open risks</a><a href="#rollout">Rollout</a><a href="#need">What we need</a></nav>
+
+<h2 id="what">What Conflion is</h2>
+<p>A conflicts-checking and new business intake system: intake forms, conflict searches across clients, matters and parties, hit review and decisions, waivers, ethical walls, lateral hire checks and matter opening. The firm would start on the conflicts-only plan, which is the install default.</p>
+<ul>
+<li><b>No outside service.</b> It runs entirely on the firm's server. No firm data is sent to us.</li>
+<li><b>No AI by default.</b> A policy switch locks all AI off for everyone, administrators included. AI output never decides a conflict.</li>
+<li><b>No writes to Aderant's database.</b> Ever. Later writes, if approved, go through Aderant's own interface with approval and dry run.</li>
+</ul>
+
+<h2 id="where">Where it runs</h2>
+<table class="stack"><thead><tr><th>Item</th><th>Requirement</th></tr></thead><tbody>
+<tr><td>Server</td><td>One Windows service plus PostgreSQL 16 on one domain-joined VM inside the firm's network (Windows Server 2019 or later)</td></tr>
+<tr><td>Size</td><td>8 cores, 16 GB memory minimum (32 GB if the party count is above about 500,000), 100 GB SSD plus room for backups</td></tr>
+<tr><td>Network</td><td>Inbound HTTPS 443 from the firm network or VPN only. Database port not opened. Outbound only to Microsoft sign-in, Duo (if used), the firm's mail service and Aderant (its API, or a read-only SQL Server link)</td></tr>
+<tr><td>Install</td><td>One PowerShell script: checks the certificate, creates the database with a separate owner account and a rows-only application account, writes random secrets, sets up nightly backups and the firewall rule</td></tr>
+<tr><td>Users</td><td>A browser, or an all-users desktop installer suitable for Software Center (not yet code-signed)</td></tr>
+</tbody></table>
+
+<h2 id="sec">Security, walls and audit</h2>
+<ul>
+<li><b>Sign-in:</b> Microsoft Entra ID (OpenID Connect with PKCE), firm tenant only; Duo through Conditional Access. Sessions end after 12 hours or 30 minutes idle.</li>
+<li><b>Access:</b> every request is checked on the server. Actions that could weaken walls need a second administrator. An emergency lockdown signs everyone out and pauses exports, email and the Aderant sync.</li>
+<li><b>Ethical walls:</b> checked twice, in the server and inside the database. A walled matter is never sent to a screened person's browser. Screened lawyers' secretaries are screened too. Every outgoing email is checked against the walls.</li>
+<li><b>Audit trail:</b> append-only and hash-chained, anchored hourly to a separate share, verified every 15 minutes. We call it tamper-evident, not tamper-proof.</li>
+<li><b>Data:</b> uploaded files encrypted (AES-256-GCM) and virus-scanned. Logs never hold party names or searches. Disk encryption relies on BitLocker.</li>
+</ul>
+
+<h2 id="aderant">The Aderant integration</h2>
+<p>Built and merged on 10 December, switched off by default, and <b>never connected to a real Aderant</b>. Read-only first: Conflion reads clients, matters and parties into its own database and searches them; Aderant stays the system of record.</p>
+<ul>
+<li><b>Routes:</b> Aderant's API, or a read-only account on the Aderant database or its reporting copy (SQL Server). The firm's report exports are the non-live fallback.</li>
+<li><b>Near-continuous reads:</b> every 2 minutes by default for clients, matters and parties, changed rows only where Aderant records a last-changed time; staff lists hourly, reference lists nightly. One editable setting.</li>
+<li><b>Import</b> in the firm's report-export layout, with all 9 affiliation codes and about 80 of the 84 party status codes mapped. Parties are never merged by name. Reconciliation lists every difference; search results show how fresh the data is.</li>
+<li><b>Write path</b> built but off behind three gates; dry run and second-person approval when on; Aderant's own interface only, never its database.</li>
+</ul>
+<p>Still needs IT's answers: a real party ID, how party-to-party links and confidentiality are stored, and the real view or API names. A separate response to the integration brief covers the detail and the discovery request.</p>
+
+<h2 id="tests">Testing done</h2>
+<table><thead><tr><th>Check</th><th style="text-align:right">Result</th></tr></thead><tbody>
+<tr><td>Rust tests, rules engine and server, with the Aderant integration (10 Dec)</td><td class="n">2,524 pass, 0 fail</td></tr>
+<tr><td>Screen and data tests (10 Dec)</td><td class="n">1,364 pass, 0 fail</td></tr>
+<tr><td>Firm-size import: about 142,000 matters and 122,000 parties</td><td class="n">4 to 6 min, 4.2 GB peak</td></tr>
+<tr><td>Click-through suite: every page, every role, every hand-off</td><td class="n">9,062 page checks, 0 fail</td></tr>
+<tr><td>Wall checks in the click-through suite</td><td class="n">380 pass</td></tr>
+<tr><td>Peak-day load test: the 9 AM rush, 387 people</td><td class="n">387 of 387 served, slowest 5% under 24 s</td></tr>
+<tr><td>Screened people trying to open walled matters under load</td><td class="n">0 leaks</td></tr>
+<tr><td>Name search: variants caught on a 4,390-case benchmark; speed at 122,000 parties</td><td class="n">99.4%, about 5 ms</td></tr>
+<tr><td>Audit chain after crash-and-recover runs</td><td class="n">verified every time</td></tr>
+</tbody></table>
+<p class="small">These tests were run by the same AI-assisted process that wrote the code, on our own machines. The automated checks on the code host are written but are not running yet because of a billing limit on our side. The search test set is made-up names; real proof is replaying the firm's own past searches.</p>
+
+<h2 id="proof">What is proven, and where</h2>
+<table class="stack"><thead><tr><th>Area</th><th>Proven on our machines or stand-ins</th><th>Still needs the firm</th></tr></thead><tbody>
+<tr><td>Rules, walls, audit chain</td><td>Yes</td><td>Side-by-side pilot</td></tr>
+<tr><td>Speed</td><td>At pilot size, on a shared 4-core test machine</td><td>Firm's peak numbers on a dedicated server; 500,000+ parties projected (about 12 GB), not yet run</td></tr>
+<tr><td>Backup, restore, crash</td><td>Yes</td><td>Drill on the firm's VM and backup tools</td></tr>
+<tr><td>Windows install</td><td>Rehearsal (67 checks)</td><td>A real Windows Server</td></tr>
+<tr><td>Entra, Duo, email</td><td>Stand-in tenant</td><td>A test app registration</td></tr>
+<tr><td>Aderant</td><td>Stand-in Aderant only</td><td>Read-only access to a test environment</td></tr>
+<tr><td>Search accuracy on real history</td><td>Made-up cases</td><td>Replay of 1,000+ past searches</td></tr>
+<tr><td>Independent security</td><td>AI red-team and outside AI reviews, findings fixed</td><td>A human penetration test</td></tr>
+</tbody></table>
+
+<h2 id="risks">Open risks</h2>
+<ul>
+<li><b>Nothing has run on firm systems yet.</b> Entra, Duo, Aderant and Windows Server have only met stand-ins.</li>
+<li><b>No outside penetration test.</b> Recommended before real client data.</li>
+<li><b>Vendor maturity.</b> One person with heavy AI help; no support contract or insurance yet. The firm can hold the source code and build instructions.</li>
+<li><b>One server, no failover.</b> Automatic restart in seconds, or a restore.</li>
+<li><b>Large volumes partly proven.</b> Tested to 122,000 parties; 500,000 is projected at about 12 GB of memory. At 5 times the planned rate, the slowest searches took about 60 s on the 4-core test machine; a fix is in progress.</li>
+<li><b>Windows installer unsigned.</b> A dry run worked under Wine; not yet run on real Windows. Browser use needs no install.</li>
+</ul>
+
+<h2 id="rollout">Suggested rollout</h2>
+<ol>
+<li><b>Test server.</b> Install on a firm VM; run the connection check, restore drill and load test there.</li>
+<li><b>Identity.</b> A test Entra app registration with Duo and a few test accounts.</li>
+<li><b>Data, read-only.</b> Import client, matter and party history from Aderant (test first); replay past searches side by side and explain every difference in writing.</li>
+<li><b>Supervised pilot, four weeks.</b> The conflicts team runs both systems; the current system stays the record.</li>
+<li><b>Go / no-go.</b> Penetration test passed, release tagged, the firm's support and insurance requirements met. Writes to Aderant only after that, and only with approval.</li>
+</ol>
+
+<h2 id="need">What we need from IT</h2>
+<ol>
+<li>A Windows Server VM (8 cores, 16 GB minimum, 100 GB SSD) and a certificate from the firm CA.</li>
+<li>A test Entra app registration.</li>
+<li>The Aderant technical discovery package: environment, read-only access route, schema, role codes, change tracking, volumes, and a small anonymised sample. The request is written out in the response to the integration brief.</li>
+<li>A named person who approves test access and signs off each stage.</li>
+</ol>
+</div></body></html>
