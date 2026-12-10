@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Conflion IT Guide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: the complete technical reference for a law firm's IT team, honest and scannable
+   IDEA an IT change-board binder: verdict and asks first, then one tabbed section per subject
+   PICTURE the architecture diagram (browser, Rust server, PostgreSQL, outside systems) plus the proof ladder
+   COLOUR white ground, near-black ink, one sober blue; green/amber/grey only for proof levels
+   TYPE Inter throughout
+   LAYOUT title, verdict, key figures, diagram; sticky section links; sections in one 54rem column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12161b);--surface:light-dark(#f5f7fa,#1a2027);--ink:light-dark(#141a21,#e7ecf2);--muted:light-dark(#566271,#9ba8b7);--line:light-dark(#d9dfe6,#2c3640);--blue:light-dark(#1f4e8c,#8fb8ee);--bluebg:light-dark(#e8eef7,#1b2a3d);--ok:light-dark(#1c6b45,#86d6aa);--okbg:light-dark(#e3f3ea,#163021);--mid:light-dark(#8a5200,#f3c27a);--midbg:light-dark(#fcf0dc,#352812);--no:light-dark(#4d5866,#b3bfcc);--nobg:light-dark(#eceff3,#252d36);--red:light-dark(#9b1c1c,#f2a0a0);--redbg:light-dark(#fbe7e7,#3a1a1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.col{max-width:54rem}
+.wrap.col{max-width:1180px}.wrap.col>*{max-width:54rem}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:.2em 0 .35em;text-wrap:balance;font-weight:700;letter-spacing:-.01em}
+h2{font-size:26px;line-height:1.2;margin:0 0 .5em;text-wrap:balance}
+h3{font-size:18px;margin:1.6em 0 .4em}
+p,li{max-width:70ch}
+.meta{color:var(--muted);font-size:14px}
+.lede{font-size:19px;line-height:1.5;max-width:62ch}
+.verdict{background:var(--bluebg);border-radius:10px;padding:18px 22px;margin:22px 0}
+.verdict strong{color:var(--blue)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:26px 0}
+.figs div{background:var(--bg);padding:16px 18px}
+.figs b{display:block;font-size:clamp(24px,3vw,30px);line-height:1.1;font-weight:700}
+.figs span{color:var(--muted);font-size:14px;line-height:1.35;display:block;margin-top:4px}
+nav{position:static;background:var(--bg);border-block:1px solid var(--line);z-index:5}
+@media(min-width:900px){nav{position:sticky;top:0}}
+nav .scroll{display:flex;gap:4px;padding:6px max(5vw,16px);white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none;font-size:14px;padding:10px 10px;border-radius:6px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:var(--surface)}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+section{border-top:1px solid var(--line)}
+section:nth-of-type(even){background:var(--surface)}
+.num{color:var(--blue);font-weight:700;margin-right:.35em}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0 8px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:14px;color:var(--muted)}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:1px 10px;white-space:nowrap}
+.ok{background:var(--okbg);color:var(--ok)}.mid{background:var(--midbg);color:var(--mid)}.no{background:var(--nobg);color:var(--no)}.bad{background:var(--redbg);color:var(--red)}
+.note{border-left:3px solid var(--mid);padding:4px 0 4px 14px;margin:14px 0;color:var(--ink)}
+.fig{position:relative;margin:8px 0 0}
+.fig svg{width:100%;height:auto;display:block}
+.fig text{font-family:Inter,system-ui,sans-serif}
+code{font-size:.92em;background:var(--surface);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+section:nth-of-type(even) code{background:var(--bg)}
+ul,ol{padding-left:1.25em}
+li{margin:.25em 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 36px}
+footer{border-top:1px solid var(--line)}
+a{color:var(--blue)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+<p class="meta">Conflion · Guide for the firm's IT team · Version 4, updated 10 December 2026 (first issued 4 December) · checked against the main code at version <code>ef74de5</code></p>
+<h1>Conflion: everything firm IT needs to know</h1>
+<p class="lede">What Conflion is, how it is built, what it needs to run, how it protects data, how fast it is, what has been proven, and what is still open. It brings together the go-live readiness pack, the infrastructure brief, the skeptical CTO review, the security red-team, the IT readiness fixes, the peak-day load test, the Aderant integration and the firm-size volume test, all updated to today's code. It matches the implementation plan of 10 December (server size, stages and questions).</p>
+<div class="verdict col">
+<p style="margin:0"><strong>Where it stands.</strong> Conflion is ready for a <strong>supervised side-by-side pilot on a firm server, reading from Aderant read-only</strong>, with the current conflicts system staying the record. The implementation plan puts go-live about 8 weeks after the server and data access arrive (range 6 to 10). To become the system of record it needs things only the firm can provide: a server, read-only Aderant access, access to the real Microsoft and Duo setups, and the firm's real data and peak-day numbers. It also needs independent checks that do not exist yet: an outside penetration test and automated build checks that actually run.</p>
+<p style="margin:10px 0 0"><strong>Nothing has run on the firm's systems or against a real Aderant yet.</strong> Every result in this guide comes from our own machines, made-up data and stand-ins for Microsoft, Duo and Aderant.</p>
+</div>
+<div class="figs">
+<div><b>3,888</b><span>automated tests passing on today's merged code (2,524 Rust, 1,364 screen and data), plus 9,062 click-through page checks</span></div>
+<div><b>142,000</b><span>matters imported through the Aderant import path in 4–6 minutes; 4.2 GB peak memory</span></div>
+<div><b>5 ms</b><span>typical name search against 122,000 parties (11 ms for the slowest 5%)</span></div>
+<div><b>99.4%</b><span>of 3,594 name variants caught; 0.1% look-alikes shown</span></div>
+<div><b>0</b><span>wall leaks: 380 click-through wall checks, and 61 screened people under peak load</span></div>
+<div><b>0</b><span>tests run on the firm's real systems or a real Aderant so far</span></div>
+</div>
+</div></header>
+
+<nav aria-label="Sections"><div class="scroll">
+<a href="#asks">1 What IT provides</a><a href="#what">2 What it is</a><a href="#built">3 How it's built</a><a href="#stats">4 By the numbers</a><a href="#install">5 Install</a><a href="#signin">6 Sign-in</a><a href="#security">7 Security</a><a href="#walls">8 Walls</a><a href="#audit">9 Audit trail</a><a href="#backup">10 Backups</a><a href="#ops">11 Operations</a><a href="#aderant">12 Aderant</a><a href="#other">13 Other systems</a><a href="#load">14 Load and volume</a><a href="#quality">15 Testing</a><a href="#proof">16 Proof ladder</a><a href="#open">17 Open items</a><a href="#rollout">18 Rollout</a><a href="#questions">19 Questions</a>
+</div></nav>
+
+<main>
+
+<section id="asks" class="band"><div class="wrap col">
+<h2><span class="num">1</span>What we need from firm IT</h2>
+<p>The same list as section 4 of the implementation plan.</p>
+<ol>
+<li><strong>One server:</strong> a domain-joined Windows Server 2019+ VM with PostgreSQL 16 (the install script can put it on the same VM). 8 cores, 16 GB memory minimum (32 GB if the party count comes in above about 500,000), 100 GB SSD plus room for backups.</li>
+<li><strong>Read-only Aderant access</strong> by one of two near-live routes: Aderant's API, or a least-privilege read-only account on the Aderant database or its reporting copy. Scheduled exports are the day-one fallback. A test environment first, if one exists.</li>
+<li><strong>The Aderant discovery package:</strong> version and hosting, record keys (is there a unique party ID?), how changes and deletions are flagged, the full role, status and relationship code lists, where confidentiality is stored, and real record counts.</li>
+<li><strong>An Entra ID app registration</strong> (test first), with Duo applied through Conditional Access as for any firm app.</li>
+<li><strong>A certificate and DNS name</strong> from the firm's internal CA, and two file shares on another machine (backups and audit anchors).</li>
+<li><strong>Written install approval</strong> through the firm's software review, and a decision on desktop app (Software Center, code signing) or browser-only use.</li>
+<li><strong>Past searches with results</strong> (a few hundred to 1,000+) for the side-by-side parallel run, and last year's busiest day by hour.</li>
+<li><strong>A named IT contact</strong> with a few hours a week through the first four stages, and a named person who signs off each stage.</li>
+</ol>
+</div></section>
+
+<section id="what" class="band"><div class="wrap col">
+<h2><span class="num">2</span>What Conflion is</h2>
+<p>Conflion is a conflicts-checking and new business intake system for law firms: intake forms, conflict searches across clients, matters and parties, hit review and decisions, waivers, ethical walls, lateral hire checks, matter opening, and one-tap attorney approvals from email. It is built to grow into a firm-wide system, but the firm would start on the <strong>conflicts-only plan</strong>, which is the install default.</p>
+<h3>The two looks are one program</h3>
+<p>Conflion comes in two looks, <strong>Sleek</strong> (the default) and <strong>Ledger</strong>. They are the same program, the same server, the same data and the same rules; only the screens differ. An administrator picks one for the whole firm under Setup › Look. Every screen change is made in both. An older "Classic" look lives in a separate copy of the code that now gets critical fixes only; IT should treat Sleek and Ledger as the product.</p>
+<h3>What it does not need</h3>
+<ul>
+<li><strong>No internet service of ours.</strong> It runs entirely on the firm's server. No firm data is sent to us.</li>
+<li><strong>No AI.</strong> AI features are optional. A policy switch locks all AI off for everyone, including administrators. If the firm ever wants AI, it can run a local model on its own server; sending client names to an outside AI provider needs an administrator to accept a written notice first, and AI output never decides a conflict.</li>
+<li><strong>No changes to Aderant's database.</strong> Conflion reads Aderant read-only and never writes Aderant tables. A later write path, through Aderant's own interface only, is built but switched off behind three gates (section 12).</li>
+</ul>
+</div></section>
+
+<section id="built" class="band"><div class="wrap">
+<div class="col">
+<h2><span class="num">3</span>How Conflion is built</h2>
+<p>A single Rust server holds the firm's rules and data, stores everything in PostgreSQL, and sends each person only what they are allowed to see. The screens are a React web app, used in a browser or in a desktop app pointed at the server.</p>
+</div>
+<div class="fig" role="img" aria-label="Architecture: people's browsers or the desktop app talk over HTTPS to the Conflion server on the firm's network. The server contains the rules engine, ethical wall checks, search and the hash-chained audit log, and stores data in PostgreSQL 16 on the same machine. Outbound it reaches only Microsoft Entra sign-in, Microsoft Graph mail, Duo and Aderant (its API or a read-only database link), each only if switched on. Nightly backups and hourly audit anchors go to shares on another machine.">
+<svg viewBox="0 0 1180 430" preserveAspectRatio="xMidYMid meet">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker></defs>
+<rect x="8" y="20" width="1164" height="300" rx="12" fill="none" stroke="var(--line)" stroke-dasharray="6 5"/>
+<text x="26" y="46" font-size="14" fill="var(--muted)">Inside the firm's network</text>
+<rect x="30" y="80" width="230" height="200" rx="10" fill="var(--surface)" stroke="var(--line)"/>
+<text x="50" y="112" font-size="17" font-weight="700" fill="var(--ink)">People's PCs</text>
+<text x="50" y="142" font-size="14" fill="var(--ink)">Browser, or the desktop app</text>
+<text x="50" y="166" font-size="14" fill="var(--ink)">React screens</text>
+<text x="50" y="190" font-size="14" fill="var(--ink)">Sleek or Ledger look</text>
+<text x="50" y="226" font-size="13" fill="var(--muted)">Holds no firm data beyond</text>
+<text x="50" y="246" font-size="13" fill="var(--muted)">what this person may see</text>
+<line x1="262" y1="180" x2="372" y2="180" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<text x="288" y="168" font-size="13" fill="var(--muted)">HTTPS 443</text>
+<rect x="376" y="62" width="430" height="236" rx="10" fill="var(--bluebg)" stroke="var(--blue)"/>
+<text x="398" y="94" font-size="17" font-weight="700" fill="var(--blue)">Conflion server (Rust, one Windows service)</text>
+<g font-size="14" fill="var(--ink)">
+<rect x="398" y="110" width="186" height="38" rx="6" fill="var(--bg)" stroke="var(--line)"/><text x="410" y="134">Sign-in and sessions</text>
+<rect x="598" y="110" width="186" height="38" rx="6" fill="var(--bg)" stroke="var(--line)"/><text x="610" y="134">Rules: 897 operations</text>
+<rect x="398" y="158" width="186" height="38" rx="6" fill="var(--bg)" stroke="var(--line)"/><text x="410" y="182">Who may see what</text>
+<rect x="598" y="158" width="186" height="38" rx="6" fill="var(--bg)" stroke="var(--line)"/><text x="610" y="182">Name search</text>
+<rect x="398" y="206" width="186" height="38" rx="6" fill="var(--bg)" stroke="var(--line)"/><text x="410" y="230">Hash-chained audit log</text>
+<rect x="598" y="206" width="186" height="38" rx="6" fill="var(--bg)" stroke="var(--line)"/><text x="610" y="230">Aderant sync, email</text>
+</g>
+<text x="398" y="276" font-size="13" fill="var(--muted)">Whole firm held in memory; one writer at a time</text>
+<line x1="808" y1="150" x2="900" y2="150" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<rect x="904" y="80" width="250" height="140" rx="10" fill="var(--surface)" stroke="var(--line)"/>
+<text x="924" y="112" font-size="17" font-weight="700" fill="var(--ink)">PostgreSQL 16</text>
+<text x="924" y="140" font-size="14" fill="var(--ink)">Same machine, port not opened</text>
+<text x="924" y="164" font-size="14" fill="var(--ink)">Owner + app accounts</text>
+<text x="924" y="188" font-size="14" fill="var(--ink)">Second wall check inside</text>
+<rect x="904" y="236" width="250" height="62" rx="10" fill="var(--surface)" stroke="var(--line)"/>
+<text x="924" y="262" font-size="14" font-weight="600" fill="var(--ink)">Shares on another machine</text>
+<text x="924" y="284" font-size="13" fill="var(--muted)">Nightly backups · hourly anchors</text>
+<line x1="808" y1="250" x2="900" y2="266" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="590" y1="300" x2="590" y2="352" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar)"/>
+<text x="604" y="336" font-size="13" fill="var(--muted)">Outbound only, each only if switched on</text>
+<g font-size="14" fill="var(--ink)">
+<rect x="200" y="358" width="180" height="50" rx="8" fill="var(--bg)" stroke="var(--line)"/><text x="218" y="388">Microsoft Entra</text>
+<rect x="396" y="358" width="180" height="50" rx="8" fill="var(--bg)" stroke="var(--line)"/><text x="414" y="388">Microsoft Graph mail</text>
+<rect x="592" y="358" width="180" height="50" rx="8" fill="var(--bg)" stroke="var(--line)"/><text x="610" y="388">Duo</text>
+<rect x="788" y="358" width="180" height="50" rx="8" fill="var(--bg)" stroke="var(--line)"/><text x="806" y="380">Aderant: API or</text><text x="806" y="398">read-only SQL</text>
+</g>
+</svg>
+</div>
+<div class="col">
+<h3>The idea that holds it together: every change is an operation</h3>
+<p>Every change anyone makes (submitting a form, deciding a hit, adding a wall) is an <strong>operation</strong>: a named rule with a fixed argument shape and a fixed list of who may run it. The server checks the person, checks the arguments, runs the rule, appends the operation to a hash-chained log and writes the changed records, all in one database transaction. Nothing changes any other way.</p>
+<ul>
+<li><strong>Rules engine</strong> (<code>rust/conflion-core</code>): about 900 operations, the permission tables, argument checks, per-person views and name search.</li>
+<li><strong>Server</strong> (<code>rust/conflion-server</code>): web server (axum), sign-in (Entra OpenID Connect, SAML, Duo, passwords with authenticator codes), the engine, PostgreSQL storage, file storage with encryption and virus scanning, the Aderant integration (<code>src/integration</code>), connectors, scheduled jobs and admin tools.</li>
+<li><strong>Screens</strong> (<code>src/ui</code>, React 18 and TypeScript): every page, in both looks. The browser never decides anything; it only shows what the server sent.</li>
+<li><strong>Browser demo:</strong> the same Rust rules compiled to WebAssembly, so demos run the real rules with made-up data and no server.</li>
+<li><strong>Desktop app:</strong> an Electron shell around the same screens, pointed at the firm's server.</li>
+</ul>
+<h3>Data model</h3>
+<table class="stack">
+<thead><tr><th>Table</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>op_log</code></td><td>Every change ever made: who, what, when, arguments, and a hash covering the previous entry. The database refuses updates, deletes and truncation.</td></tr>
+<tr><td><code>records</code></td><td>The current state of every client, matter, party, request, wall and so on, one JSON document per record, written in the same transaction as the log entry.</td></tr>
+<tr><td><code>snapshots</code></td><td>Starting copies used by the replay check. Append-only, enforced by a database trigger.</td></tr>
+<tr><td>Users, sessions, server secrets</td><td>Accounts, hashed session tokens, sealed sign-in secrets, the audit anchor high-water mark.</td></tr>
+<tr><td><code>writer_lease</code></td><td>One row that guarantees only one server process writes at a time.</td></tr>
+<tr><td>Walls in the database</td><td>A second, independent wall check inside PostgreSQL (section 8).</td></tr>
+<tr><td>Reporting schema</td><td>A read-only SQL reporting copy with its own sign-in, for the firm's own reports.</td></tr>
+<tr><td>Integration tables</td><td>Where each imported record came from (source system, instance and source key), sync jobs and checkpoints, landed raw rows, reconciliation results, field history and the write queue with its append-only event log.</td></tr>
+<tr><td><code>approval_link_uses</code></td><td>One row per one-tap approval link already used, so each link works once (section 6).</td></tr>
+</tbody></table>
+<p>The schema is built by 27 additive migrations that run at each start (the five integration migrations also have written down-steps for rollback). Because records are JSON documents, the firm's BI tools should use the reporting schema, not the main tables.</p>
+<p><strong>At start</strong> the server verifies the whole audit chain, loads the records into memory, and in the background replays the entire log from the starting copy and compares the result to the stored records. In production any difference <strong>stops writes</strong> until someone looks.</p>
+<p><strong>Rule changes are versioned.</strong> When an operation's behaviour changes, the old version is frozen and kept, so old log entries replay exactly as they ran. 119 operations have a version history today; a test fails the build if a frozen copy is missing.</p>
+</div>
+</div></section>
+
+<section id="stats" class="band"><div class="wrap col">
+<h2><span class="num">4</span>Conflion by the numbers</h2>
+<p class="meta">Counted on the main code, version <code>ef74de5</code> (10 December 2026). Lines are non-blank lines.</p>
+<table>
+<thead><tr><th>Measure</th><th class="r">Figure</th></tr></thead>
+<tbody>
+<tr><td>Rust: rules engine</td><td class="r">243,500 lines</td></tr>
+<tr><td>Rust: server</td><td class="r">120,700 lines</td></tr>
+<tr><td>Rust total (incl. command-line tool and browser build)</td><td class="r">366,000 lines · 885 files</td></tr>
+<tr><td>TypeScript: screens (<code>src/ui</code>)</td><td class="r">96,100 lines</td></tr>
+<tr><td>TypeScript total (screens, browser data, helpers)</td><td class="r">203,700 lines</td></tr>
+<tr><td>Old TypeScript copy of the rules (about 27,000 lines of engine)</td><td class="r">deleted 7 Dec</td></tr>
+<tr><td>Write operations the server accepts</td><td class="r">about 900</td></tr>
+<tr><td>Database migrations</td><td class="r">27</td></tr>
+<tr><td>Rust test functions</td><td class="r">2,534</td></tr>
+<tr><td>Written documentation files (<code>docs/</code>)</td><td class="r">186</td></tr>
+<tr><td>Commits since 12 October 2026</td><td class="r">about 2,200</td></tr>
+<tr><td>Share written by Claude (AI)</td><td class="r">about 90%</td></tr>
+<tr><td>Age of the Rust server (now the only server)</td><td class="r">since 13 November 2026</td></tr>
+<tr><td>Release tags</td><td class="r">none yet</td></tr>
+</tbody></table>
+<h3>Main building blocks</h3>
+<p>Rust with axum 0.7, tokio, tokio-postgres, rustls 0.23 (TLS) with ring, AES-256-GCM for file encryption, and tiberius 0.12 (a pure-Rust SQL Server driver over rustls, built in only for the read-only Aderant reader); React 18, TypeScript 5.6 and Vite 5 for the screens; Electron for the desktop app; PostgreSQL 16. Every rule now runs in Rust only: the screens call the Rust engine, on the server or compiled to WebAssembly for the browser demo.</p>
+<h3>How it was written</h3>
+<p>Conflion was designed and directed by one person, the product owner and a law-firm conflicts professional, and written with heavy AI help (Anthropic's Claude). Nine in ten commits are AI-authored. No other engineer has reviewed the code yet. We say this plainly because it is the first thing a careful CTO will check; section 17 lists what would close that gap.</p>
+</div></section>
+
+<section id="install" class="band"><div class="wrap col">
+<h2><span class="num">5</span>Install and hosting</h2>
+<p>One Windows service plus PostgreSQL 16 on one domain-joined VM inside the firm's network. People use a browser or the desktop app pointed at it. No firm data leaves the network.</p>
+<h3>What the server needs</h3>
+<table class="stack">
+<thead><tr><th>Item</th><th>Requirement</th></tr></thead>
+<tbody>
+<tr><td>Operating system</td><td>Windows Server 2019 or later (or Windows 11), domain-joined</td></tr>
+<tr><td>Size</td><td>8 cores, 16 GB memory minimum, 100 GB SSD plus room for backups. 32 GB if the party count comes in above about 500,000, or for extra headroom.</td></tr>
+<tr><td>Sizing basis</td><td>About 98,700 matters with mostly 1 to 5 parties each: an estimated 300,000 to 500,000 parties. On our test machine Conflion held about 142,000 matters (122,000 parties) in 2.9 GB at rest and 4.2 GB at the busiest point of an import. By straight line: about 7 GB at 300,000 parties, 12 GB at 500,000, 23 GB at a million. The database itself is small (about 0.2 GB per 120,000 parties). A load test on the firm's own server confirms it.</td></tr>
+<tr><td>Memory tuning</td><td>The server builds a limited number of people's views at once. The default is cores or memory ÷ 3 GB, whichever is smaller (8 on 8 cores / 32 GB, 4 on 4 cores / 15 GB); the <code>VIEW_BUILDS</code> setting overrides it.</td></tr>
+<tr><td>Database</td><td>PostgreSQL 16 (EDB installer), default port 5432, accepting connections from this server only. Do not open 5432 in the firewall.</td></tr>
+<tr><td>Certificate</td><td>The firm CA's <code>.pfx</code> as issued (with private key and chain), or PEM files. Self-signed only for test servers.</td></tr>
+<tr><td>DNS</td><td>One name, for example <code>conflion.firm.local</code></td></tr>
+<tr><td>Inbound</td><td>TCP 443 on the Domain profile, from the firm network or VPN only</td></tr>
+<tr><td>Outbound</td><td>Only Microsoft sign-in, Microsoft Graph (if email is used), the Duo API host (if the in-app Duo prompt is used) and Aderant: its API over HTTPS, or its SQL Server (usually TCP 1433, plus UDP 1434 for a named instance). Proxies are supported for HTTPS.</td></tr>
+<tr><td>Shares</td><td>Two folders on another machine: nightly backups and hourly audit anchors. The server's computer account needs write access.</td></tr>
+</tbody></table>
+<h3>The install</h3>
+<p>One PowerShell script, run as Administrator (<code>Install-ConflionServer.ps1</code>). Before changing anything it checks the certificate (password, private key, expiry, name). It then:</p>
+<ul>
+<li>creates the database with <strong>two accounts</strong>: an owner that can create tables and an application account that can only read and write rows;</li>
+<li>writes new random secrets to <code>conflion.env</code>;</li>
+<li>adds a self-restarting startup task, a nightly backup task and the firewall rule;</li>
+<li>starts on the conflicts-only plan (the full version is a switch).</li>
+</ul>
+<p>A built-in connection check (on Setup › System status, and as <code>Test-ConflionConnections.ps1</code>) prints the exact outbound address list for the firm's settings and tests each one.</p>
+<h3>Desktop app</h3>
+<p>An all-users Windows installer suitable for Software Center. It ships with a policy file: conflicts-only plan, AI locked off, update checks off. The desktop app passes no Aderant or integration settings, so every integration stays off on a PC. The installer is <strong>not yet code-signed</strong>, so Windows SmartScreen shows a warning; the firm decides between its own certificate and a commercial one. Using the browser avoids installing anything on PCs.</p>
+<p class="note">Proven: install rehearsal (67 checks) and the two-account database test on PostgreSQL 16 (174 checks), run under PowerShell 7 on Linux. A dry-run Windows installer built on 10 December installed and ran the server under Wine (a Windows compatibility layer) with 0 errors on the sample firm. <strong>Not yet run on a real Windows PC or Windows Server.</strong> The final installer build from today's merged code is still to do.</p>
+</div></section>
+
+<section id="signin" class="band"><div class="wrap col">
+<h2><span class="num">6</span>Sign-in and access</h2>
+<h3>Microsoft Entra ID</h3>
+<ul>
+<li>OpenID Connect, authorisation code flow with PKCE, state and nonce. Web app registration, redirect <code>https://&lt;server-name&gt;/auth/callback</code>, scopes <code>openid profile email</code> only. A certificate is preferred over a client secret.</li>
+<li>Only the firm's own tenant is accepted; multi-tenant issuers are refused in production.</li>
+<li>A Conflion account links only when its email equals the person's Entra user name; guests never link. Accounts are bound to the Entra subject at first sign-in. New accounts are not created automatically unless IT turns that on.</li>
+<li>Optional Entra app roles can set each person's Conflion role; a person with no role is refused.</li>
+</ul>
+<h3>Duo</h3>
+<p>Duo applies through Entra Conditional Access as for any Entra app. An optional extra Duo Universal Prompt or PIN lock inside Conflion is available (locks after 10 minutes idle, at each sign-in and on server restart).</p>
+<h3>Sessions</h3>
+<p>Random 256-bit tokens, only their hash stored. <code>__Host-</code> cookie, HttpOnly, Secure, SameSite=Lax. Sessions end after 12 hours, or 30 minutes idle. Disabling an account or changing its role ends its sessions at once.</p>
+<h3>One-tap approvals from email</h3>
+<ul>
+<li>Approval emails can carry a link that lets one named person approve or decline one step of one request from a phone or desk, without signing in. The firm can turn these links off (<code>APPROVAL_LINKS=off</code>); emails then ask people to sign in.</li>
+<li>The link is signed by the server (HMAC-SHA256 with a server secret) and names the person, the request, the step and a random value. It expires after 72 hours and works once.</li>
+<li>The secret part sits after the <code>#</code> in the address, so it never reaches a log. Opening the link signs nothing (mail scanners open links); the person must tap Approve and confirm, or Decline with a reason.</li>
+<li>It stops working as soon as the step is no longer open for that person, the account is switched off, or the firm is in lockdown. Walls and confidentiality are checked again at the moment of use, and the audit line records that the decision came from the email link. Conflion never signs for an attorney.</li>
+</ul>
+<h3>Roles and safeguards</h3>
+<ul>
+<li>Every request is authorised on the server; the screens only hide buttons.</li>
+<li>Actions that could weaken walls or hand out wide access need a <strong>second administrator</strong> to approve. A sole administrator cannot change the general counsel alone.</li>
+<li>An <strong>emergency lockdown</strong> switch for a suspected breach signs everyone out, lets only administrators back in, refuses exports and downloads, pauses public forms, outgoing email and the Aderant sync, and keeps wall enforcement running. Lifting it needs a second administrator.</li>
+<li>Email: Microsoft Graph through one shared mailbox (IT can limit the app to that mailbox), or an SMTP relay. Confidential and walled matters are emailed by matter number only, and each email recipient is checked against the walls first.</li>
+</ul>
+<p class="note">Proven end to end against a stand-in Microsoft tenant, with a secret and with a certificate, plus attack tests. Never run against the firm's tenant or a real Duo account. The sign-in code is our own, not a vendor library; an outside review is recommended before real client data.</p>
+</div></section>
+
+<section id="security" class="band"><div class="wrap col">
+<h2><span class="num">7</span>Security controls</h2>
+<div class="two">
+<div>
+<h3>Web</h3>
+<ul>
+<li>Strict Content-Security-Policy built from hashes; no inline or eval scripts; no framing.</li>
+<li>HSTS, nosniff, no-referrer, same-origin isolation headers, <code>no-store</code> on every API answer.</li>
+<li>CORS closed. Cross-site requests refused by Origin and Fetch-Site checks; Host header must match.</li>
+<li>Rate limits, stricter for failed sign-ins, with a failure-burst alert line.</li>
+<li>Fonts and scripts bundled; opening the app makes no outside request.</li>
+</ul>
+</div>
+<div>
+<h3>Data</h3>
+<ul>
+<li>Uploaded files encrypted with AES-256-GCM (key rotatable) and virus-scanned (ClamAV).</li>
+<li>Database encryption at rest relies on BitLocker or the storage layer; there is no field-level encryption.</li>
+<li>Production refuses to start without HTTPS, secure cookies and an encrypted database link (unless the database is on the same machine or a private address).</li>
+<li>Logs hold ids, routes, status codes and timings; never party names, searches, cookies or bodies.</li>
+<li>One installation serves one firm.</li>
+</ul>
+</div>
+</div>
+<h3>Secrets</h3>
+<p><code>conflion.env</code> holds the file-encryption key, the database passwords and the audit key. It belongs in the firm's vault: a backup cannot be read without it. It is deliberately never copied to the off-server backup share.</p>
+<h3>Reviews done so far</h3>
+<table class="stack">
+<thead><tr><th>Review</th><th>Date</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Security red-team (six AI reviewers on walls, sign-in, audit, Aderant and outside pages)</td><td>4 Dec 2026</td><td>About 45 findings, none critical. 21 fixed in one change and the rest in the changes they concerned, each with a regression test. Merged.</td></tr>
+<tr><td>Skeptical CTO review (AI, written to say "no")</td><td>3 Dec 2026</td><td>15 findings; several fixed (section 17). Its verdict: pilot yes, cutover not yet.</td></tr>
+<tr><td>Outside AI code reviews (Gemini)</td><td>Nov–Dec 2026</td><td>All real findings fixed.</td></tr>
+<tr><td>Cloud Security Alliance questionnaire (CAIQ)</td><td>Oct 2026</td><td>Self-assessment only, not an audit.</td></tr>
+<tr><td>Independent human penetration test</td><td>—</td><td><span class="tag bad">Not done</span></td></tr>
+<tr><td>SOC 2</td><td>—</td><td><span class="tag no">None</span> A readiness document exists.</td></tr>
+</tbody></table>
+<h3>Supply chain</h3>
+<p>Dependency audit (<code>cargo audit</code>) is set up; one advisory in the <code>rsa</code> library has no fix available and is recorded. The container image is distroless, non-root and read-only. Twelve automatic dependency-update proposals are waiting for review.</p>
+</div></section>
+
+<section id="walls" class="band"><div class="wrap col">
+<h2><span class="num">8</span>Ethical walls</h2>
+<ul>
+<li><strong>Two independent checks.</strong> Every request is checked in the server, and a second check runs inside the database. A walled matter is never sent to a screened person's browser at all.</li>
+<li>Screened lawyers' secretaries are screened too, by default. Administrators and conflicts analysts a wall names are screened as well.</li>
+<li>Every outgoing email is checked against the walls for each recipient; if the check cannot answer, the email is blocked.</li>
+<li>Admin actions that could weaken walls need a second administrator.</li>
+</ul>
+<p class="note">Proven at pilot size: 61 screened people signed in, searched and tried to open walled matters during the load test, with 0 leaks. An earlier Windows install never switched the database-side check on; that is fixed and tested. No third-party test of walls yet.</p>
+</div></section>
+
+<section id="audit" class="band"><div class="wrap col">
+<h2><span class="num">9</span>Audit trail</h2>
+<ul>
+<li>Every change is written to a <strong>hash-chained, append-only log</strong>. Each entry's hash covers the one before, keyed with a secret so someone with database access but not the key cannot rebuild the chain.</li>
+<li>Each hour the latest hash is <strong>anchored</strong> to a share that database administrators should not be able to write. A rewritten history then shows red on System status. Production refuses to start without the anchor share unless IT explicitly turns anchoring off.</li>
+<li>The chain is verified at start, every 15 minutes and on demand. A failure at start stops the server; a failure later stops writes.</li>
+<li>The <strong>replay check</strong> rebuilds the firm from the log and compares. In production a mismatch stops writes.</li>
+<li>The audit key can be changed without breaking history; the change itself needs proof of the new key.</li>
+<li>Logs are written to a folder for the firm's SIEM to collect. There is no direct SIEM integration.</li>
+</ul>
+<p>We describe it as <strong>tamper-evident, not tamper-proof</strong>.</p>
+<p class="note">Proven: after every load-test run, including the kill-and-recover runs, the full chain verified and the replay matched exactly.</p>
+</div></section>
+
+<section id="backup" class="band"><div class="wrap col">
+<h2><span class="num">10</span>Backups, restore and recovery</h2>
+<ul>
+<li><strong>Nightly at 2:30 AM:</strong> database, stored files and keys, kept 30 days, copied to a share on another machine (without <code>conflion.env</code>).</li>
+<li><strong>Restore:</strong> one script restores a chosen night and signs everyone out on purpose.</li>
+<li><strong>Crash safety:</strong> a save is confirmed only after the database transaction commits.</li>
+<li><strong>Suggested targets</strong> for the firm to set: lose at most 24 hours, back within 4 hours.</li>
+</ul>
+<table class="stack">
+<thead><tr><th>Drill (3 Dec 2026, small firm, Rust server)</th><th class="r">Time</th></tr></thead>
+<tbody>
+<tr><td>Backup with server running</td><td class="r">0.08 s</td></tr>
+<tr><td>Restore into a new database</td><td class="r">0.2 s</td></tr>
+<tr><td>Server start on restored data, chain checked</td><td class="r">about 13 s</td></tr>
+<tr><td>Server killed: back up</td><td class="r">14 s</td></tr>
+<tr><td>Server and database both killed: back up</td><td class="r">12 s</td></tr>
+<tr><td>Whole drill</td><td class="r">about 100 s</td></tr>
+</tbody></table>
+<p>The drill checks every record, file and the audit chain, and refuses a wrong key. At pilot size under load, the server was killed mid-hour and kept 84 of 84 confirmed saves, answering again in about 20 seconds.</p>
+<p class="note">Not yet run: on Windows itself, with the firm's backup tooling, at firm size, with point-in-time recovery, or against a managed database. There is no standby server.</p>
+</div></section>
+
+<section id="ops" class="band"><div class="wrap col">
+<h2><span class="num">11</span>Day-to-day operations</h2>
+<h3>What to monitor</h3>
+<table class="stack">
+<thead><tr><th>Signal</th><th>How</th><th>Alert when</th></tr></thead>
+<tbody>
+<tr><td>App is up</td><td><code>GET /healthz</code> every minute from outside the server</td><td>2 failures in a row</td></tr>
+<tr><td>Audit chain and writes</td><td><code>ops-check</code> script with the anchor token</td><td>Any failure</td></tr>
+<tr><td>Backup made</td><td><code>ops-check</code> with the backup folder</td><td>Newest older than 26 hours</td></tr>
+<tr><td>Error lines</td><td>One JSON line per event; collect into the firm's log store</td><td>Any <code>"level":"error"</code></td></tr>
+<tr><td>Failed sign-in bursts</td><td><code>SIGN-IN FAILURE BURST</code> log line</td><td>Any</td></tr>
+<tr><td>Security changes</td><td><code>SECURITY CHANGE</code> log line (wide role granted, full export, AI moved, virus scan off)</td><td>Any unexpected</td></tr>
+<tr><td>Everything at a glance</td><td>Setup › System status: database, mail, Aderant, sign-in provider, virus scanner, firewall list</td><td>Anything red or amber</td></tr>
+<tr><td>Disk, certificate and Entra secret expiry</td><td>Host monitoring and calendar</td><td>80% full; 30–60 days before expiry</td></tr>
+</tbody></table>
+<p>Not built in: central log storage, alert rules and a metrics endpoint. The firm's own monitoring can do these from the signals above.</p>
+<h3>Upgrades and releases</h3>
+<p>Upgrades replace the server and run new migrations at start (always additive). Rollback has been tested forward, back and forward again on the old server. A release process is written (tags, notes listing every changed operation, staging test on a copy of the previous database) but <strong>no release has been tagged yet</strong>. Before the pilot we would tag a numbered release, freeze it and hand the firm the source and build instructions for that version.</p>
+<h3>Incident response</h3>
+<p>A written procedure covers suspected data exposure: lockdown switch, finding out from the audit trail who saw what, rotating every key, and telling people. A full data export and a destroy script exist for offboarding. Neither has been run as a tabletop exercise with a firm.</p>
+</div></section>
+
+<section id="aderant" class="band"><div class="wrap col">
+<h2><span class="num">12</span>Aderant</h2>
+<p>Conflion reads clients, matters and parties from Aderant into its own database and searches them there. Aderant stays the system of record. Everything below is merged into the main code (10 December) and <strong>switched off by default</strong>; it has been tested only with made-up data and stand-ins. <strong>It has never connected to a real Aderant.</strong></p>
+<h3>Three ways in</h3>
+<table class="stack">
+<thead><tr><th>Route</th><th>What it is</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>Aderant's API</td><td>Reads changes through Aderant's own supported interface. Also the only route Conflion would ever use to write back.</td><td><span class="tag mid">Built</span> Request paths are placeholders until Aderant's documentation arrives</td></tr>
+<tr><td>Read-only SQL</td><td>A read-only account on the Aderant Expert database or its reporting copy (SQL Server). Ideally IT creates one view per dataset in a <code>conflion</code> schema.</td><td><span class="tag mid">Built</span> Tested against a stand-in, not a real SQL Server</td></tr>
+<tr><td>Exported files (fallback, not live)</td><td>The firm's client, matter, Client Party and Matter Party report exports, or a scheduled extract folder.</td><td><span class="tag ok">Built</span> Tested with made-up data in the firm's real column layout</td></tr>
+</tbody></table>
+<h3>How often it reads</h3>
+<p>By default Conflion checks for new and changed clients, matters, client parties and matter parties <strong>every 2 minutes</strong>, fetching only rows changed since the last check wherever Aderant records a last-changed time. Staff lists are read hourly and reference lists nightly, with a full reconciliation nightly. All of this is one editable setting (<code>INTEGRATION_SYNC_SCHEDULE</code>) and can be shortened once IT confirms how Aderant flags changes (for example SQL Server Change Tracking). The firm's current software writes to Aderant on the half hour; Conflion picks those changes up within a few minutes. Search results show how fresh the data is.</p>
+<h3>What the read path does</h3>
+<ul>
+<li><strong>Import in the firm's own format:</strong> a preset for the firm's report exports, all 9 affiliation codes and about 80 of the 84 party status codes mapped to conflicts roles. An unmapped code shows as "unknown" on a report; it is never guessed.</li>
+<li><strong>Source identity on every record:</strong> each record keeps the system, instance and key it came from. Aderant parties are <strong>never merged by name</strong>. Today's exports show no party ID, so Conflion builds a stable one from client, matter, name, status and date added; a real Aderant party ID stays on the question list.</li>
+<li><strong>Read-only by two locks:</strong> the firm's read-only SQL login is the main lock. Conflion's own checks are the second: one <code>SELECT</code> per statement, values passed as parameters, view and column names checked against a strict pattern, a read-only connection intent, a statement timeout, and paged reads so memory stays flat. Statement logs never hold values.</li>
+<li><strong>Jobs, checkpoints and reconciliation:</strong> every sync is a job with a checkpoint, so it resumes where it stopped. A reconciliation compares Aderant counts and records with Conflion's and lists every difference; a record missing from a read is never treated as deleted until the firm confirms the views are complete.</li>
+<li><strong>Admin tabs</strong> under Setup show modes, jobs, errors, reconciliation and freshness. Only administrators can configure or run imports; conflicts analysts can view the logs.</li>
+<li><strong>Speed:</strong> about 800 records a second on our 4-core test machine (7 times faster than before the 10 December fix). A 142,000-matter firm imports in 4 to 6 minutes.</li>
+</ul>
+<h3>The write path: built, switched off</h3>
+<ul>
+<li>Writing back is for a later stage, 1 to 2 months after go-live, and only with IT approval. It needs Aderant's interface documentation and a test environment first.</li>
+<li>It is off behind <strong>three gates</strong>: a server setting that allows writing at all, an extra confirmation for a production Aderant, and a runtime switch only an administrator can flip, with every attempt audited (if the audit row cannot be written, the switch does not change). The desktop app cannot turn any of them on.</li>
+<li>When on, writes start as a dry run, each needs a second person's approval (the person who queued a write cannot approve it), and each carries a unique key so a retry cannot double it. A write whose answer was lost goes to "reconcile" and is read back from Aderant before any resend. New matters go through Aderant's normal File Opening step.</li>
+<li><strong>Conflion never writes Aderant's database tables</strong>, never changes billing, time or trust data, and pauses all Aderant traffic during a lockdown.</li>
+</ul>
+<h3>What the firm needs to obtain</h3>
+<ul>
+<li>One read-only route (API credentials, or a read-only SQL login or Windows account with one view per dataset), a test environment first if one exists, and the network path from the Conflion server.</li>
+<li>Record keys, change and deletion flags, the code lists and real counts (the discovery package, section 1).</li>
+<li>Contract permission: confirm the firm's Aderant licence and API terms allow a third-party tool to keep a searchable copy of names and relationships.</li>
+<li>For the later write stage only: Aderant's interface documentation and a write-enabled test account.</li>
+</ul>
+<p class="note"><strong>Not yet possible:</strong> importing party-to-party links (parent, affiliate, officer, spouse) and Aderant's confidentiality flags. Both need to know how Aderant stores them; both are on the question list. Proven so far: file and report-export import, the read-only SQL reader and scheduled change checks, with made-up data and a stand-in database. Never run against a real Aderant.</p>
+</div></section>
+
+<section id="other" class="band"><div class="wrap col">
+<h2><span class="num">13</span>Other systems</h2>
+<table class="stack">
+<thead><tr><th>System</th><th>Use</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>Microsoft Entra ID</td><td>Sign-in (section 6)</td><td><span class="tag mid">Stand-in</span></td></tr>
+<tr><td>Duo</td><td>Through Entra; optional in-app prompt</td><td><span class="tag mid">Stand-in</span> Reachability check only</td></tr>
+<tr><td>Microsoft Graph mail</td><td>Notification emails from one shared mailbox</td><td><span class="tag mid">Stand-in</span></td></tr>
+<tr><td>iManage</td><td>Optional: enforce walls in iManage and create matter workspaces. Needs an iManage API application, a service account and a sandbox library. The firm's iManage security tool may already own walls there.</td><td><span class="tag mid">Stand-in</span> Endpoints are assumptions</td></tr>
+<tr><td>Aderant</td><td>Read-only sync; write path off (section 12)</td><td><span class="tag mid">Stand-in</span> Never connected to a real Aderant</td></tr>
+<tr><td>Windows desktop and server</td><td>Install scripts and desktop app</td><td><span class="tag mid">Rehearsed</span> Under Wine and PowerShell 7 on Linux; not on real Windows</td></tr>
+<tr><td>Other connectors (Clio, payments, outside AI and others)</td><td>Not needed for a conflicts pilot</td><td><span class="tag no">Leave off</span></td></tr>
+</tbody></table>
+<p>"Stand-in" means a faithful imitation built from the vendor's public documentation. First contact with the real system usually finds small problems; that is what the test server is for.</p>
+</div></section>
+
+<section id="load" class="band"><div class="wrap col">
+<h2><span class="num">14</span>Load and volume tests</h2>
+<p>A repeatable test drives the real server through the same web requests the browser uses, with a made-up firm of 250 lawyers, 10 analysts, 125 secretaries and 2 admins over about 54,000 matters. It mixes intake forms, quick checks, searches, matter opens, change forms and laterals at deliberately high rates, with 100 screens open. The kit is in the code (<code>loadtest/peak-day</code>, using the open-source k6 tool) so IT can rerun it on its own hardware with its own numbers.</p>
+<p class="meta">Our test machine had 4 cores and 15 GB shared by the server, database and load generator, so these figures are a floor, not what a dedicated 8-core server would do.</p>
+<h3>Speed fixes 1 and 2 (merged): response times, 95th percentile, before and after</h3>
+<div class="scroll"><table>
+<thead><tr><th>Busy hour</th><th class="r">Search (target 2 s)</th><th class="r">Open matter (1 s)</th><th class="r">Send form (5 s)</th><th class="r">Screen refresh (2 s)</th><th class="r">Errors</th></tr></thead>
+<tbody>
+<tr><td>At planned rate</td><td class="r">4.9 → 1.1 s</td><td class="r">5.0 → 1.3 s</td><td class="r">7.9 → 4.2 s</td><td class="r">188 → 73 s</td><td class="r">0</td></tr>
+<tr><td>2 × planned</td><td class="r">4.6 → 0.8 s</td><td class="r">6.4 → 1.7 s</td><td class="r">11.7 → 6.5 s</td><td class="r">174 → 61 s</td><td class="r">0</td></tr>
+<tr><td>5 × planned</td><td class="r">11.8 → 4.4 s</td><td class="r">8.8 → 4.1 s</td><td class="r">13.7 → 6.4 s</td><td class="r">239 → 81 s</td><td class="r">0</td></tr>
+</tbody></table></div>
+<table class="stack">
+<thead><tr><th>Other runs</th><th>Before</th><th>After</th></tr></thead>
+<tbody>
+<tr><td>250 forms sent at the same moment</td><td>About 90 saved in 10 minutes</td><td>All 250 saved within 68 s</td></tr>
+<tr><td>9 AM rush: 387 people sign in within 5 minutes</td><td>133 loaded</td><td>257 loaded, no errors</td></tr>
+<tr><td>One save</td><td>About 3 s</td><td>About 0.1 s</td></tr>
+<tr><td>Building a lawyer's view</td><td>About 7 s</td><td>About 1 s, identical output for all 387 people</td></tr>
+<tr><td>Server killed mid-load</td><td>74 of 74 saves kept</td><td>84 of 84 kept</td></tr>
+<tr><td>30-minute soak</td><td colspan="2">Memory steady, no growth. Peak 9.7–11.2 GB after the fixes, which fits the recommended 32 GB server.</td></tr>
+</tbody></table>
+<h3>What held after every run</h3>
+<p>Audit chain and full replay passed every time; 60 fixed conflict searches gave identical hits before, during and after load; 0 wall leaks across 61 screened people. Three problems found during testing (a request dropped mid-save, too many sign-ins at once exhausting memory, a queued save wrongly refused as "clock off") were fixed, each with a regression test.</p>
+<h3>Speed fix 3: screen refresh (5 December, merged)</h3>
+<p>A refresh now works out only what changed for that person, without blocking saves, instead of rebuilding their whole view. The rerun on the same machine also found and fixed five more problems, each with a regression test: a slow database wall check, an empty answer after a long wait (it failed closed, so nothing leaked, but a search could show no matches), daily reminder emails that blocked saves for about 6.5 minutes at the digest hour, reminders failing for screened people, and too many view builds at 9 AM for the memory.</p>
+<table class="stack">
+<thead><tr><th>Run (95th percentile)</th><th>Before fix 3</th><th>After fix 3</th></tr></thead>
+<tbody>
+<tr><td>Busy hour 1×: screen refresh</td><td>73 s</td><td>0.014 s</td></tr>
+<tr><td>Busy hour 1×: search</td><td>1.1 s</td><td>0.38 s</td></tr>
+<tr><td>Busy hour 5×: screen refresh</td><td>81 s</td><td>0.51 s</td></tr>
+<tr><td>Busy hour 5×: search</td><td>4.4 s</td><td>1.0 s</td></tr>
+<tr><td>Busy hour 5×: open a matter / send a form / decide hits</td><td></td><td>0.46 s / 1.6 s / 0.78 s</td></tr>
+<tr><td>9 AM rush: 387 people sign in within 5 minutes</td><td>257 loaded</td><td>All 387 loaded, p95 57 s (target 30 s, still open)</td></tr>
+<tr><td>Errors, wall leaks (61 walls), audit chain and replay</td><td colspan="2">0 errors, 0 leaks, chain and replay passed in every run</td></tr>
+<tr><td>Peak memory</td><td>9.7–11.2 GB</td><td>8.8 GB</td></tr>
+</tbody></table>
+<h3>Speed fix 4: the 9 AM rush (7 December, merged)</h3>
+<p>Two changes, with no change to what anyone is sent. A sign-in no longer keeps a full copy of the person's data in memory while it downloads: its pages are packed once and the copy is let go, so the server can prepare more sign-ins at once (4 on the 4-core test machine, where 4 used to run it out of memory). And the list of names a person's walls hide is now worked out once for the whole firm's data, instead of once per person.</p>
+<table class="stack">
+<thead><tr><th>9 AM rush: 387 people sign in within 5 minutes</th><th>Before fix 4</th><th>After fix 4 (two runs)</th></tr></thead>
+<tbody>
+<tr><td>Loaded within the 5 minutes</td><td>352 of 387</td><td>All 387</td></tr>
+<tr><td>Sign-in and first load, 95th percentile</td><td>2 min 1 s</td><td>20.5 s / 23.7 s (target 30 s: met)</td></tr>
+<tr><td>Median</td><td>44 s</td><td>5.6 s / 6.3 s</td></tr>
+<tr><td>Errors</td><td>0</td><td>0</td></tr>
+<tr><td>Peak memory</td><td>8.0 GB</td><td>8.0 GB</td></tr>
+<tr><td>Walls, audit chain and replay</td><td colspan="2">58 walls checked, 0 leaks; chain and replay passed; all 387 people's data identical before and after the change</td></tr>
+</tbody></table>
+<h3>Speed fix 5: screens when walls, matters or parties change (10 December, merged)</h3>
+<p>A change to a wall, matter or party used to rebuild every open screen's whole view. Now, where it is safe, the person is sent only the one changed record, after the same wall checks in the server and in the database; anyone a change might affect more widely still gets a full rebuild. The rerun was done <strong>with the database wall check switched on</strong>, and fixed five more problems found along the way, each with a regression test.</p>
+<table class="stack">
+<thead><tr><th>Run (95th percentile)</th><th>Before fix 5</th><th>After fix 5</th></tr></thead>
+<tbody>
+<tr><td>Busy hour 1×: screen refresh</td><td>1.05 s</td><td>0.38 s</td></tr>
+<tr><td>Busy hour 1×: open a matter, slowest 1 in 100</td><td>35 s</td><td>under 1 s (p95 0.4 s)</td></tr>
+<tr><td>Busy hour 5×: screen refresh</td><td>screens froze (slowest 1 in 100: 285 s)</td><td>1.06 s</td></tr>
+<tr><td>Memory</td><td>ran out at the default setting</td><td>9.1 GB peak, no out-of-memory</td></tr>
+<tr><td>Walls</td><td colspan="2">58 walls under load and 380 click-through wall checks: 0 leaks</td></tr>
+</tbody></table>
+<h3>Volume: a firm-size import (10 December)</h3>
+<p>The full Aderant import path was run with a made-up firm of about 142,000 matters and 122,000 parties, in the firm's report-export layout. A speed fix found during the test made import 7 times faster (115 to about 800 records a second); search results were identical before and after.</p>
+<table class="stack">
+<thead><tr><th>Measure</th><th>Result (4 cores, 15 GB, database on the same box)</th></tr></thead>
+<tbody>
+<tr><td>Whole import</td><td>44 min before the fix, about 4–6 min after</td></tr>
+<tr><td>One 2,000-row batch at 122,000 parties</td><td>21 s before, 3 s after</td></tr>
+<tr><td>Memory</td><td>2.9 GB at rest, 4.2 GB peak; cold start about 10 s</td></tr>
+<tr><td>Name search after import</td><td>5.6 ms median, 11.3 ms for the slowest 5%</td></tr>
+<tr><td>Projected, by straight line</td><td>500,000 parties: about 12 GB, 1.5 h first import. 1,000,000 parties: about 23 GB, about 7 h. Not run.</td></tr>
+</tbody></table>
+<p class="note"><strong>Still open:</strong> at 5 times the planned rate, the slowest 5% of searches took about 60 s, because a search waits behind saves for the same lock. The cause is known and being fixed; it will be re-measured on the firm's 8-core server. All runs were on one 4-core test machine with the load generator beside the server. Not yet run: a full million-party import, one matter with about 2,000 parties, the 3,500-lawyer size, and any test on the firm's own network.</p>
+</div></section>
+
+<section id="quality" class="band"><div class="wrap col">
+<h2><span class="num">15</span>Testing and quality</h2>
+<table class="stack">
+<thead><tr><th>Suite</th><th>Latest runs on merged code</th></tr></thead>
+<tbody>
+<tr><td>Rust tests: rules engine and server, against a real PostgreSQL 16 (10 Dec, with the Aderant integration)</td><td>2,524 passed, 0 failed</td></tr>
+<tr><td>Screen and data tests (Vitest, 10 Dec)</td><td>1,364 passed, 0 failed</td></tr>
+<tr><td>Click-through suite (9 Dec): signs in as each role and opens every page in both looks</td><td>9,062 page checks, 2,148 dead-end checks, 160 hand-off steps, 0 fail</td></tr>
+<tr><td>Wall checks in the click-through suite</td><td>380 of 380, 0 leaks</td></tr>
+<tr><td>Browser end-to-end tests</td><td>218 of 218</td></tr>
+<tr><td>Recorded click-through flows</td><td>378 of 378</td></tr>
+<tr><td>Name-search benchmark: misspellings, nicknames, initials, company forms, other alphabets, plus look-alikes</td><td>4,390 cases: 99.4% caught, 0.1% look-alikes shown</td></tr>
+</tbody></table>
+<p>Every bug fix adds a regression test. Other checks: the restore and crash drills, the peak-day load test, the install rehearsal, a side-by-side replay tool that runs past searches through both the old and new engines, and the name-search benchmark above (wildcard and boolean search are there as backups, and a "Why didn't this come up?" button explains any miss). A few environment-dependent hosting tests fail on our test machine and are listed in the test notes.</p>
+<p class="note"><strong>Honest caveat:</strong> these tests were run by hand by the same AI-assisted process that wrote the code. The automated checks on GitHub (tests, CodeQL, image scan, dependency audit) are written but <strong>have never run</strong> on this code, because the code host's account has a billing limit that stops jobs before they start. Of the last 100 runs, the only passes were automatic dependency-update jobs and one desktop build on our own machine. Fixing this is on our side and is the cheapest big step toward independent proof. The search benchmarks are invented cases; real proof is the replay of the firm's own past searches.</p>
+</div></section>
+
+<section id="proof" class="band"><div class="wrap col">
+<h2><span class="num">16</span>The proof ladder</h2>
+<table class="stack">
+<thead><tr><th>Area</th><th>Proven on our machines</th><th>Proven on stand-ins</th><th>Needs the firm</th></tr></thead>
+<tbody>
+<tr><td>Rules, walls, audit chain</td><td><span class="tag ok">Yes</span></td><td></td><td>Side-by-side pilot</td></tr>
+<tr><td>Speed at pilot size</td><td><span class="tag ok">Searches, saves, refresh, 9 AM rush</span></td><td></td><td>Firm's peak numbers, dedicated server</td></tr>
+<tr><td>Backup, restore, crash</td><td><span class="tag ok">Yes</span></td><td></td><td>Firm's VM and backup tooling</td></tr>
+<tr><td>Windows install</td><td></td><td><span class="tag mid">Rehearsal and Wine dry run</span></td><td>Real Windows Server; signed installer</td></tr>
+<tr><td>Entra, Duo, Graph mail</td><td></td><td><span class="tag mid">Stand-in tenant</span></td><td>Test app registration</td></tr>
+<tr><td>Aderant import (files and report exports)</td><td><span class="tag ok">Made-up data, firm's column layout</span></td><td></td><td>A real export loaded and counts reconciled</td></tr>
+<tr><td>Aderant live read (API or read-only SQL)</td><td></td><td><span class="tag mid">Stand-in database</span></td><td>Read-only access to a test environment</td></tr>
+<tr><td>Aderant write path</td><td></td><td><span class="tag mid">Stand-in, switched off</span></td><td>Interface documentation, test account, IT approval</td></tr>
+<tr><td>Firm-size data</td><td><span class="tag ok">142,000 matters, 122,000 parties</span></td><td></td><td>Real counts; load test on the firm's server</td></tr>
+<tr><td>iManage</td><td></td><td><span class="tag mid">Stand-in</span></td><td>Sandbox library (optional)</td></tr>
+<tr><td>Search accuracy on real history</td><td><span class="tag mid">Invented cases</span></td><td></td><td>Replay 1,000+ past searches</td></tr>
+<tr><td>Independent security</td><td></td><td></td><td><span class="tag bad">Outside pen test</span></td></tr>
+</tbody></table>
+</div></section>
+
+<section id="open" class="band"><div class="wrap col">
+<h2><span class="num">17</span>Open items and risks</h2>
+<table class="stack">
+<thead><tr><th>Item</th><th>What it means</th><th>What reduces it</th></tr></thead>
+<tbody>
+<tr><td>Nothing run on firm systems</td><td>Entra, Duo, Graph, Aderant, iManage and Windows have only met stand-ins. No real Aderant export has been loaded.</td><td>Test server, test tenant and a read-only Aderant test environment first (stages 0–3 of the plan).</td></tr>
+<tr><td>Search at 5× the planned rate</td><td>Slowest 5% of searches about 60 s on the 4-core test machine; searches wait behind saves.</td><td>Fix in progress (search off the save lock); re-measure on the firm's 8-core server.</td></tr>
+<tr><td>Firm-size volume</td><td>Tested to 122,000 parties. 500,000 parties is projected at about 12 GB, a million at about 23 GB; neither run.</td><td>Real counts from Aderant; 32 GB server above about 500,000 parties; load test on the firm server.</td></tr>
+<tr><td>Aderant data gaps</td><td>No visible party ID (Conflion derives one); party-to-party links and confidentiality flags cannot be imported until we know how Aderant stores them; about 4 of 84 status codes unmapped.</td><td>Discovery package answers; conflicts team confirms the role mapping.</td></tr>
+<tr><td>Aderant access</td><td>Aderant or the licence may limit a third-party searchable copy; API paths and SQL view names are placeholders.</td><td>Ask early; read-only SQL or exports as fallbacks.</td></tr>
+<tr><td>Writes to Aderant</td><td>A bad write lands in the firm's billing system.</td><td>Off behind three gates; dry run, second-person approval, File Opening only, test environment first, IT approval.</td></tr>
+<tr><td>Automated checks not running</td><td>Build checks blocked by a billing limit on the code host; all tests run on our own machine before each merge.</td><td>Being fixed on our side; then required checks and branch protection.</td></tr>
+<tr><td>No outside penetration test</td><td>Sign-in code is home-made (OpenID Connect, SAML, TOTP), and one-tap approval links are new.</td><td>Named outside firm tests sign-in, walls, approval links and public forms before real client data. Turn on Entra sign-in only.</td></tr>
+<tr><td>Vendor maturity</td><td>One person, heavy AI help, no company, support terms or insurance yet; no second engineer has read the code.</td><td>Firm states its requirements; source and build instructions held by the firm; a paid outside code read.</td></tr>
+<tr><td>One server, no failover</td><td>If it stops, everyone waits for the automatic restart (seconds) or a restore.</td><td>Firm decides if acceptable for conflicts; restore drill on the firm's VM.</td></tr>
+<tr><td>Unsigned installer</td><td>SmartScreen warns; never run on real Windows.</td><td>Code-signing decision; browser-only use avoids it.</td></tr>
+<tr><td>Size of the program</td><td>The conflicts-only plan is a setting; the full suite's code still ships in the same program.</td><td>A conflicts-only build with other modules removed, and a list of every reachable route.</td></tr>
+<tr><td>No numbered releases</td><td>Hard to say which version is installed.</td><td>Tag and freeze a pilot release.</td></tr>
+<tr><td>Small security follow-ups</td><td>A restore from an older backup leaves no audit trail entry; a developer sign-in setting only warns (not refuses) in one unusual set-up.</td><td>Scheduled; neither affects a correctly installed firm server.</td></tr>
+</tbody></table>
+<h3>Already closed since the CTO review</h3>
+<ul>
+<li>First-name search fixed; name-variant search widened; wildcard backup in every search.</li>
+<li>Replay mismatch now stops writes in production; audit anchoring is required in production.</li>
+<li>Dependency audit added; developer handover rewritten for the Rust server.</li>
+<li>Restore and crash drills re-run on the Rust server.</li>
+<li>Peak-day load test over HTTP built and run, with five speed fixes; every pilot-size target met at the planned rate.</li>
+<li>Old TypeScript copy of the rules deleted; every rule runs in Rust.</li>
+<li>Click-through suite covering every page, role and hand-off; firm-size import tested.</li>
+<li>Red-team findings fixed, each with a regression test.</li>
+</ul>
+</div></section>
+
+<section id="rollout" class="band"><div class="wrap col">
+<h2><span class="num">18</span>Rollout (from the implementation plan)</h2>
+<p>Go-live about 8 weeks after the server and data access arrive; range 6 to 10. Each stage ends with a written result and an exit test.</p>
+<ol>
+<li><strong>Stage 0, before week 1: approvals and access.</strong> Feasibility session with IT, install approval, server and certificate, Aderant discovery package, penetration-test decision.</li>
+<li><strong>Stage 1, week 1: install and first import.</strong> Install script, connection check, restore drill, import of the firm's real exports on the firm server.</li>
+<li><strong>Stage 2, weeks 1–2: data validation.</strong> Counts reconcile, every status and affiliation code mapped, same-name parties listed (never merged), about 50 spot checks, restricted matters walled.</li>
+<li><strong>Stage 3, weeks 2–3: read-only Aderant connection.</strong> API or read-only SQL, every 2 minutes by default; a week of syncs with matching counts.</li>
+<li><strong>Stage 4, weeks 2–4: sign-in, users and walls.</strong> Entra and Duo, roles, existing walls checked, training.</li>
+<li><strong>Stage 5, weeks 3–7: parallel run.</strong> Both systems side by side plus replayed past searches; every difference explained in writing; a busy-morning performance check. Go/no-go at the end of week 7.</li>
+<li><strong>Stage 6, around week 8: go-live,</strong> with two to four weeks of close support. The previous system stays read-only for reference.</li>
+<li><strong>Stage 7, 1–2 months later: Aderant write-back,</strong> only with IT approval and Aderant's interface documentation.</li>
+</ol>
+</div></section>
+
+<section id="questions" class="band"><div class="wrap col">
+<h2><span class="num">19</span>Questions for IT</h2>
+<p>The same 29 questions, in the same order, as section 5 of the implementation plan. The answers to the first two groups decide the week 1 start date.</p>
+<div ><h3>Hosting and installation</h3><ol>
+<li>Can IT provide a Windows Server VM of the size in section 4, and how long does provisioning usually take?</li>
+<li>Should PostgreSQL run on the same VM, or on an existing firm database server?</li>
+<li>What does the software approval process need from us (security questionnaire, architecture document, source code review, penetration test)?</li>
+<li>Is an unsigned installer acceptable for a test server, or must it be code-signed first? If signed, with the firm's certificate or a commercial one?</li>
+<li>Which endpoint protection (EDR) and monitoring (SIEM) rules apply, and do they need exclusions for the Conflion service or database folders?</li>
+<li>Should Conflion's logs go to the firm's SIEM, and in what format?</li>
+<li>Is BitLocker or another disk encryption standard on server VMs?</li>
+<li>Where should nightly backups go? Does the firm's VM backup cover the database, or should Conflion's own encrypted backups be used?</li>
+<li>Is one VM for test, then production, acceptable, or does IT want separate test and production servers?</li></ol></div>
+<div ><h3>Aderant access</h3><ol start="10">
+<li>Which Aderant Expert version and build is in use, and is it on firm servers, in a hosted data centre, or in Aderant's cloud (Expert Sierra)?</li>
+<li>Is there a test Aderant environment separate from production?</li>
+<li>Which near-live read route will IT grant: Aderant's API, or a read-only account on the Aderant database or its reporting copy? If the database, is SQL Server Change Tracking on or allowed?</li>
+<li>How often may Conflion check for changes (the default is every 2 minutes), and how does Aderant mark a record as changed? If direct reads are not possible, how often can exports run?</li>
+<li>What are the primary keys for clients, matters, parties, client parties and matter parties? Is there a unique party ID anywhere?</li>
+<li>How does Aderant record changes and deletions (modified dates, change tracking, inactive flags)? Do party links have their own modified date?</li>
+<li>Where are matter confidentiality, security groups and any ethical wall flags stored?</li>
+<li>Can we have the full list of party role, status and relationship codes with descriptions?</li>
+<li>Where do past conflict searches live today, and can they be exported with their results?</li>
+<li>Does the firm's Aderant licence allow a third-party tool to keep a searchable copy of names and relationships? Does anything need confirming with Aderant?</li>
+<li>For later write-back: does the firm use Aderant's REST interface or Boomi, and who holds the documentation?</li></ol></div>
+<div ><h3>Sign-in, email and network</h3><ol start="21">
+<li>Can IT create an Entra app registration for Conflion (test, then production) and assign users to it by group?</li>
+<li>Is Duo applied through Entra Conditional Access, and will the same policy apply to Conflion?</li>
+<li>Do users' email addresses match their sign-in names (UPN) in Entra? Are any users guests from another tenant?</li>
+<li>How should notification emails be sent: a Microsoft 365 mailbox with send permission, or an internal mail relay?</li>
+<li>What internal name and certificate should the server use, and can VPN users reach it?</li>
+<li>Does outbound traffic from servers go through a proxy, and which addresses need to be allowed?</li></ol></div>
+<div ><h3>Policy and support</h3><ol start="27">
+<li>Does the firm confirm AI stays fully off for now? (Conflion locks it off by policy by default.)</li>
+<li>What availability does the firm expect? Is one server with fast restart and nightly restore acceptable for this phase?</li>
+<li>Who receives security alerts, such as an emergency lockdown or a failed audit check?</li>
+<li>What support terms, insurance or escrow does the firm require from a vendor before go-live?</li></ol></div>
+</div></section>
+
+</main>
+
+<footer class="band"><div class="wrap col">
+<p class="meta">Version 4, 10 December 2026. Sources: the Conflion code and documentation at version <code>ef74de5</code> (handover, security, operations, backup and restore, Windows server install, Aderant integration, read-only SQL, outbound writes, volume test, peak-day load test), the implementation plan of 10 December, the go-live readiness pack and infrastructure brief, the skeptical CTO review of 3 December, the security red-team of 4 December, and public vendor documentation. Changes since version 3 (7 December): Aderant integration, firm-size volume test, server size aligned with the implementation plan, speed fix 5, search upgrades, one-tap approvals, click-through suite, Windows installer dry run, new test counts, rollout and questions from the plan. The firm in every test is made up; no real firm data was used. Nothing in this guide has been run on the firm's systems.</p>
+</div></footer>
+</body>
+</html>
