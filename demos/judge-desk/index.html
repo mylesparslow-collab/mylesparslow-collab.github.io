@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judge Desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header class="topbar">
+    <h1>Judge Desk</h1>
+    <p class="note">Local workspace. No model is used; code checks every quote and a named person confirms each item.</p>
+  </header>
+
+  <section class="ask" aria-label="Which judge, which motion?">
+    <div class="sentence">Before
+      <select id="judge" aria-label="Judge"></select>,
+      a motion to dismiss for
+      <details class="picker" id="groundsPicker"><summary id="groundsSummary">grounds</summary><div id="groundsList" class="pop"></div></details>
+    </div>
+    <p class="actions"><button id="build" class="primary" type="button">Build dossier</button></p>
+    <p class="small secondary">Matter: <select id="matterPick" aria-label="Matter before this judge"></select> <a href="#" id="useMatter">Use this matter (fictional)</a> <span id="matterNote"></span></p>
+    <p class="small" id="status"></p>
+  </section>
+
+  <section id="answer" class="answer" aria-live="polite" hidden>
+    <p class="big" id="bigLine"></p>
+    <div class="stats" id="stats"></div>
+    <p class="small src" id="srcLine"></p>
+    <p class="mid" id="midLine"></p>
+    <details class="coverage small"><summary>Coverage by ground</summary><div id="coverage"></div></details>
+    <p class="msg" id="buildMsg"></p>
+  </section>
+
+  <details class="panel" id="secDossier"><summary>Dossier</summary>
+    <div id="dossier"><p class="small">Build a dossier first.</p></div>
+    <div class="bar">
+      <label class="small">Your name <input id="who" type="text" autocomplete="name"></label>
+      <button id="export" type="button" disabled>Export</button>
+      <span class="small" id="exportMsg"></span>
+    </div>
+  </details>
+
+  <details class="panel" id="secRules"><summary>Judge's practices</summary>
+    <div class="grid">
+      <label>Paste the practices text<textarea id="rulesText" rows="5"></textarea></label>
+      <div>
+        <label>Or a web address (https)<input id="rulesUrl" type="text" placeholder="https://" readonly></label>
+        <label hidden>PDF file<input id="rulesPdf" type="file" accept="application/pdf"></label>
+        <button id="readRules" type="button">Read the practices</button>
+        <p class="small" id="rulesMsg"></p>
+      </div>
+    </div>
+    <div id="requirements"></div>
+  </details>
+
+  <details class="panel" id="secDraft"><summary>Draft letter</summary>
+    <p class="small">A draft file only. Nothing is sent; there is no email connection.</p>
+    <button id="makeDraft" type="button">Draft what the practices require</button>
+    <p class="small" id="draftMsg"></p>
+    <div id="argEdit"></div>
+    <pre id="draftText" class="letter" hidden></pre>
+    <ul id="checks" class="checks"></ul>
+    <a id="draftDl" href="#" hidden>Download .md</a>
+  </details>
+
+  <details class="panel" id="secMatter"><summary>Matter emails (fictional)</summary>
+    <div id="threads"><p class="small">Choose a matter above.</p></div>
+  </details>
+</main>
+<div class="demo-badge" role="note">Runs in your browser on sample data<span class="demo-badge-reset"><a href="#" data-demo-reset>Reset</a></span></div>
+<script src="engine.js"></script>
+<script src="demo-api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

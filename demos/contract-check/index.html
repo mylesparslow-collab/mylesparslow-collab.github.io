@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Contract Check</title>
+<link rel="preload" href="./fonts/InstrumentSans.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="mark" href="./">Contract Check</a>
+    <nav><span class="hide-sm">Runs in your browser</span><span>Fictional data only</span></nav>
+  </div>
+</header>
+
+<main id="app">
+  <section id="ask" class="ask">
+    <h1>Which contract should we check?</h1>
+    <div id="drop" class="drop">
+      <textarea id="text" spellcheck="false" aria-label="Contract text" placeholder="Paste the contract here, or drop a .docx, .txt or .md file"></textarea>
+    </div>
+    <div class="row">
+      <button id="go" class="primary" type="button">Check it</button>
+      <label class="btn file">Choose a file<input id="file" type="file" accept=".docx,.txt,.md,text/plain,text/markdown"></label>
+      <details class="samples">
+        <summary class="btn">Try a sample <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary>
+        <ul id="sampleList"></ul>
+      </details>
+    </div>
+    <p id="askMsg" class="msg" role="status"></p>
+  </section>
+
+  <section id="answer" class="answer" hidden>
+    <p class="docname"><span id="docName"></span> <button id="again" class="link" type="button">Check another</button></p>
+    <h2 id="headline" class="headline"></h2>
+    <dl id="keys" class="keys"></dl>
+
+    <ol id="findings" class="findings"></ol>
+
+    <div class="sections">
+      <details class="more" id="graphBox">
+        <summary><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Which clause wins <span id="edgeCount" class="count"></span></summary>
+        <div class="in"><div id="graph" class="graph"></div></div>
+      </details>
+
+      <details class="more" id="termBox">
+        <summary><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Defined terms <span id="termCount" class="count"></span></summary>
+        <div class="in" id="terms"></div>
+      </details>
+
+      <details class="more" id="limitBox" hidden>
+        <summary><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>What this check can't see</summary>
+        <div class="in"><ul id="limits" class="limits"></ul></div>
+      </details>
+
+      <details class="more" id="exportBox">
+        <summary><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Sign off and export <span id="decidedCount" class="count"></span></summary>
+        <div class="in export">
+          <label for="reviewer">Your name</label>
+          <input id="reviewer" type="text" autocomplete="name" placeholder="Person confirming these findings">
+          <button id="export" class="primary" type="button" disabled>Export check report</button>
+          <p id="exportMsg" class="msg" role="status"></p>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<aside id="clause" class="clause" hidden aria-label="Clause" tabindex="-1">
+  <div class="clause-head">
+    <h3 id="clauseTitle"></h3>
+    <button id="clauseClose" class="btn" type="button">Close</button>
+  </div>
+  <div id="clauseBody" class="clause-body"></div>
+</aside>
+<div id="scrim" class="scrim" hidden></div>
+
+<div class="demo-badge" role="note">Runs in your browser on sample data<span class="demo-badge-reset"></span></div>
+
+<script src="./engine.js"></script>
+<script src="./demo-api.js"></script>
+<script src="./app.js" type="module"></script>
+</body>
+</html>
