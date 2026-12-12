@@ -47,7 +47,7 @@ AREAS = {
 TIER1 = [
     ('conflion-rust', 'Enterprise software for a whole law firm, from conflicts and intake to billing, with an AI layer that suggests while a person decides.'),
     ('agentforge-rust', 'Local AI agent infrastructure: runs that survive a crash and replay step by step, an arena, evals and cost tracking, on Mac, Windows and Linux.'),
-    ('friction', 'A body of thought, rebuilt from my own archive: 82 long essays in seven departments, from William Morris to conflicts of interest.'),
+    ('friction', 'A body of thought, rebuilt from my own archive: 84 long essays in seven departments, from William Morris to conflicts of interest.'),
     ('muniproof', 'Rigour outside law: municipal bond analysis that ties every figure to the number the published documents printed.'),
     ('rsc', 'Software a real business runs on, built around one owner and a local AI model that never touches the books without approval.'),
     ('byzantium', 'Research made visual: 1,129 years of an empire on a mosaic atlas you can drag through, with 464 encyclopedia entries.'),
