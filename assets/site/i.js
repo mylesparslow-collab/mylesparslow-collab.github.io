@@ -5,6 +5,20 @@
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function qsa(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
 
+  /* ---------- click-to-load YouTube: only a still loads until someone presses play ---------- */
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-yt]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    var f = d.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + a.getAttribute('data-yt') + '?autoplay=1&rel=0&playsinline=1';
+    f.title = a.getAttribute('data-title') || 'Video';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.setAttribute('allowfullscreen', '');
+    a.parentNode.replaceChild(f, a);
+    f.focus();
+  });
+
   /* ---------- fit big words to one line, shrink big numbers that would overflow ---------- */
   function fit() {
     qsa('.fit').forEach(function (el) {
