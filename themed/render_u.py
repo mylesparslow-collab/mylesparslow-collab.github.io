@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Mockup U, "Selected work + the vault" (concept A from the Dec 2026 restructure thread).
 
-    python3 -I themed/render_u.py
+    python3 -I themed/render_u.py          # preview at mockup-u/
+    python3 -I themed/render_u.py --live   # THE LIVE SITE: index.html, work/<id>/, assets/u/
 
+Since 2026-12-12 this is the live home page (Myles picked concept A). The old Transit Map
+lives on at mockup-i/ (render_i.py); promote_i.py no longer publishes it.
 Home page: a positioning headline, six Tier I projects (Conflion at double size), a Tier II
 row, legal work grouped by firm function, and one searchable, filterable vault of every
 project. Every project gets its own page at mockup-u/work/<id>/.
@@ -19,7 +22,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-OUT = ROOT / 'mockup-u'
+LIVE = '--live' in sys.argv
+OUT = ROOT if LIVE else ROOT / 'mockup-u'
+# R: from the home page to the site root. U: from the home page to u.css / u.js.
+R_ = '' if LIVE else '../'
+U_ = 'assets/u/' if LIVE else ''
 SRC = HERE / 'u'
 
 _spec = importlib.util.spec_from_file_location('render_p', HERE / 'render_p.py')
@@ -131,14 +138,14 @@ def hit_card(c, why, big=False):
             '<span class="hit__txt"><span class="hit__area">%s</span><b class="hit__t">%s</b>'
             '<span class="hit__s">%s</span><span class="hit__why">%s</span>%s'
             '<span class="hit__go">Read the case study</span></span></a>') % (
-        ' hit--big' if big else '', c['id'], area_style(c), pic(c, '../', hd=True, eager=True),
+        ' hit--big' if big else '', c['id'], area_style(c), pic(c, R_, hd=True, eager=True),
         esc(AREAS[c['room']['slug']]['name']), c['title'], c['sub'], esc(why),
         ('<dl class="hit__st">%s</dl>' % st_html) if st_html else '')
 
 
 def mini_card(c):
     return ('<a class="sel" href="work/%s/" style="%s"><span class="sel__pic">%s</span>'
-            '<b>%s</b><span>%s</span></a>') % (c['id'], area_style(c), pic(c, '../'), c['title'], c['sub'])
+            '<b>%s</b><span>%s</span></a>') % (c['id'], area_style(c), pic(c, R_), c['title'], c['sub'])
 
 
 def home():
@@ -148,7 +155,7 @@ def home():
     t2 = ''.join(mini_card(CASE[i]) for i in TIER2)
     strip_ids = ['conflion-rust', 'byzantium', 'songs', 'ringstudio', 'agentforge-rust', 'specimenroom', 'kittykart', 'muniproof',
                  'northfield', 'friction', 'catgpt', 'winyourcase', 'strandfall', 'brinewake', 'rsc', 'blackbox']
-    strip = ''.join('<a href="work/%s/" style="%s" tabindex="-1">%s</a>' % (i, area_style(CASE[i]), pic(CASE[i], '../', eager=True))
+    strip = ''.join('<a href="work/%s/" style="%s" tabindex="-1">%s</a>' % (i, area_style(CASE[i]), pic(CASE[i], R_, eager=True))
                     for i in strip_ids if i in CASE)
     fns = ''.join(('<button class="fn" type="button" data-fn="%s"><b>%s</b><span>%d projects</span>'
                    '<i>%s</i></button>') % (k, esc(name), len(ids), esc(', '.join(plain(CASE[i]['title']) for i in ids[:4])) + (' and more' if len(ids) > 4 else ''))
@@ -204,7 +211,7 @@ def home():
       <p class="vbar__n" id="v-n" aria-live="polite"></p>
     </div>
     <div class="grid" id="v-grid"></div>
-    <p class="vmore">Prefer a different way in? <a href="../">Ride the transit map</a> or <a href="../mockup-q/">watch the cats knock projects off the shelves</a>.</p>
+    <p class="vmore">Prefer a different way in? <a href="%(r)smockup-i/">Ride the transit map</a> or <a href="%(r)smockup-q/">watch the cats knock projects off the shelves</a>.</p>
   </div>
 </section>
 
@@ -219,33 +226,33 @@ def home():
 </section>
 </main>
 <footer class="foot" id="hello"><p class="foot__t">Say hello.</p><a class="foot__mail" href="mailto:%(mail)s">%(mail)s</a>
-<p class="foot__row"><a href="https://github.com/mylesparslow-collab">GitHub</a><a href="https://mylesparslow.com/legal-portfolio/">Legal portfolio</a><a href="../pets/">The cats</a><a href="../styles/index.html">Every version of this site</a></p>
-<p class="foot__fine">Preview of a new structure. The live site is at <a href="../">mylesparslow.com</a>.</p></footer>
-''' % dict(n=n, nl=n_legal, strip=strip, t1=t1, t2=t2, fns=fns, mail=mail)
+<p class="foot__row"><a href="https://github.com/mylesparslow-collab">GitHub</a><a href="https://mylesparslow.com/legal-portfolio/">Legal portfolio</a><a href="%(r)spets/">The cats</a><a href="%(r)sstyles/index.html">Every version of this site</a></p>
+%(fine)s</footer>
+''' % dict(r=R_, fine='' if LIVE else '<p class="foot__fine">Preview copy. The live site is at <a href="../">mylesparslow.com</a>.</p>', n=n, nl=n_legal, strip=strip, t1=t1, t2=t2, fns=fns, mail=mail)
     meta = dict(areas={k: dict(n=v['short'], c=v['c'], f=v['f'], count=area_counts[k]) for k, v in AREAS.items()},
-                fns=[dict(k=k, n=name) for k, name, _ in FUNCTIONS], tiers=TIER_NAME)
+                fns=[dict(k=k, n=name) for k, name, _ in FUNCTIONS], tiers=TIER_NAME, root=R_)
     return page('Myles Parslow: applied AI, legal technology and software design',
                 'Selected work and a searchable archive of %d projects built with AI: legal technology, business software, local AI, research and creative work.' % n,
-                '', 'home', body,
-                '<script id="v-data" type="application/json">%s</script>\n<script id="v-meta" type="application/json">%s</script>\n<script src="u.js" defer></script>' % (
+                U_, 'home', body,
+                '<script id="v-data" type="application/json">%s</script>\n<script id="v-meta" type="application/json">%s</script>\n<script src="%su.js" defer></script>' % (
                     json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'),
-                    json.dumps(meta, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
+                    json.dumps(meta, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'), U_))
 
 
 def page(title, desc, up, cls, body, tail):
     return ('<!doctype html>\n<html lang="en" class="%s">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>%s</title>\n'
-            '<meta name="description" content="%s">\n<meta name="robots" content="noindex">\n'
+            '<meta name="description" content="%s">\n%s'
             '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">'
             '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n%s\n<link rel="stylesheet" href="%su.css">\n</head>\n<body>\n'
             '<a class="skip" href="#main">Skip to the work</a>\n%s\n%s\n</body>\n</html>\n') % (
-        cls, esc(title), qa(desc), FONTS, up, body, tail)
+        cls, esc(title), qa(desc), '' if LIVE else '<meta name="robots" content="noindex">\n', FONTS, up, body, tail)
 
 
 def fix_body(b, cid):
     """render_p.fix_body targets mockup/<id>/; our pages sit at mockup-u/work/<id>/."""
     b = P.fix_body(b, cid)
-    b = re.sub(r'((?:src|href|poster)=")\.\./\.\./', r'\1../../../', b)
+    b = re.sub(r'((?:src|href|poster)=")\.\./\.\./', r'\1../../' + R_, b)
     return b
 
 
@@ -291,30 +298,54 @@ def case_page(c):
         c['title'], c['sub'], c['lede'],
         ('<p class="case__why"><b>Why it matters</b> %s</p>\n' % esc(why)) if why else '',
         ('<p class="case__fn">In the legal index under: %s</p>\n' % esc(' · '.join(fn))) if fn else '',
-        ('<figure class="case__pic"><img src="../../../%s" alt="" decoding="async"></figure>' % qa(i_hd)) if i_hd else '',
+        ('<figure class="case__pic"><img src="../../%s%s" alt="" decoding="async"></figure>' % (R_, qa(i_hd))) if i_hd else '',
         body, ask(c), esc(a['short']), prev['id'], prev['title'], nxt['id'], nxt['title'])
     mail = P.contact_mail()
     bar = ('<header class="top top--case"><a class="top__name" href="../../">Myles Parslow</a>'
            '<nav class="top__nav" aria-label="Sections"><a href="../../#selected">Selected work</a><a href="../../#vault">All projects</a><a href="#hello">Say hello</a></nav></header>')
     foot = ('<footer class="foot" id="hello"><p class="foot__t">Say hello.</p><a class="foot__mail" href="mailto:%s">%s</a>'
             '<p class="foot__row"><a href="../../#vault">All %d projects</a><a href="https://github.com/mylesparslow-collab">GitHub</a></p></footer>') % (mail, mail, len(CASES))
-    return page('%s: %s | Myles Parslow' % (plain(c['title']), plain(c['sub'])), plain(c['lede'])[:300], '../../',
-                'casepage', bar + '\n' + main + '\n' + foot, '<script src="../../u.js" defer></script>')
+    return page('%s: %s | Myles Parslow' % (plain(c['title']), plain(c['sub'])), plain(c['lede'])[:300], '../../' + U_,
+                'casepage', bar + '\n' + main + '\n' + foot, '<script src="../../%su.js" defer></script>' % U_)
+
+
+def redirects():
+    """The old Transit Map area pages (/legal/ etc.) and their #<id> links keep working:
+    a project anchor goes to its new page, anything else to the vault filtered to that area.
+    The full Transit Map is still at mockup-i/."""
+    for slug, a in AREAS.items():
+        ids = [c['id'] for c in CASES if c['room']['slug'] == slug]
+        dest = '../?area=%s#vault' % slug
+        html = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>%s | Myles Parslow</title>\n'
+                '<meta name="robots" content="noindex">\n<link rel="canonical" href="https://mylesparslow.com/?area=%s">\n'
+                '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
+                '<noscript><meta http-equiv="refresh" content="0; url=%s"></noscript>\n'
+                '<script>(function(){var ids=%s,h=decodeURIComponent(location.hash.replace(/^#\\/?/,"")).split("/")[0];'
+                'location.replace(ids.indexOf(h)>-1?"../work/"+h+"/":%s)})()</script>\n</head>\n<body>\n'
+                '<p>%s projects have moved. <a href="%s">See them on the home page</a>, or '
+                '<a href="../mockup-i/%s/">ride the old transit map</a>.</p>\n</body>\n</html>\n') % (
+            esc(a['name']), slug, qa(dest), json.dumps(ids), json.dumps(dest), esc(a['name']), qa(dest), slug)
+        (ROOT / slug / 'index.html').write_text(html, encoding='utf-8')
 
 
 def main():
     check()
-    if OUT.exists():
-        shutil.rmtree(OUT)
+    wipe = OUT / 'work' if LIVE else OUT
+    if wipe.exists():
+        shutil.rmtree(wipe)
     (OUT / 'work').mkdir(parents=True)
     (OUT / 'index.html').write_text(home(), encoding='utf-8')
     for c in CASES:
         d = OUT / 'work' / c['id']
         d.mkdir()
         (d / 'index.html').write_text(case_page(c), encoding='utf-8')
-    (OUT / 'u.css').write_text((SRC / 'u.css').read_text() + '\n' + (SRC / 'body.css').read_text(), encoding='utf-8')
-    shutil.copyfile(SRC / 'u.js', OUT / 'u.js')
-    print('mockup-u: home + %d project pages (%d hidden)' % (len(CASES), len(HIDE)))
+    ud = OUT / U_
+    ud.mkdir(parents=True, exist_ok=True)
+    (ud / 'u.css').write_text((SRC / 'u.css').read_text() + '\n' + (SRC / 'body.css').read_text(), encoding='utf-8')
+    shutil.copyfile(SRC / 'u.js', ud / 'u.js')
+    if LIVE:
+        redirects()
+    print(('live site' if LIVE else 'mockup-u') + ': home + %d project pages (%d hidden)' % (len(CASES), len(HIDE)))
     return 0
 
 

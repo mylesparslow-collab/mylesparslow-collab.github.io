@@ -4,8 +4,8 @@
     python3 -I themed/render_all.py
 
 Runs render_b, c, d, e, f, g, h, j, k, p and render_styles in order (each as a subprocess), then
-add_switcher. Exits non-zero if any step fails. Does NOT run render_i.py or promote_i.py:
-those publish the live site (Transit Map) and are run separately.
+add_switcher. Exits non-zero if any step fails. Does NOT build the live site:
+run `python3 -I themed/render_u.py --live` for that (concept A since 2026-12-12).
 """
 import subprocess
 import sys
@@ -25,8 +25,8 @@ def main():
             print('!! %s failed (exit %d)' % (name, r.returncode), flush=True)
             failed.append(name)
     print()
-    print('Reminder: the live site (root + room pages, Transit Map) is NOT rebuilt here.')
-    print('For that: python3 -I themed/render_i.py && python3 -I themed/promote_i.py')
+    print('Reminder: the live site (home, work/<id>/ pages, area redirects) is NOT rebuilt here.')
+    print('For that: python3 -I themed/render_u.py --live')
     if failed:
         print('FAILED: ' + ', '.join(failed))
         return 1

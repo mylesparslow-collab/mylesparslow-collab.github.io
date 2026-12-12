@@ -69,7 +69,7 @@
   }
   function card(p, words) {
     var a = M.areas[p.a];
-    var pic = p.th ? '<img src="../' + esc(p.th) + '" alt="" loading="lazy" decoding="async">' : '';
+    var pic = p.th ? '<img src="' + esc(M.root) + esc(p.th) + '" alt="" loading="lazy" decoding="async">' : '';
     var meta = '<i class="a">' + esc(a.n) + '</i>' + (p.tier === 'one' ? '<i class="t1">★ Defining work</i>' : p.tier === 'two' ? '<i class="t1">Selected</i>' :
       p.tier === 'weekend' ? '<i>Weekend build</i>' : p.tier === 'study' ? '<i>Study</i>' : '');
     return '<a class="vc" href="work/' + esc(p.id) + '/" style="--c:' + a.c + ';--f:' + a.f + '"><span class="vc__pic">' + pic + '</span>' +
@@ -108,5 +108,13 @@
     var t = e.target.tagName; if (t === 'INPUT' || t === 'TEXTAREA') return;
     e.preventDefault(); q.focus();
   });
+  // Old links: /#<project-id> (Transit Map home) goes to that project's page;
+  // ?area=<slug> (old area pages) opens the vault filtered to that area.
+  var IDS = {}; P.forEach(function (p) { IDS[p.id] = 1; });
+  var h = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/')[0];
+  if (h && IDS[h]) { location.replace('work/' + h + '/'); return; }
+  var area = (location.search.match(/[?&]area=([a-z]+)/) || [])[1];
+  if (area && M.areas[area]) st.a = area;
   draw();
+  if (area && M.areas[area]) document.getElementById('vault').scrollIntoView();
 })();

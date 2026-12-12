@@ -13,6 +13,12 @@ Port the edit into live.json or render_i.py first, then re-run with --force.
 First run (no manifest): refuses if any target has uncommitted changes in git.
 """
 import hashlib, json, re, subprocess, sys
+
+# Since 2026-12-12 the live site is concept A (render_u.py --live). The Transit Map stays
+# at mockup-i/ and must not overwrite the home page or the area redirects any more.
+if '--transit-is-live-again' not in sys.argv:
+    sys.exit('promote_i: the live site is now built by `python3 -I themed/render_u.py --live`. '
+             'The Transit Map lives at mockup-i/ (render_i.py). Nothing promoted.')
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
