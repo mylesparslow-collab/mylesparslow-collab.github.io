@@ -249,6 +249,18 @@ def fix_body(b, cid):
     return b
 
 
+# Projects you read rather than run: a contact line instead of "Book a walkthrough".
+READ = {'friction'}
+
+
+def ask(c):
+    if c['id'] not in READ:
+        return P.ask_html(c)
+    c2 = dict(c, tier=None)
+    c2.setdefault('ask_body', 'Happy to talk about the essays, the record of interests, or how the journal was built and which AI did which part.')
+    return P.ask_html(c2)
+
+
 def case_page(c):
     same = [x for x in CASES if x['room']['slug'] == c['room']['slug']]
     i = same.index(c)
@@ -280,7 +292,7 @@ def case_page(c):
         ('<p class="case__why"><b>Why it matters</b> %s</p>\n' % esc(why)) if why else '',
         ('<p class="case__fn">In the legal index under: %s</p>\n' % esc(' · '.join(fn))) if fn else '',
         ('<figure class="case__pic"><img src="../../../%s" alt="" decoding="async"></figure>' % qa(i_hd)) if i_hd else '',
-        body, P.ask_html(c), esc(a['short']), prev['id'], prev['title'], nxt['id'], nxt['title'])
+        body, ask(c), esc(a['short']), prev['id'], prev['title'], nxt['id'], nxt['title'])
     mail = P.contact_mail()
     bar = ('<header class="top top--case"><a class="top__name" href="../../">Myles Parslow</a>'
            '<nav class="top__nav" aria-label="Sections"><a href="../../#selected">Selected work</a><a href="../../#vault">All projects</a><a href="#hello">Say hello</a></nav></header>')
