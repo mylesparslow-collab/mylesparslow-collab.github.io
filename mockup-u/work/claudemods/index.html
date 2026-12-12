@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" class="casepage">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code mods: a beehive of subagents, a model and cost strip, and guardrails | Myles Parslow</title>
+<meta name="description" content="Three mods for Claude Code. Hive draws a session&#x27;s subagents as pixel bees in a honeycomb with the session as the queen, Model Meter puts the models in use and the session&#x27;s cost above the prompt, and House Rules checks every tool call against my rules and stops the risky ones.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<link rel="stylesheet" href="../../u.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the work</a>
+<header class="top top--case"><a class="top__name" href="../../">Myles Parslow</a><nav class="top__nav" aria-label="Sections"><a href="../../#selected">Selected work</a><a href="../../#vault">All projects</a><a href="#hello">Say hello</a></nav></header>
+<main id="main"><article class="case" style="--c:#00a88a;--f:#fff">
+<header class="case__h"><div class="case__in">
+<p class="case__where"><span>AI and research</span><span>AI tools and experiments</span></p>
+<h1 class="case__t">Claude Code mods</h1>
+<p class="case__sub">a beehive of subagents, a model and cost strip, and guardrails</p>
+<p class="case__lede">Three mods for Claude Code. Hive draws a session's subagents as pixel bees in a honeycomb with the session as the queen, Model Meter puts the models in use and the session's cost above the prompt, and House Rules checks every tool call against my rules and stops the risky ones.</p>
+</div><figure class="case__pic"><img src="../../../assets/thumbs-hd/claudemods.jpg" alt="" decoding="async"></figure></header>
+<div class="case__body"><div class="body">
+<div class="shots">
+      <figure>
+        <img decoding="async" src="../../../assets/claudemods-1.jpg" alt="A dark honeycomb of hexagonal cells with a crowned queen bee in the middle and nine pixel-art bees around her in orange, yellow, pale yellow and pink, each cell labelled with its task. Some cells are filled with honey, one is grey with a red border, and one bee has a small z beside it." width="522" height="638" loading="lazy">
+        <figcaption>The honeycomb the Hive pane draws, made by the mod's own drawing code from a set of invented agents. Honey-filled cells are finished, the grey cell failed, and the z marks a bee that is resting.</figcaption>
+      </figure>
+      <figure>
+        <img decoding="async" src="../../../assets/claudemods-2.jpg" alt="One line of dim monospace text reading main Opus, helpers: 3 Sonnet, 2 Haiku, 1 Fable, about $4.62 at API prices, not billed, with the word Fable in red." width="860" height="66" loading="lazy">
+        <figcaption>The Model Meter line, as the mod's own formatting code writes it for an invented session. Fable shows in red.</figcaption>
+      </figure>
+      <figure>
+        <img decoding="async" src="../../../assets/claudemods-3.jpg" alt="Three lines of monospace text: the input, a Bash call to git push origin main with the prompt tidy the README and commit it; the refusal in red, starting house-rules: git push to main/master; and the notice house-rules: push to main needs your ask." width="940" height="142" loading="lazy">
+        <figcaption>What the House Rules check printed for a sample push to main when the prompt never asked for one: the refusal message and the on-screen notice.</figcaption>
+      </figure>
+    </div>
+
+    <div class="cols">
+      <section class="block">
+        <h3>What they do</h3>
+        <p>Hive is a pane that docks beside the chat. It opens with /hive or on its own when the first agent starts. The queen in the centre is the session, and each subagent becomes a bee in a hex cell, coloured by model: orange for Opus, yellow for Sonnet, pale for Haiku and pink for Fable. Working bees flap and bob, resting bees show a floating z, finished cells fill with honey and failed ones go grey. Dashed lines run from each agent to the one that started it, and hovering over a bee shows its task, model, tool-call count and last tool. In the terminal the same pane becomes a plain text list.</p>
+        <p>Model Meter adds one line above the prompt with the main model, how many helper agents each model family has run, and the session's cost at API prices. It shows a notice once when Fable comes into use and again as the cost passes about $5, $10 and $25.</p>
+        <p>House Rules looks at every tool call before it runs and refuses the ones that break one of my rules, such as a push to main that I didn't ask for. The refusal names what was blocked, why, and what to do instead, and a notice appears on screen. My latest prompt counts as permission, so typing “push” lets that push through, and /house-rules lists the rules with how often each one fired.</p>
+      </section>
+      <section class="block">
+        <h3>Decisions behind them</h3>
+        <p>I am on a subscription, so Model Meter labels the cost as an API-price estimate that is not billed. Fable is in red because I keep it for problems that are stuck, and the strip makes it obvious when it is running.</p>
+        <p>If House Rules itself fails while checking a call, the call is refused, so a bug can't quietly turn the guard off. Hive keeps up to 36 cells, three rings around the queen, and when a swarm grows past that it keeps every running agent and drops the oldest finished ones.</p>
+      </section>
+    </div>
+
+    <div class="made"><b>How it was built</b><p>Built with Claude Code, under my direction. Each mod is a small TypeScript module that hooks into Claude Code events such as tool calls, agent spawns and model steps, and draws its pane or strip with Claude Code's own interface components.</p></div>
+</div>
+<aside class="ask" aria-label="Contact about Claude Code mods"><p><b>Questions about Claude Code mods?</b> Happy to talk through how it was made and which AI did which part.</p><a class="btn" href="mailto:mzpprojects1@gmail.com?subject=About%20Claude%20Code%20mods">Email me</a></aside>
+<nav class="pn" aria-label="More AI &amp; research projects"><a class="pn__a" href="../deskapps/"><span>Previous</span><b>Desk apps</b></a><a class="pn__a" href="../byzantium/"><span>Next</span><b>Byzantium</b></a></nav></div>
+</article></main>
+<footer class="foot" id="hello"><p class="foot__t">Say hello.</p><a class="foot__mail" href="mailto:mzpprojects1@gmail.com">mzpprojects1@gmail.com</a><p class="foot__row"><a href="../../#vault">All 132 projects</a><a href="https://github.com/mylesparslow-collab">GitHub</a></p></footer>
+<script src="../../u.js" defer></script>
+</body>
+</html>

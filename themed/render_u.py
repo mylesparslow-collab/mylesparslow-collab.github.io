@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Mockup U, "Selected work + the vault" (concept A from the Dec 2026 restructure thread).
+
+    python3 -I themed/render_u.py
+
+Home page: a positioning headline, six Tier I projects (Conflion at double size), a Tier II
+row, legal work grouped by firm function, and one searchable, filterable vault of every
+project. Every project gets its own page at mockup-u/work/<id>/.
+Content comes from themed/live.json via render_p.py's helpers. Static files come from
+themed/u/ (u.css, u.js, body.css). The tiers and legal functions below are editorial
+choices; Tier I was set by Myles on 2026-12-12.
+"""
+import importlib.util
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+OUT = ROOT / 'mockup-u'
+SRC = HERE / 'u'
+
+_spec = importlib.util.spec_from_file_location('render_p', HERE / 'render_p.py')
+P = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(P)
+esc, qa, plain = P.esc, P.qa, P.plain
+
+# Kept off the site by standing decisions (trading; Ashkenazi Method).
+HIDE = {'tradedesk', 'ashkenazi'}
+CASES = [c for c in P.CASES if c['id'] not in HIDE]
+CASE = {c['id']: c for c in CASES}
+
+FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">')
+
+AREAS = {
+    'legal': dict(name='Legal technology', short='Legal', c='#f23c0d', f='#fff'),
+    'business': dict(name='Business software', short='Business', c='#ffb800', f='#16130c'),
+    'research': dict(name='AI and research', short='AI & research', c='#00a88a', f='#fff'),
+    'creative': dict(name='Creative studio', short='Creative', c='#ff4fa3', f='#fff'),
+    'design': dict(name='Design and 3D', short='Design', c='#2f6bff', f='#fff'),
+}
+
+# Tier I: what each one proves, in one line.
+TIER1 = [
+    ('conflion-rust', 'Enterprise software for a whole law firm, from conflicts and intake to billing, with an AI layer that suggests while a person decides.'),
+    ('agentforge-rust', 'Local AI agent infrastructure: runs that survive a crash and replay step by step, an arena, evals and cost tracking, on Mac, Windows and Linux.'),
+    ('friction', 'A body of thought, rebuilt from my own archive: 82 long essays in seven departments, from William Morris to conflicts of interest.'),
+    ('muniproof', 'Rigour outside law: municipal bond analysis that ties every figure to the number the published documents printed.'),
+    ('rsc', 'Software a real business runs on, built around one owner and a local AI model that never touches the books without approval.'),
+    ('byzantium', 'Research made visual: 1,129 years of an empire on a mosaic atlas you can drag through, with 464 encyclopedia entries.'),
+]
+TIER2 = ['winyourcase', 'simbaos', 'goldengateboard', 'fiscal', 'legaltoolssuite', 'specimenroom', 'blackbox',
+         'mecfs', 'canon', 'ringstudio', 'songs', 'permitpostcards']
+
+# Legal work by firm function. A project can sit in more than one.
+FUNCTIONS = [
+    ('firm', 'Firm management and infrastructure', ['conflion-rust', 'simbaos', 'firmfacts', 'matterdesk', 'parley']),
+    ('ai', 'AI implementation and governance', ['goldengateboard', 'praxis', 'skippy', 'copilotkit', 'provenant']),
+    ('risk', 'Conflicts, risk and compliance', ['conflion-rust', 'conflara-small-firm', 'partyfinder', 'vigilmark', 'seedshield', 'clearform', 'crosswalk']),
+    ('lit', 'Litigation', ['winyourcase', 'citationgate', 'lexatlas', 'motionmapper', 'treatmentcheck', 'witnessbreaker', 'jurylab',
+                           'opposingcounsel', 'cadeadlines', 'legaltoolssuite', 'exposuremodeler']),
+    ('deals', 'Transactions and deals', ['synthesis', 'snfdealdesk', 'dealdesk', 'closewell', 'stemma', 'contractcheck']),
+    ('money', 'Finance and profitability', ['fiscal', 'guidelineguard', 'hourcatch', 'exposuremodeler', 'firmfacts', 'muniproof']),
+    ('know', 'Knowledge and business development', ['marketingstudio', 'casewins', 'closedroom', 'recordroom', 'docket']),
+    ('eval', 'Legal research and evaluation', ['bakeoff', 'halflife', 'zombie', 'lawaimemo', 'companionlegal', 'treatmentcheck']),
+]
+FN_OF = {}
+for k, _, ids in FUNCTIONS:
+    for i in ids:
+        FN_OF.setdefault(i, []).append(k)
+
+
+def check():
+    names = [i for i, _ in TIER1] + TIER2 + [i for _, _, ids in FUNCTIONS for i in ids]
+    missing = sorted(set(i for i in names if i not in CASE))
+    if missing:
+        sys.exit('render_u: unknown project ids: ' + ', '.join(missing))
+    loose = [c['id'] for c in CASES if c['room']['slug'] == 'legal' and c['id'] not in FN_OF]
+    if loose:
+        sys.exit('render_u: legal projects with no function (add them to FUNCTIONS): ' + ', '.join(loose))
+
+
+def tier(c):
+    ids1 = [i for i, _ in TIER1]
+    if c['id'] in ids1:
+        return 'one'
+    if c['id'] in TIER2:
+        return 'two'
+    return {'weekend': 'weekend', 'study': 'study'}.get(c.get('tier') or '', 'lab')
+
+
+TIER_NAME = {'one': 'Defining work', 'two': 'Selected', 'lab': 'Lab', 'weekend': 'Weekend build', 'study': 'Study'}
+
+
+def img(c, hd=False):
+    big = 'assets/thumbs-hd/%s.jpg' % c['id']
+    if hd and P.exists(big):
+        return big
+    return P.small_img(c) or (big if P.exists(big) else '')
+
+
+def stats(c, n=3):
+    out = []
+    for a, b in re.findall(r'<dt>(.*?)</dt><dd>(.*?)</dd>', c['body_html'], re.S):
+        b = plain(b)
+        if re.search(r'\d', b):
+            out.append((plain(a), b))
+    return out[:n]
+
+
+def pic(c, up, hd=False, eager=False):
+    i = img(c, hd)
+    if i:
+        return '<img src="%s%s" alt=""%s decoding="async">' % (up, qa(i), '' if eager else ' loading="lazy"')
+    return '<span class="ph">%s</span>' % esc(plain(c['title']))
+
+
+def area_style(c):
+    a = AREAS[c['room']['slug']]
+    return '--c:%s;--f:%s' % (a['c'], a['f'])
+
+
+def hit_card(c, why, big=False):
+    st = stats(c, 3 if big else 1)
+    st_html = ''.join('<div><dd>%s</dd><dt>%s</dt></div>' % (esc(b), esc(a)) for a, b in st)
+    return ('<a class="hit%s" href="work/%s/" style="%s">'
+            '<span class="hit__pic">%s</span>'
+            '<span class="hit__txt"><span class="hit__area">%s</span><b class="hit__t">%s</b>'
+            '<span class="hit__s">%s</span><span class="hit__why">%s</span>%s'
+            '<span class="hit__go">Read the case study</span></span></a>') % (
+        ' hit--big' if big else '', c['id'], area_style(c), pic(c, '../', hd=True, eager=True),
+        esc(AREAS[c['room']['slug']]['name']), c['title'], c['sub'], esc(why),
+        ('<dl class="hit__st">%s</dl>' % st_html) if st_html else '')
+
+
+def mini_card(c):
+    return ('<a class="sel" href="work/%s/" style="%s"><span class="sel__pic">%s</span>'
+            '<b>%s</b><span>%s</span></a>') % (c['id'], area_style(c), pic(c, '../'), c['title'], c['sub'])
+
+
+def home():
+    n = len(CASES)
+    n_legal = sum(1 for c in CASES if c['room']['slug'] == 'legal')
+    t1 = ''.join(hit_card(CASE[i], why, big=(k == 0)) for k, (i, why) in enumerate(TIER1))
+    t2 = ''.join(mini_card(CASE[i]) for i in TIER2)
+    strip_ids = ['conflion-rust', 'byzantium', 'songs', 'ringstudio', 'agentforge-rust', 'specimenroom', 'kittykart', 'muniproof',
+                 'northfield', 'friction', 'catgpt', 'winyourcase', 'strandfall', 'brinewake', 'rsc', 'blackbox']
+    strip = ''.join('<a href="work/%s/" style="%s" tabindex="-1">%s</a>' % (i, area_style(CASE[i]), pic(CASE[i], '../', eager=True))
+                    for i in strip_ids if i in CASE)
+    fns = ''.join(('<button class="fn" type="button" data-fn="%s"><b>%s</b><span>%d projects</span>'
+                   '<i>%s</i></button>') % (k, esc(name), len(ids), esc(', '.join(plain(CASE[i]['title']) for i in ids[:4])) + (' and more' if len(ids) > 4 else ''))
+                  for k, name, ids in FUNCTIONS)
+    area_counts = {k: sum(1 for c in CASES if c['room']['slug'] == k) for k in AREAS}
+    data = [dict(id=c['id'], t=plain(c['title']), s=plain(c['sub']), l=plain(c['lede'])[:400],
+                 k=[plain(x) for x in c['kickers'] if plain(x)], g=plain(c['group']), a=c['room']['slug'],
+                 tier=tier(c), fn=FN_OF.get(c['id'], []), th=img(c)) for c in CASES]
+    mail = P.contact_mail()
+    body = '''
+<header class="top">
+  <a class="top__name" href="./">Myles Parslow</a>
+  <nav class="top__nav" aria-label="Sections"><a href="#selected">Selected work</a><a href="#legal">Legal by function</a><a href="#vault">All %(n)d projects</a><a href="#about">About</a></nav>
+</header>
+<main id="main">
+<section class="hero">
+  <div class="hero__in">
+    <p class="hero__k">%(n)d projects &middot; %(nl)d in legal technology</p>
+    <h1 class="hero__h">Applied AI, legal technology and software design.</h1>
+    <p class="hero__p">I work inside a law firm and build software for the problems I find there. The work spans firm-wide legal systems, private AI that runs on your own machines, tools for small businesses, original research, and a fair amount of play.</p>
+    <p class="hero__cta"><a class="btn btn--ink" href="#selected">Explore selected work</a><a class="btn" href="#vault">Browse all %(n)d projects</a></p>
+  </div>
+  <div class="hero__strip" aria-hidden="true"><div class="hero__run">%(strip)s%(strip)s</div></div>
+</section>
+
+<section class="band" id="selected" aria-labelledby="h-sel">
+  <div class="wrap">
+    <h2 class="sec" id="h-sel">The defining work</h2>
+    <p class="sec__p">Six projects that show what I can own end to end, from the first requirement to the tested system.</p>
+    <div class="hits">%(t1)s</div>
+    <h3 class="sub">Selected additional work</h3>
+    <div class="sels">%(t2)s</div>
+  </div>
+</section>
+
+<section class="band band--legal" id="legal" aria-labelledby="h-legal">
+  <div class="wrap">
+    <h2 class="sec" id="h-legal">Legal technology, by what a firm needs</h2>
+    <p class="sec__p">%(nl)d legal projects, grouped by the part of the firm they serve. Pick one to see its projects in the vault below.</p>
+    <div class="fns">%(fns)s</div>
+  </div>
+</section>
+
+<section class="band band--vault" id="vault" aria-labelledby="h-vault">
+  <div class="wrap">
+    <h2 class="sec" id="h-vault">The vault: every project</h2>
+    <div class="vbar">
+      <label class="vbar__l" for="vq">Search by name, what it does, or how it was built</label>
+      <input id="vq" class="vbar__q" type="search" autocomplete="off" spellcheck="false" placeholder="Try &lsquo;deposition&rsquo;, &lsquo;Rust&rsquo;, &lsquo;cats&rsquo; or &lsquo;local model&rsquo;">
+      <div class="chips" id="v-area" role="group" aria-label="Area"></div>
+      <div class="chips chips--fn" id="v-fn" role="group" aria-label="Legal function" hidden></div>
+      <div class="chips" id="v-tier" role="group" aria-label="Tier"></div>
+      <p class="vbar__n" id="v-n" aria-live="polite"></p>
+    </div>
+    <div class="grid" id="v-grid"></div>
+    <p class="vmore">Prefer a different way in? <a href="../">Ride the transit map</a> or <a href="../mockup-q/">watch the cats knock projects off the shelves</a>.</p>
+  </div>
+</section>
+
+<section class="band band--about" id="about" aria-labelledby="h-about">
+  <div class="wrap about">
+    <h2 class="sec" id="h-about">About</h2>
+    <div class="about__cols">
+      <p>I work in conflicts and legal operations at a law firm, and most of what is here started as a problem I ran into at work. I build with Claude, ChatGPT, Codex and models running on my own hardware, and every write-up says which AI did which part.</p>
+      <p>Everything on this site is real, working work. Client names, matters and people in the legal demos are invented. Ask me for a walkthrough of anything here.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot" id="hello"><p class="foot__t">Say hello.</p><a class="foot__mail" href="mailto:%(mail)s">%(mail)s</a>
+<p class="foot__row"><a href="https://github.com/mylesparslow-collab">GitHub</a><a href="https://mylesparslow.com/legal-portfolio/">Legal portfolio</a><a href="../pets/">The cats</a><a href="../styles/index.html">Every version of this site</a></p>
+<p class="foot__fine">Preview of a new structure. The live site is at <a href="../">mylesparslow.com</a>.</p></footer>
+''' % dict(n=n, nl=n_legal, strip=strip, t1=t1, t2=t2, fns=fns, mail=mail)
+    meta = dict(areas={k: dict(n=v['short'], c=v['c'], f=v['f'], count=area_counts[k]) for k, v in AREAS.items()},
+                fns=[dict(k=k, n=name) for k, name, _ in FUNCTIONS], tiers=TIER_NAME)
+    return page('Myles Parslow: applied AI, legal technology and software design',
+                'Selected work and a searchable archive of %d projects built with AI: legal technology, business software, local AI, research and creative work.' % n,
+                '', 'home', body,
+                '<script id="v-data" type="application/json">%s</script>\n<script id="v-meta" type="application/json">%s</script>\n<script src="u.js" defer></script>' % (
+                    json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'),
+                    json.dumps(meta, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
+
+
+def page(title, desc, up, cls, body, tail):
+    return ('<!doctype html>\n<html lang="en" class="%s">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>%s</title>\n'
+            '<meta name="description" content="%s">\n<meta name="robots" content="noindex">\n'
+            '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">'
+            '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n%s\n<link rel="stylesheet" href="%su.css">\n</head>\n<body>\n'
+            '<a class="skip" href="#main">Skip to the work</a>\n%s\n%s\n</body>\n</html>\n') % (
+        cls, esc(title), qa(desc), FONTS, up, body, tail)
+
+
+def fix_body(b, cid):
+    """render_p.fix_body targets mockup/<id>/; our pages sit at mockup-u/work/<id>/."""
+    b = P.fix_body(b, cid)
+    b = re.sub(r'((?:src|href|poster)=")\.\./\.\./', r'\1../../../', b)
+    return b
+
+
+def case_page(c):
+    same = [x for x in CASES if x['room']['slug'] == c['room']['slug']]
+    i = same.index(c)
+    prev, nxt = same[i - 1], same[(i + 1) % len(same)]
+    a = AREAS[c['room']['slug']]
+    t = tier(c)
+    where = [a['name']]
+    if c['group'] and not c['group'].lower().startswith('flagship') and c['group'].lower() != c['room']['title'].lower():
+        where.append(plain(c['group']))
+    fn = [name for k, name, _ in FUNCTIONS if k in FN_OF.get(c['id'], [])]
+    body = fix_body(c['body_html'], c['id'])
+    if c['links_html']:
+        body += fix_body(c['links_html'], c['id'])
+    for x in P.EXTRAS.get(c['id'], []):
+        body += '\n' + fix_body(re.sub(r'<p class="eyebrow">.*?</p>', '', x), c['id'])
+    why = dict(TIER1).get(c['id'])
+    i_hd = img(c, hd=True)
+    main = ('<main id="main"><article class="case" style="%s">\n<header class="case__h"><div class="case__in">\n'
+            '<p class="case__where">%s%s</p>\n<h1 class="case__t">%s</h1>\n<p class="case__sub">%s</p>\n'
+            '<p class="case__lede">%s</p>\n%s%s</div>%s</header>\n'
+            '<div class="case__body"><div class="body">\n%s\n</div>\n%s\n'
+            '<nav class="pn" aria-label="More %s projects">'
+            '<a class="pn__a" href="../%s/"><span>Previous</span><b>%s</b></a>'
+            '<a class="pn__a" href="../%s/"><span>Next</span><b>%s</b></a></nav></div>\n'
+            '</article></main>') % (
+        area_style(c), ''.join('<span>%s</span>' % esc(w) for w in where),
+        ('<span class="tierchip t-%s">%s</span>' % (t, TIER_NAME[t])) if t in ('one', 'two') else '',
+        c['title'], c['sub'], c['lede'],
+        ('<p class="case__why"><b>Why it matters</b> %s</p>\n' % esc(why)) if why else '',
+        ('<p class="case__fn">In the legal index under: %s</p>\n' % esc(' · '.join(fn))) if fn else '',
+        ('<figure class="case__pic"><img src="../../../%s" alt="" decoding="async"></figure>' % qa(i_hd)) if i_hd else '',
+        body, P.ask_html(c), esc(a['short']), prev['id'], prev['title'], nxt['id'], nxt['title'])
+    mail = P.contact_mail()
+    bar = ('<header class="top top--case"><a class="top__name" href="../../">Myles Parslow</a>'
+           '<nav class="top__nav" aria-label="Sections"><a href="../../#selected">Selected work</a><a href="../../#vault">All projects</a><a href="#hello">Say hello</a></nav></header>')
+    foot = ('<footer class="foot" id="hello"><p class="foot__t">Say hello.</p><a class="foot__mail" href="mailto:%s">%s</a>'
+            '<p class="foot__row"><a href="../../#vault">All %d projects</a><a href="https://github.com/mylesparslow-collab">GitHub</a></p></footer>') % (mail, mail, len(CASES))
+    return page('%s: %s | Myles Parslow' % (plain(c['title']), plain(c['sub'])), plain(c['lede'])[:300], '../../',
+                'casepage', bar + '\n' + main + '\n' + foot, '<script src="../../u.js" defer></script>')
+
+
+def main():
+    check()
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    (OUT / 'work').mkdir(parents=True)
+    (OUT / 'index.html').write_text(home(), encoding='utf-8')
+    for c in CASES:
+        d = OUT / 'work' / c['id']
+        d.mkdir()
+        (d / 'index.html').write_text(case_page(c), encoding='utf-8')
+    (OUT / 'u.css').write_text((SRC / 'u.css').read_text() + '\n' + (SRC / 'body.css').read_text(), encoding='utf-8')
+    shutil.copyfile(SRC / 'u.js', OUT / 'u.js')
+    print('mockup-u: home + %d project pages (%d hidden)' % (len(CASES), len(HIDE)))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
