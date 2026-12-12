@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" class="casepage">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debt-first countermodel: Arrhenius’s 2011 theorem, as printed, is false | Myles Parslow</title>
+<meta name="description" content="A ranking of populations that meets all five conditions of Gustaf Arrhenius’s 2011 impossibility theorem as printed, the proof step it breaks, and a Lean 4 check that it holds for every population.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<link rel="stylesheet" href="../../u.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the work</a>
+<header class="top top--case"><a class="top__name" href="../../">Myles Parslow</a><nav class="top__nav" aria-label="Sections"><a href="../../#selected">Selected work</a><a href="../../#vault">All projects</a><a href="#hello">Say hello</a></nav></header>
+<main id="main"><article class="case" style="--c:#00a88a;--f:#fff">
+<header class="case__h"><div class="case__in">
+<p class="case__where"><span>AI and research</span><span>Research and history</span></p>
+<h1 class="case__t">Debt-first countermodel</h1>
+<p class="case__sub">Arrhenius&rsquo;s 2011 theorem, as printed, is false</p>
+<p class="case__lede">A ranking of populations that meets all five conditions of Gustaf Arrhenius&rsquo;s 2011 impossibility theorem as printed, the proof step it breaks, and a Lean 4 check that it holds for every population.</p>
+</div><figure class="case__pic"><img src="../../../assets/thumbs-hd/arrhenius.jpg" alt="" decoding="async"></figure></header>
+<div class="case__body"><div class="body">
+<p class="links"><a href="/demos/arrhenius-countermodel/" target="_blank" rel="noopener">Open the countermodel</a><span>The full page, with a population builder, the failing proof step and the Lean files.</span></p>
+
+    <div class="shots">
+      <figure>
+        <img decoding="async" src="../../../assets/arrhenius-1.jpg" alt="A light page headed 'Barely positive lives count only once the debt is paid'. A box shows the formula V = H minus D plus [H at least D] times L, with three coloured keys: H in green for welfare at level 4 or above, D in red for the size of the negative welfare, L in yellow for welfare at levels 1 to 3." width="940" height="590" loading="lazy">
+        <figcaption>The ranking. Suffering is a debt that lives going very well pay down. Lives barely worth living add nothing until the debt is covered, and then they count in full.</figcaption>
+      </figure>
+      <figure>
+        <img decoding="async" src="../../../assets/arrhenius-2.jpg" alt="Two panels, Population A and Population B, each with a row of level buttons from minus 9 to 10. A holds lives at 8 and 4 and scores 12. B holds a life at 8, thirty lives at 1 and one at minus 9; its debt of 9 is marked unpaid, the 30 barely positive lives are marked not counted, and it scores minus 1. Below: A is better than B, 12 to minus 1." width="940" height="590" loading="lazy">
+        <figcaption>The population builder. A life at &minus;9 leaves the debt unpaid, so thirty lives at level 1 count for nothing and the small population wins.</figcaption>
+      </figure>
+      <figure>
+        <img decoding="async" src="../../../assets/arrhenius-3.jpg" alt="A panel titled 'Step (12) of Lemma 1.3, with the background empty'. Sliders set q to 12 and the negative level to minus 1. A black bar for {8, 8} reads 16 and a yellow bar for {8, minus 1} plus 12 lives at 1 reads 19. Red text: Step (12) fails, 16 is less than 19." width="940" height="590" loading="lazy">
+        <figcaption>Where Arrhenius&rsquo;s proof breaks. With the level it got for the empty background, step (12) fails once ten lives at level 1 are added. The level that works for the background {8} is &minus;9.</figcaption>
+      </figure>
+      <figure>
+        <img decoding="async" src="../../../assets/arrhenius-4.jpg" alt="A code block of Lean 4: the definition of ArrheniusTheorem2011 as no quasi-order satisfying ED, GNEP, NE, WNS and WQA, the definition of V, the refutation theorem built from nine lemmas, and the theorem arrhenius2011_false." width="940" height="590" loading="lazy">
+        <figcaption>The Lean check. The specification states the five conditions from the 2011 text; the proof file shows the ranking meets all of them, for every population.</figcaption>
+      </figure>
+    </div>
+
+    <div class="cols">
+      <section class="block">
+        <h3>The problem</h3>
+        <p>Gustaf Arrhenius&rsquo;s 2011 Sixth Impossibility Theorem says no ranking of populations meets five plausible conditions at once. Its proof reads one condition, Weak Quality Addition, with the quantifiers in a stronger order than the one printed. Teruji Thomas (2016) and Elliott Thornley (2022) noticed the proof fails there, but neither said whether the statement as printed is still true. I enjoyed philosophy of economics in college and pointed Claude at open problems in the area to keep learning. This is the one it settled.</p>
+      </section>
+      <section class="block">
+        <h3>What it shows</h3>
+        <ul>
+          <li><strong>A countermodel.</strong> A &ldquo;debt-first&rdquo; ranking, V = H &minus; D + [H &ge; D]&middot;L, meets all five conditions as printed, so the statement is false. It keeps whole-number welfare levels, unlike the known countermodels, which drop that assumption.</li>
+          <li><strong>The exact failure.</strong> Step (12) of Lemma 1.3 is false on this ranking once ten lives at level 1 are added. You can slide it on the page.</li>
+          <li><strong>A population builder.</strong> Add lives at any level to two populations and watch the debt get paid or not, and which population wins.</li>
+          <li><strong>The Lean files.</strong> A 17 KB Lean 4 project to download and rebuild.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="cols">
+      <section class="block">
+        <h3>Decisions behind it</h3>
+        <ul>
+          <li><strong>Check it in Lean.</strong> The five conditions are written out from the 2011 text in a separate specification file. The proof covers every population and every level, uses no <code>sorry</code>, and depends only on Lean&rsquo;s standard axioms.</li>
+          <li><strong>Review the statement, not only the proof.</strong> A separate Claude instance compared the Lean statement line by line with Arrhenius&rsquo;s text. Two readings differ from the literal words, and the page says which and why.</li>
+          <li><strong>Search before claiming.</strong> The search found the gap noted twice and no countermodel in print.</li>
+        </ul>
+      </section>
+      <section class="block">
+        <h3>What it does not claim</h3>
+        <p>I&rsquo;m not a philosopher, and none of this is peer-reviewed. Arrhenius&rsquo;s book manuscript was not checked and may already address the point. The corrected theorem that Thomas and Thornley state is untouched.</p>
+      </section>
+    </div>
+
+    <div class="made"><b>How it was built</b><p>Claude (Opus 5.5) proposed the countermodel. Separate Claude instances checked it by hand and with random trials, reviewed the Lean statement against the source, and searched for earlier work. A Sonnet agent wrote the Lean proof. Claude Code, under my direction, built the page.</p></div>
+</div>
+<aside class="ask" aria-label="Contact about Debt-first countermodel"><p><b>Questions about Debt-first countermodel?</b> Happy to talk through how it was made and which AI did which part.</p><a class="btn" href="mailto:mzpprojects1@gmail.com?subject=About%20Debt-first%20countermodel">Email me</a></aside>
+<nav class="pn" aria-label="More AI &amp; research projects"><a class="pn__a" href="../scifibank/"><span>Previous</span><b>Sci-Fi Idea Bank 2026</b></a><a class="pn__a" href="../zombie/"><span>Next</span><b>Zombie Precedent</b></a></nav></div>
+</article></main>
+<footer class="foot" id="hello"><p class="foot__t">Say hello.</p><a class="foot__mail" href="mailto:mzpprojects1@gmail.com">mzpprojects1@gmail.com</a><p class="foot__row"><a href="../../#vault">All 132 projects</a><a href="https://github.com/mylesparslow-collab">GitHub</a></p></footer>
+<script src="../../u.js" defer></script>
+</body>
+</html>
