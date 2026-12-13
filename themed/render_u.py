@@ -175,7 +175,7 @@ def home():
   <div class="hero__in">
     <p class="hero__k">%(n)d projects &middot; %(nl)d in legal technology</p>
     <h1 class="hero__h">Applied AI, legal technology and software design.</h1>
-    <p class="hero__p">I work inside a law firm and build software for the problems I find there. The work spans firm-wide legal systems, private AI that runs on your own machines, tools for small businesses, original research, and a fair amount of play.</p>
+    <p class="hero__p">I work in legal administration and risk, and I bring my education, what I learn at work and the way I grew up into everything I make. The work spans firm-wide legal systems, private AI that runs on your own machines, tools for small businesses, original research, and a fair amount of play.</p>
     <p class="hero__cta"><a class="btn btn--ink" href="#selected">Explore selected work</a><a class="btn" href="#vault">Browse all %(n)d projects</a></p>
   </div>
   <div class="hero__strip" aria-hidden="true"><div class="hero__run">%(strip)s%(strip)s</div></div>
@@ -219,7 +219,7 @@ def home():
   <div class="wrap about">
     <h2 class="sec" id="h-about">About</h2>
     <div class="about__cols">
-      <p>I work in conflicts and legal operations at a law firm, and most of what is here started as a problem I ran into at work. I build with Claude, ChatGPT, Codex and models running on my own hardware, and every write-up says which AI did which part.</p>
+      <p>I work in legal administrative and risk work. Each project here starts with what I bring to it: my education, what I learn on the job, how I grew up and what I read and care about. AI helps with the building, but the ideas, the judgment about what to make and how it should work, and the final say on when it is right are mine. I build with Claude, ChatGPT, Codex and models running on my own hardware, and every write-up says which AI did which part.</p>
       <p>Everything on this site is real, working work. Client names, matters and people in the legal demos are invented. Ask me for a walkthrough of anything here.</p>
     </div>
   </div>
