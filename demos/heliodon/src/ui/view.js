@@ -56,7 +56,7 @@ export function planBounds(plan, withNeighbours = false) {
 }
 
 export function fitCamera(plan, W, H, margin = 0.2) {
-  const b = planBounds(plan, margin >= 0.2);
+  const b = planBounds(plan);
   const w = Math.max(b.x1 - b.x0, 1), h = Math.max(b.y1 - b.y0, 1);
   return { cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, s: Math.min(W / (w * (1 + 2 * margin)), H / (h * (1 + 2 * margin))) };
 }
