@@ -236,17 +236,42 @@ def home():
                 U_, 'home', body,
                 '<script id="v-data" type="application/json">%s</script>\n<script id="v-meta" type="application/json">%s</script>\n<script src="%su.js" defer></script>' % (
                     json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'),
-                    json.dumps(meta, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'), U_))
+                    json.dumps(meta, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'), U_),
+                ld={'@graph': [ME, {'@type': 'WebSite', '@id': SITE + '#site', 'url': SITE, 'name': 'Myles Parslow',
+                                    'publisher': {'@id': SITE + '#me'}}]})
 
 
-def page(title, desc, up, cls, body, tail):
+SITE = 'https://mylesparslow.com/'
+ME = {'@type': 'Person', '@id': SITE + '#me', 'name': 'Myles Parslow', 'url': SITE,
+      'description': 'Builds legal technology, business software and applied AI tools.',
+      'knowsAbout': ['Legal technology', 'Applied AI', 'Software design', 'Conflicts of interest and law-firm risk'],
+      'sameAs': ['https://github.com/mylesparslow-collab', 'https://mlpconsults.com/']}
+
+
+def seo(title, desc, path, image, ld):
+    """Live pages only: canonical, Open Graph and JSON-LD, so search engines and AI assistants can cite the page."""
+    if not LIVE:
+        return '<meta name="robots" content="noindex">\n'
+    url = SITE + path
+    out = ('<link rel="canonical" href="%s">\n<meta property="og:type" content="%s">\n<meta property="og:site_name" content="Myles Parslow">\n'
+           '<meta property="og:title" content="%s">\n<meta property="og:description" content="%s">\n<meta property="og:url" content="%s">\n') % (
+        url, 'article' if path else 'website', qa(title), qa(desc), url)
+    if image:
+        out += '<meta property="og:image" content="%s%s">\n<meta name="twitter:card" content="summary_large_image">\n' % (SITE, qa(image))
+    if ld:
+        out += '<script type="application/ld+json">%s</script>\n' % json.dumps(
+            dict({'@context': 'https://schema.org'}, **ld), ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    return out
+
+
+def page(title, desc, up, cls, body, tail, path='', image=None, ld=None):
     return ('<!doctype html>\n<html lang="en" class="%s">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>%s</title>\n'
             '<meta name="description" content="%s">\n%s'
             '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">'
             '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n%s\n<link rel="stylesheet" href="%su.css">\n</head>\n<body>\n'
             '<a class="skip" href="#main">Skip to the work</a>\n%s\n%s\n</body>\n</html>\n') % (
-        cls, esc(title), qa(desc), '' if LIVE else '<meta name="robots" content="noindex">\n', FONTS, up, body, tail)
+        cls, esc(title), qa(desc), seo(title, desc, path, image, ld), FONTS, up, body, tail)
 
 
 def fix_body(b, cid):
@@ -300,13 +325,20 @@ def case_page(c):
         ('<p class="case__fn">In the legal index under: %s</p>\n' % esc(' · '.join(fn))) if fn else '',
         ('<figure class="case__pic"><img src="../../%s%s" alt="" decoding="async"></figure>' % (R_, qa(i_hd))) if i_hd else '',
         body, ask(c), esc(a['short']), prev['id'], prev['title'], nxt['id'], nxt['title'])
+    path = 'work/%s/' % c['id']
+    ld = {'@type': 'CreativeWork', 'name': plain(c['title']), 'headline': plain(c['sub']), 'description': plain(c['lede']),
+          'url': SITE + path, 'genre': a['name'], 'isPartOf': {'@id': SITE + '#site'},
+          'author': {'@type': 'Person', '@id': SITE + '#me', 'name': 'Myles Parslow', 'url': SITE}}
+    if i_hd:
+        ld['image'] = SITE + i_hd
     mail = P.contact_mail()
     bar = ('<header class="top top--case"><a class="top__name" href="../../">Myles Parslow</a>'
            '<nav class="top__nav" aria-label="Sections"><a href="../../#selected">Selected work</a><a href="../../#vault">All projects</a><a href="#hello">Say hello</a></nav></header>')
     foot = ('<footer class="foot" id="hello"><p class="foot__t">Say hello.</p><a class="foot__mail" href="mailto:%s">%s</a>'
             '<p class="foot__row"><a href="../../#vault">All %d projects</a><a href="https://github.com/mylesparslow-collab">GitHub</a></p></footer>') % (mail, mail, len(CASES))
     return page('%s: %s | Myles Parslow' % (plain(c['title']), plain(c['sub'])), plain(c['lede'])[:300], '../../' + U_,
-                'casepage', bar + '\n' + main + '\n' + foot, '<script src="../../%su.js" defer></script>' % U_)
+                'casepage', bar + '\n' + main + '\n' + foot, '<script src="../../%su.js" defer></script>' % U_,
+                path=path, image=i_hd, ld=ld)
 
 
 def redirects():
@@ -328,6 +360,25 @@ def redirects():
         (ROOT / slug / 'index.html').write_text(html, encoding='utf-8')
 
 
+def index_files():
+    """sitemap.xml and llms.txt for the live site: the home page and every project page."""
+    urls = [SITE] + [SITE + 'work/%s/' % c['id'] for c in CASES]
+    (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                      + ''.join('  <url><loc>%s</loc></url>\n' % u for u in urls) + '</urlset>\n', encoding='utf-8')
+    out = ['# Myles Parslow', '',
+           '> Portfolio of %d projects by Myles Parslow, built with AI: legal technology, business software, local AI, '
+           'research and creative work. Each page says what the project is, how it works and which AI did which part.' % len(CASES), '',
+           'Myles works in legal administrative and risk work. He also runs MLP Consulting (https://mlpconsults.com/), '
+           'which builds websites, workflows and AI setups for small businesses. Code: https://github.com/mylesparslow-collab', '',
+           '## Defining work', '']
+    out += ['- [%s](%swork/%s/): %s' % (plain(CASE[i]['title']), SITE, i, why) for i, why in TIER1]
+    for slug, a in AREAS.items():
+        out += ['', '## ' + a['name'], '']
+        out += ['- [%s](%swork/%s/): %s' % (plain(c['title']), SITE, c['id'], plain(c['sub']))
+                for c in CASES if c['room']['slug'] == slug]
+    (ROOT / 'llms.txt').write_text('\n'.join(out) + '\n', encoding='utf-8')
+
+
 def main():
     check()
     wipe = OUT / 'work' if LIVE else OUT
@@ -345,6 +396,7 @@ def main():
     shutil.copyfile(SRC / 'u.js', ud / 'u.js')
     if LIVE:
         redirects()
+        index_files()
     print(('live site' if LIVE else 'mockup-u') + ': home + %d project pages (%d hidden)' % (len(CASES), len(HIDE)))
     return 0
 
