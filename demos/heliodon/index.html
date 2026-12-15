@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heliodon</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="src/ui/styles.css">
+</head>
+<body>
+<header class="bar">
+  <h1 class="mark">Heliodon</h1>
+  <label class="field inline">
+    <span class="sr">Plan</span>
+    <select id="planSelect"></select>
+  </label>
+  <div class="seg" id="viewSeg" role="group" aria-label="What the plan shows">
+    <button type="button" data-view="shafts" aria-pressed="true">Sun now</button>
+    <button type="button" data-view="winter" aria-pressed="false">Winter hours</button>
+    <button type="button" data-view="summer" aria-pressed="false">Summer hours</button>
+  </div>
+  <span class="grow"></span>
+  <button type="button" id="openSheet" class="btn solid">Livability sheet</button>
+</header>
+
+<main class="work">
+  <nav class="rail" id="tools" aria-label="Drawing tools">
+    <button type="button" data-tool="select" aria-pressed="true"><b>Select</b><kbd>V</kbd></button>
+    <button type="button" data-tool="wall" aria-pressed="false"><b>Wall</b><kbd>W</kbd></button>
+    <button type="button" data-tool="window" aria-pressed="false"><b>Window</b><kbd>G</kbd></button>
+    <button type="button" data-tool="room" aria-pressed="false"><b>Room</b><kbd>R</kbd></button>
+    <button type="button" data-tool="obstruction" aria-pressed="false"><b>Neighbour</b><kbd>N</kbd></button>
+    <button type="button" data-tool="scale" aria-pressed="false"><b>Scale</b><kbd>S</kbd></button>
+    <span class="grow"></span>
+    <button type="button" id="undo"><b>Undo</b><kbd>⌘Z</kbd></button>
+    <button type="button" id="fit"><b>Fit</b><kbd>F</kbd></button>
+  </nav>
+
+  <section class="table" id="table">
+    <canvas id="plan" tabindex="0" aria-label="Floor plan"></canvas>
+    <p class="hint" id="hint" aria-live="polite"></p>
+    <div class="legend" id="legend" hidden>
+      <span class="ramp"></span>
+      <span class="ticks"><i>0</i><i>2</i><i>4</i><i>6</i><i>8+ h</i></span>
+      <span class="cap" id="legendCap"></span>
+    </div>
+    <div class="compass" id="compass" title="Drag to set north">
+      <svg viewBox="-50 -50 100 100" aria-hidden="true">
+        <circle r="40" class="ring"/>
+        <g id="needle">
+          <path d="M0 -40 L7 -22 L0 -27 L-7 -22 Z" class="north"/>
+          <line x1="0" y1="-27" x2="0" y2="34" class="shaft"/>
+          <text y="-6" text-anchor="middle" class="n">N</text>
+        </g>
+      </svg>
+      <output id="northOut"></output>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel">
+    <section class="block" id="inspector" hidden></section>
+
+    <section class="block sun">
+      <div class="dial" id="dial"></div>
+      <div class="clock">
+        <output id="clock" class="time"></output>
+        <button type="button" id="play" class="btn quiet" aria-pressed="false">Play the day</button>
+      </div>
+      <input type="range" id="time" min="0" max="1435" step="5" aria-label="Time of day">
+      <div class="dates">
+        <input type="date" id="date" aria-label="Date">
+        <div class="seg small" id="seasons" role="group" aria-label="Jump to a season">
+          <button type="button" data-season="winter">Winter solstice</button>
+          <button type="button" data-season="equinox">Equinox</button>
+          <button type="button" data-season="summer">Summer solstice</button>
+        </div>
+      </div>
+      <dl class="read" id="read"></dl>
+      <p class="alert" id="alert" hidden></p>
+    </section>
+
+    <section class="block">
+      <h2>Rooms through the year</h2>
+      <div id="rooms"></div>
+    </section>
+
+    <section class="block">
+      <h2>This plan</h2>
+      <label class="field"><span>Name</span><input type="text" id="planName" autocomplete="off"></label>
+      <label class="field"><span>City</span><select id="city"></select></label>
+      <div class="pair">
+        <label class="field"><span>Latitude</span><input type="number" id="lat" step="0.01" min="-90" max="90"></label>
+        <label class="field"><span>Longitude</span><input type="number" id="lon" step="0.01" min="-180" max="180"></label>
+      </div>
+      <div class="pair">
+        <label class="field"><span>Ceiling height</span><input type="text" id="ceiling" autocomplete="off"></label>
+        <div class="field"><span>Units</span>
+          <div class="seg small" id="units" role="group" aria-label="Units">
+            <button type="button" data-units="imperial">Feet</button>
+            <button type="button" data-units="metric">Metres</button>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="save">Save plan</button>
+        <button type="button" class="btn" id="export">Export JSON</button>
+        <button type="button" class="btn" id="import">Import JSON</button>
+        <button type="button" class="btn" id="addImage">Trace a new floor plan image</button>
+        <button type="button" class="btn" id="blank">Start a blank plan</button>
+        <button type="button" class="btn danger" id="deletePlan" hidden>Delete saved plan</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <input type="file" id="imageFile" accept="image/png,image/jpeg" hidden>
+      <p class="note" id="status" aria-live="polite"></p>
+    </section>
+  </aside>
+</main>
+
+<dialog id="sheet" class="sheet" aria-label="Livability sheet">
+  <header>
+    <h2>Livability sheet</h2>
+    <label class="field inline"><span>Compare with</span><select id="sheetB"></select></label>
+    <span class="grow"></span>
+    <button type="button" class="btn" id="printSheet">Print</button>
+    <button type="button" class="btn" id="closeSheet">Close</button>
+  </header>
+  <div class="sheetBody" id="sheetBody"></div>
+</dialog>
+
+<script type="module" src="src/ui/main.js"></script>
+</body>
+</html>
