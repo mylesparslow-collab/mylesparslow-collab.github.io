@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DUSKLINE</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #010205; overflow: hidden; }
+  body { font-family: "Chakra Petch", system-ui, -apple-system, sans-serif; color: #f1e6cf; }
+  canvas { display: block; width: 100vw !important; height: 100vh !important; outline: none; }
+  #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+          padding-bottom: 12vh; background: #010205 center / cover no-repeat; transition: opacity .4s; }
+  #boot.gone { opacity: 0; pointer-events: none; }
+  #title { font-size: 44px; letter-spacing: .32em; font-weight: 600; color: #ffd27a; text-shadow: 0 2px 18px #000; }
+  #bar { width: min(560px, 80vw); height: 6px; margin-top: 22px; background: rgba(255,255,255,.12); border-radius: 3px; overflow: hidden; }
+  #fill { height: 100%; width: 0; background: linear-gradient(90deg, #ffcf6a, #c66cff); transition: width .15s; }
+  #status { margin-top: 12px; font-size: 15px; color: #c9bfae; text-shadow: 0 1px 6px #000; min-height: 20px; }
+  #err { max-width: 620px; margin-top: 14px; font-size: 15px; line-height: 1.5; color: #ffb4a8; text-align: center; display: none; }
+  #fps { position: fixed; left: 8px; bottom: 6px; font: 12px ui-monospace, Menlo, monospace; color: #e9f5d0;
+         background: rgba(0,0,0,.55); padding: 2px 6px; border-radius: 3px; cursor: pointer; user-select: none; display: none; z-index: 5; }
+</style>
+</head>
+<body>
+<div id="boot">
+  <div id="title">DUSKLINE</div>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="status">Starting…</div>
+  <div id="err"></div>
+</div>
+<div id="fps" title="Click to hide"></div>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const status = (s) => { $('status').textContent = s; };
+const fail = (s) => { $('err').style.display = 'block'; $('err').innerHTML = s; status(''); };
+const mb = (n) => (n / 1048576).toFixed(1);
+
+// Loading art (small, fetched first).
+$('boot').style.backgroundImage = "url('loading.webp')";
+
+// Fetch with byte progress. weight: share of the bar this download fills.
+let done = 0, total = 0;
+const sizes = await fetch('sizes.json').then(r => r.json()).catch(() => ({}));
+async function fetchBytes(url, label) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  const len = Number(res.headers.get('content-length')) || sizes[url] || 0;
+  const reader = res.body.getReader();
+  const parts = []; let got = 0;
+  for (;;) {
+    const { done: end, value } = await reader.read();
+    if (end) break;
+    parts.push(value); got += value.length; done += value.length;
+    $('fill').style.width = `${Math.min(100, 100 * done / Math.max(total, 1))}%`;
+    status(`${label}  ${mb(done)} / ${mb(total)} MB`);
+  }
+  const out = new Uint8Array(got); let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+
+try {
+  if (!navigator.gpu) throw new Error('nogpu');
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) throw new Error('nogpu');
+} catch (e) {
+  fail('Duskline needs WebGPU. Use a current Chrome, Edge or Safari 26+ (on Safari: Settings → Feature Flags → WebGPU if it is off).');
+  throw e;
+}
+
+try {
+  total = (sizes['assets.pack'] || 0) + (sizes['duskline_bg.wasm'] || 0);
+  const [pack, wasm] = await Promise.all([
+    fetchBytes('assets.pack', 'Downloading'),
+    fetchBytes('duskline_bg.wasm', 'Downloading'),
+  ]);
+  status('Starting the engine…');
+  const mod = await import('./duskline.js');
+  await mod.default({ module_or_path: wasm });
+  const n = mod.load_pack(pack);
+  console.log(`asset pack: ${n} files`);
+  status('Building the world… (shaders compile on first run)');
+  // Let the status paint before the long synchronous world build.
+  await new Promise(r => setTimeout(r, 50));
+  const watch = setInterval(() => {
+    if (document.querySelector('canvas')) { $('boot').classList.add('gone'); clearInterval(watch); }
+  }, 200);
+  startFps();
+  mod.start();
+} catch (e) {
+  // winit throws a control-flow exception on the web after the app starts: not an error.
+  if (!String(e).includes('Using exceptions for control flow')) {
+    console.error(e);
+    fail(`Could not start: ${String(e.message || e)}`);
+  }
+}
+
+// fps overlay: browser frames (Bevy renders once per animation frame). window.duskFps(seconds)
+// returns {fps, p95ms} over the last N seconds.
+function startFps() {
+  const el = $('fps');
+  const hidden = localStorage.getItem('duskline.fpsHidden') === '1';
+  el.style.display = hidden ? 'none' : 'block';
+  el.onclick = () => { el.style.display = 'none'; localStorage.setItem('duskline.fpsHidden', '1'); };
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'F8') { const on = el.style.display === 'none'; el.style.display = on ? 'block' : 'none'; localStorage.setItem('duskline.fpsHidden', on ? '0' : '1'); }
+  });
+  const t = [];
+  let last = performance.now(), shown = last;
+  const tick = (now) => {
+    t.push(now - last); last = now;
+    if (t.length > 3600) t.shift();
+    if (now - shown > 500) {
+      shown = now;
+      const r = window.duskFps(1);
+      el.textContent = `${r.fps.toFixed(0)} fps  ·  ${r.p95ms.toFixed(1)} ms p95`;
+    }
+    requestAnimationFrame(tick);
+  };
+  window.duskFps = (secs = 5) => {
+    let sum = 0; const w = [];
+    for (let i = t.length - 1; i >= 0 && sum < secs * 1000; i--) { sum += t[i]; w.push(t[i]); }
+    w.sort((a, b) => a - b);
+    return { fps: w.length / Math.max(sum / 1000, 1e-3), p95ms: w[Math.floor(w.length * 0.95)] || 0, frames: w.length };
+  };
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
