@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boltbox</title>
+  <link rel="icon" href="icon.png">
+<meta name="claude:search" content="Boltbox is a 3D robot combat game that runs in the browser. Build a small bot from wheels, weapons and armor in a garage, then drive it in a physics arena against AI opponents. Chunky low-poly orange robots on a dark steel arena with hazard stripes.">
+<style>
+  html, body { margin: 0; height: 100%; background: #17191e; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; color: #f27319; }
+  canvas { width: 100% !important; height: 100% !important; outline: none; display: block; }
+  #loading { position: absolute; text-align: center; letter-spacing: 0.08em; }
+  #loading h1 { font-size: 64px; margin: 0 0 8px; }
+  #loading p { color: #9ea3ad; margin: 0; }
+</style>
+</head>
+<body>
+<div id="loading"><h1>BOLTBOX</h1><p>Loading the arena…</p></div>
+<script type="module">
+  import init from "./boltbox.js";
+  init().catch((e) => {
+    // Bevy uses an exception for control flow on web; ignore that one.
+    if (!String(e).includes("Using exceptions for control flow")) {
+      document.querySelector("#loading p").textContent = "Failed to start: " + e;
+      throw e;
+    }
+  });
+  const hide = () => {
+    if (document.querySelector("canvas")) document.getElementById("loading").remove();
+    else requestAnimationFrame(hide);
+  };
+  hide();
+</script>
+</body>
+</html>
