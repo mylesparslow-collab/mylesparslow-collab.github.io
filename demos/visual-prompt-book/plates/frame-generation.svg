@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+<title>Rendered and interpolated frames on the same motion timeline</title>
+<rect width="1200" height="750" fill="white"/>
+<style>
+  text{font:15px system-ui,sans-serif;fill:#111;stroke:none;text-anchor:middle}
+  .bold{font-weight:700}
+  .start{text-anchor:start}
+  .end{text-anchor:end}
+  .hot{fill:#E5482D}
+  .accent{stroke:#E5482D}
+</style>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5 1 9" fill="none" stroke="#111" stroke-width="1.5"/></marker>
+  <marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5 1 9" fill="none" stroke="#E5482D" stroke-width="1.5"/></marker>
+</defs>
+<g stroke="#111" stroke-width="1.5" fill="none" stroke-linejoin="round">
+
+  <text x="61" y="54" class="start bold">Native rendering</text>
+  <text x="1139" y="54" class="end">One input sample per real frame</text>
+  <path d="M61 70H1139"/>
+  <text x="166" y="108">Sample input</text>
+  <path d="M166 118v36" marker-end="url(#arrow)"/>
+  <g transform="translate(166,215)">
+    <rect x="-84" y="-55" width="168" height="110" rx="5"/>
+    <path d="M-69 18H69"/>
+    <circle cx="-47" cy="0" r="18" fill="#111"/>
+    <text y="41" class="bold">Real frame 1</text>
+  </g>
+<text x="600" y="108">Sample input</text>
+  <path d="M600 118v36" marker-end="url(#arrow)"/>
+  <g transform="translate(600,215)">
+    <rect x="-84" y="-55" width="168" height="110" rx="5"/>
+    <path d="M-69 18H69"/>
+    <circle cx="0" cy="0" r="18" fill="#111"/>
+    <text y="41" class="bold">Real frame 2</text>
+  </g>
+<text x="1034" y="108">Sample input</text>
+  <path d="M1034 118v36" marker-end="url(#arrow)"/>
+  <g transform="translate(1034,215)">
+    <rect x="-84" y="-55" width="168" height="110" rx="5"/>
+    <path d="M-69 18H69"/>
+    <circle cx="47" cy="0" r="18" fill="#111"/>
+    <text y="41" class="bold">Real frame 3</text>
+  </g>
+  <path d="M255 215H510 M689 215H944" marker-end="url(#arrow)"/>
+  <path d="M255 215H510" marker-end="url(#arrow)"/>
+  <text x="383" y="199">One frame interval</text>
+  <text x="817" y="199">One frame interval</text>
+  <text x="61" y="330" class="start bold">Frame generation</text>
+  <text x="1139" y="330" class="end hot bold">2× display rate at the same input rate</text>
+  <path d="M61 346H1139"/>
+    <g transform="translate(166,525)">
+    <rect x="-84" y="-55" width="168" height="110" rx="5"/>
+    <path d="M-69 18H69"/>
+    <circle cx="-47" cy="0" r="18" fill="#111"/>
+    <text y="41" class="bold">Real frame 1</text>
+  </g>
+  <g transform="translate(383,525)" class="accent">
+    <rect x="-84" y="-55" width="168" height="110" rx="5"/>
+    <path d="M-69 18H69"/>
+    <circle cx="-23.5" cy="0" r="18" fill="#E5482D"/>
+    <text y="41" class="bold hot">Generated 1.5</text>
+  </g>
+  <g transform="translate(600,525)">
+    <rect x="-84" y="-55" width="168" height="110" rx="5"/>
+    <path d="M-69 18H69"/>
+    <circle cx="0" cy="0" r="18" fill="#111"/>
+    <text y="41" class="bold">Real frame 2</text>
+  </g>
+  <g transform="translate(817,525)" class="accent">
+    <rect x="-84" y="-55" width="168" height="110" rx="5"/>
+    <path d="M-69 18H69"/>
+    <circle cx="23.5" cy="0" r="18" fill="#E5482D"/>
+    <text y="41" class="bold hot">Generated 2.5</text>
+  </g>
+  <g transform="translate(1034,525)">
+    <rect x="-84" y="-55" width="168" height="110" rx="5"/>
+    <path d="M-69 18H69"/>
+    <circle cx="47" cy="0" r="18" fill="#111"/>
+    <text y="41" class="bold">Real frame 3</text>
+  </g>
+  <text x="383" y="392" class="bold hot">Motion vectors + optical flow</text>
+  <path d="M166 469V417H375V461 M600 469V417H391V461" class="accent" marker-end="url(#red)"/>
+  <path d="M375 438V461" class="accent" marker-end="url(#red)"/>
+<text x="817" y="392" class="bold hot">Motion vectors + optical flow</text>
+  <path d="M600 469V417H809V461 M1034 469V417H825V461" class="accent" marker-end="url(#red)"/>
+  <path d="M809 438V461" class="accent" marker-end="url(#red)"/>
+  <path d="M61 616H1139" marker-end="url(#arrow)"/>
+  <path d="M166 609v14"/>
+  <path d="M383 609v14" class="accent"/>
+  <path d="M600 609v14"/>
+  <path d="M817 609v14" class="accent"/>
+  <path d="M1034 609v14"/>
+  <text x="1139" y="639" class="end">Display order</text>
+  <text x="61" y="667" class="start bold">Why the extra wait?</text>
+  <text x="61" y="694" class="start">This example holds the first frame for one base interval to get the next frame. Reflex or Anti-Lag can reduce queue delay.</text>
+</g>
+</svg>

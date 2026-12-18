@@ -58,6 +58,7 @@ TIER1 = [
     ('muniproof', 'Rigour outside law: municipal bond analysis that ties every figure to the number the published documents printed.'),
     ('rsc', 'Software a real business runs on, built around one owner and a local AI model that never touches the books without approval.'),
     ('byzantium', 'Research made visual: 1,129 years of an empire on a mosaic atlas you can drag through, with 464 encyclopedia entries.'),
+    ('visualpromptbook', 'A 544-page book made by AI models from three companies: 451 game-graphics techniques, each explained twice, with engine settings, prompts to copy and a picture rendered to show it.'),
 ]
 TIER2 = ['winyourcase', 'simbaos', 'goldengateboard', 'fiscal', 'legaltoolssuite', 'specimenroom', 'blackbox',
          'mecfs', 'canon', 'ringstudio', 'songs', 'permitpostcards']
@@ -130,15 +131,15 @@ def area_style(c):
     return '--c:%s;--f:%s' % (a['c'], a['f'])
 
 
-def hit_card(c, why, big=False):
-    st = stats(c, 3 if big else 1)
+def hit_card(c, why, big=False, wide=False):
+    st = stats(c, 3 if big or wide else 1)
     st_html = ''.join('<div><dd>%s</dd><dt>%s</dt></div>' % (esc(b), esc(a)) for a, b in st)
     return ('<a class="hit%s" href="work/%s/" style="%s">'
             '<span class="hit__pic">%s</span>'
             '<span class="hit__txt"><span class="hit__area">%s</span><b class="hit__t">%s</b>'
             '<span class="hit__s">%s</span><span class="hit__why">%s</span>%s'
             '<span class="hit__go">Read the case study</span></span></a>') % (
-        ' hit--big' if big else '', c['id'], area_style(c), pic(c, R_, hd=True, eager=True),
+        ' hit--big' if big else ' hit--wide' if wide else '', c['id'], area_style(c), pic(c, R_, hd=True, eager=True),
         esc(AREAS[c['room']['slug']]['name']), c['title'], c['sub'], esc(why),
         ('<dl class="hit__st">%s</dl>' % st_html) if st_html else '')
 
@@ -151,10 +152,13 @@ def mini_card(c):
 def home():
     n = len(CASES)
     n_legal = sum(1 for c in CASES if c['room']['slug'] == 'legal')
-    t1 = ''.join(hit_card(CASE[i], why, big=(k == 0)) for k, (i, why) in enumerate(TIER1))
+    # The big first card fills four cells of the three-column grid, so a list of 3n+1 cards leaves the last one alone
+    # in its row: that card is drawn wide across the row (u.css .hit--wide).
+    t1 = ''.join(hit_card(CASE[i], why, big=(k == 0), wide=(k == len(TIER1) - 1 and len(TIER1) % 3 == 1))
+                 for k, (i, why) in enumerate(TIER1))
     t2 = ''.join(mini_card(CASE[i]) for i in TIER2)
     strip_ids = ['conflion-rust', 'byzantium', 'songs', 'ringstudio', 'agentforge-rust', 'specimenroom', 'kittykart', 'muniproof',
-                 'northfield', 'friction', 'catgpt', 'winyourcase', 'strandfall', 'brinewake', 'rsc', 'blackbox']
+                 'northfield', 'friction', 'catgpt', 'winyourcase', 'strandfall', 'brinewake', 'rsc', 'blackbox', 'visualpromptbook']
     strip = ''.join('<a href="work/%s/" style="%s" tabindex="-1">%s</a>' % (i, area_style(CASE[i]), pic(CASE[i], R_, eager=True))
                     for i in strip_ids if i in CASE)
     fns = ''.join(('<button class="fn" type="button" data-fn="%s"><b>%s</b><span>%d projects</span>'
