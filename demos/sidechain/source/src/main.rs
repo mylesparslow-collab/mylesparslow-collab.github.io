@@ -5,8 +5,11 @@ use macroquad::prelude::*;
 use sidechain::sim::*;
 use sidechain::synth;
 
+mod art;
+mod atlas;
+use art::Art;
+
 const BG: Color = Color::new(0.071, 0.059, 0.051, 1.0);
-const VINYL: Color = Color::new(0.098, 0.082, 0.071, 1.0);
 const INK: Color = Color::new(0.953, 0.918, 0.847, 1.0);
 const MUTED: Color = Color::new(0.62, 0.58, 0.53, 1.0);
 const AMBER: Color = Color::new(0.949, 0.663, 0.231, 1.0);
@@ -31,6 +34,18 @@ fn conf() -> Conf {
 fn disc(x: f32, y: f32, r: f32, c: Color) {
     let sides = (r * 0.5).clamp(20.0, 220.0) as u8;
     draw_poly(x, y, sides, r, 0.0, c);
+}
+
+/// A rectangle that fades from `from` to `to`, left to right or top to bottom.
+fn gradient(r: Rect, from: Color, to: Color, vertical: bool) {
+    let v = |x: f32, y: f32, c: Color| Vertex::new(x, y, 0.0, 0.0, 0.0, c);
+    let (tr, bl) = if vertical { (from, to) } else { (to, from) };
+    let mesh = Mesh {
+        vertices: vec![v(r.x, r.y, from), v(r.x + r.w, r.y, tr), v(r.x + r.w, r.y + r.h, to), v(r.x, r.y + r.h, bl)],
+        indices: vec![0, 1, 2, 0, 2, 3],
+        texture: None,
+    };
+    draw_mesh(&mesh);
 }
 
 fn with_a(c: Color, a: f32) -> Color {
@@ -246,85 +261,6 @@ mod audio {
 }
 use audio::Audio;
 
-// ---------------------------------------------------------------- the record
-
-fn make_record() -> RenderTarget {
-    let size = 2048;
-    let rt = render_target(size, size);
-    rt.texture.set_filter(FilterMode::Linear);
-    let r = RECORD_R;
-    let mut cam = Camera2D::from_display_rect(Rect::new(-r, -r, 2.0 * r, 2.0 * r));
-    cam.render_target = Some(rt.clone());
-    set_camera(&cam);
-    clear_background(Color::new(0.0, 0.0, 0.0, 0.0));
-    disc(0.0, 0.0, r, VINYL);
-    // grooves, with three quiet gaps between "tracks"
-    let gaps = [820.0, 1240.0, 1700.0];
-    let mut rr = LABEL_R + 40.0;
-    let mut k = 0;
-    while rr < r - 40.0 {
-        let in_gap = gaps.iter().any(|g| (rr - g).abs() < 16.0);
-        if !in_gap {
-            let a = if k % 3 == 0 { 0.032 } else { 0.018 };
-            draw_poly_lines(0.0, 0.0, 200, rr, 0.0, 2.2, Color::new(1.0, 0.95, 0.88, a));
-        }
-        rr += 8.0;
-        k += 1;
-    }
-    for g in gaps {
-        draw_poly_lines(0.0, 0.0, 200, g, 0.0, 22.0, Color::new(0.0, 0.0, 0.0, 0.25));
-    }
-    // light catching the grooves: two opposing soft wedges
-    for base in [0.55f32, 0.55 + std::f32::consts::PI] {
-        let steps = 24;
-        for i in 0..steps {
-            let a0 = base + i as f32 * 0.02;
-            let a1 = a0 + 0.02;
-            let w = 1.0 - ((i as f32 / steps as f32) * 2.0 - 1.0).abs();
-            let c = Color::new(1.0, 0.93, 0.82, 0.05 * w);
-            draw_triangle(
-                vec2(a0.cos(), a0.sin()) * (LABEL_R + 30.0),
-                vec2(a0.cos(), a0.sin()) * (r - 30.0),
-                vec2(a1.cos(), a1.sin()) * (r - 30.0),
-                c,
-            );
-            draw_triangle(vec2(a0.cos(), a0.sin()) * (LABEL_R + 30.0), vec2(a1.cos(), a1.sin()) * (r - 30.0), vec2(a1.cos(), a1.sin()) * (LABEL_R + 30.0), c);
-        }
-    }
-    draw_poly_lines(0.0, 0.0, 200, r - 4.0, 0.0, 8.0, Color::new(1.0, 0.95, 0.88, 0.08));
-    set_default_camera();
-    rt
-}
-
-/// The paper label at the middle of the record. `s` scales from world units.
-fn draw_label(fonts: &Fonts, c: Vec2, s: f32, rot: f32, pulse: f32) {
-    let r = LABEL_R * s;
-    disc(c.x, c.y, r, Color::new(0.87, 0.6, 0.22, 1.0));
-    draw_poly_lines(c.x, c.y, 120, r * 0.93, 0.0, 2.0 * s, Color::new(0.3, 0.18, 0.06, 0.35));
-    draw_poly_lines(c.x, c.y, 120, r * (0.36 + 0.02 * pulse), 0.0, 1.5 * s, Color::new(0.3, 0.18, 0.06, 0.3));
-    let rotp = |p: Vec2| c + vec2(p.x * rot.cos() - p.y * rot.sin(), p.x * rot.sin() + p.y * rot.cos()) * s;
-    let dark = Color::new(0.17, 0.1, 0.04, 1.0);
-    let lines: [(&Font, &str, f32, f32); 4] = [
-        (&fonts.mono, "Side A", -150.0, 15.0),
-        (&fonts.serif_i, "Sidechain", -40.0, 88.0),
-        (&fonts.mono, "33 1/3 rpm  ·  Stereo", 110.0, 15.0),
-        (&fonts.mono, "Mixed in Rust", 150.0, 15.0),
-    ];
-    let dpi = screen_dpi_scale();
-    for (font, t, y, size) in lines {
-        let px = size * s;
-        let w = measure(font, t, px);
-        let p = rotp(vec2(-w / 2.0 / s, y));
-        draw_text_ex(
-            t,
-            p.x,
-            p.y,
-            TextParams { font: Some(font), font_size: (px * dpi).max(1.0) as u16, font_scale: 1.0 / dpi, rotation: rot, color: dark, ..Default::default() },
-        );
-    }
-    draw_circle(c.x, c.y, 12.0 * s, BG);
-}
-
 // ---------------------------------------------------------------- app
 
 #[derive(Clone)]
@@ -342,7 +278,7 @@ struct App {
     screen: Screen,
     fonts: Fonts,
     audio: Audio,
-    record: RenderTarget,
+    art: Art,
     cam: Vec2,
     real_t: f32,
     joy: Option<Vec2>,
@@ -397,13 +333,13 @@ fn confirm_pressed() -> bool {
 }
 
 impl App {
-    fn new(fonts: Fonts, audio: Audio) -> App {
+    fn new(fonts: Fonts, audio: Audio, art: Art) -> App {
         App {
             sim: Sim::new(),
             screen: Screen::Title,
             fonts,
             audio,
-            record: make_record(),
+            art,
             cam: vec2(0.0, 900.0),
             real_t: 0.0,
             joy: None,
@@ -688,14 +624,18 @@ impl App {
         }
     }
 
-    fn draw_record_at(&self, c: Vec2, scale: f32, rot: f32, pulse: f32) {
-        let r = RECORD_R * scale;
-        draw_texture_ex(&self.record.texture, c.x - r, c.y - r, WHITE, DrawTextureParams { dest_size: Some(vec2(2.0 * r, 2.0 * r)), ..Default::default() });
-        draw_label(&self.fonts, c, scale, rot, pulse);
+    /// The record: a Blender render of the vinyl (its sheen stays put while the label turns).
+    fn draw_record_at(&self, c: Vec2, scale: f32, rot: f32) {
+        let a = &self.art;
+        let size = RECORD_R * 2.2 * scale;
+        draw_texture_ex(&a.record, c.x - size / 2.0, c.y - size / 2.0, WHITE, DrawTextureParams { dest_size: Some(vec2(size, size)), ..Default::default() });
+        let ls = LABEL_R * 2.0 * 0.67 / 0.66 * scale;
+        draw_texture_ex(&a.label, c.x - ls / 2.0, c.y - ls / 2.0, WHITE, DrawTextureParams { dest_size: Some(vec2(ls, ls)), rotation: rot, ..Default::default() });
     }
 
     fn draw_world(&self) {
         let s = &self.sim;
+        let a = &self.art;
         let z = world_zoom();
         let vw = screen_width() / z;
         let vh = screen_height() / z;
@@ -705,13 +645,16 @@ impl App {
         let cam = Camera2D { target: c, zoom: vec2(2.0 / vw, 2.0 / vh), ..Default::default() };
         set_camera(&cam);
 
-        self.draw_record_at(Vec2::ZERO, 1.0, self.real_t * 0.22, s.beat_pulse);
-        // beat pulse: a faint glow under the player on every quarter note
+        self.draw_record_at(Vec2::ZERO, 1.0, self.real_t * 0.22);
         let pp = s.player.pos;
-        disc(pp.x, pp.y, 150.0 + 40.0 * s.beat_pulse, with_a(AMBER, 0.025 * s.beat_pulse));
-
-        let view = Rect::new(c.x - vw / 2.0 - 80.0, c.y - vh / 2.0 - 80.0, vw + 160.0, vh + 160.0);
+        let view = Rect::new(c.x - vw / 2.0 - 120.0, c.y - vh / 2.0 - 120.0, vw + 240.0, vh + 240.0);
         let t = self.real_t;
+
+        // light under the needle: a warm pool that breathes with the beat
+        a.add_on();
+        draw_texture_ex(&a.grooves.texture, -RECORD_R, -RECORD_R, WHITE, DrawTextureParams { dest_size: Some(vec2(2.0 * RECORD_R, 2.0 * RECORD_R)), ..Default::default() });
+        a.glow_at(pp, 520.0 + 60.0 * s.beat_pulse, with_a(Color::new(1.0, 0.8, 0.55, 1.0), 0.1 + 0.05 * s.beat_pulse));
+        a.add_off();
 
         // pickups
         for p in s.pickups.iter() {
@@ -719,47 +662,92 @@ impl App {
                 continue;
             }
             let bob = (t * 4.0 + p.pos.x * 0.01).sin() * 1.5;
+            let q = p.pos + vec2(0.0, bob);
             match p.kind {
                 PickKind::Sample(v) => {
                     let size = 3.6 + (v as f32).min(20.0) * 0.4;
-                    let col = if v >= 5 { CORAL } else if v >= 3 { AMBER } else { with_a(INK, 0.85) };
-                    draw_poly(p.pos.x, p.pos.y + bob, 4, size * 1.9, 0.0, with_a(col, 0.1));
-                    draw_poly(p.pos.x, p.pos.y + bob, 4, size, 0.0, col);
+                    let k = if v >= 5 { 2 } else if v >= 3 { 1 } else { 0 };
+                    a.spr(a.gem[k], q, size * 5.2, 0.0, WHITE);
                 }
-                PickKind::Heal => {
-                    draw_circle(p.pos.x, p.pos.y, 16.0, with_a(MINT, 0.15));
-                    draw_rectangle(p.pos.x - 9.0, p.pos.y - 3.0 + bob, 18.0, 6.0, MINT);
-                    draw_rectangle(p.pos.x - 3.0, p.pos.y - 9.0 + bob, 6.0, 18.0, MINT);
-                }
-                PickKind::Magnet => {
-                    draw_circle(p.pos.x, p.pos.y, 18.0, with_a(VIOLET, 0.15));
-                    draw_poly_lines(p.pos.x, p.pos.y + bob, 24, 10.0, 0.0, 3.0, VIOLET);
-                    draw_circle(p.pos.x, p.pos.y + bob, 3.0, VIOLET);
-                }
+                PickKind::Heal => a.spr(a.heal, q, 58.0, 0.0, WHITE),
+                PickKind::Magnet => a.spr(a.magnet, q, 60.0, 0.0, WHITE),
             }
         }
 
+        // enemies (bosses always, they are big)
+        for e in s.enemies.iter() {
+            if view.contains(e.pos) && !e.kind.is_boss() {
+                self.draw_enemy(e, t);
+            }
+        }
+        for e in s.enemies.iter().filter(|e| e.kind.is_boss()) {
+            self.draw_enemy(e, t);
+        }
+
+        // player
+        if !s.dead {
+            let p = &s.player;
+            let blink = p.iframes > 0.0 && (t * 30.0).sin() > 0.0;
+            let al = if blink { 0.45 } else { 1.0 };
+            let tint = mix(WHITE, CORAL, p.hurt);
+            a.spr(a.player[Art::heading(p.facing)], pp, 84.0, 0.0, with_a(tint, al));
+            if p.hp < p.max_hp {
+                let w = 40.0;
+                draw_rectangle(pp.x - w / 2.0, pp.y + 36.0, w, 4.0, with_a(BG, 0.6));
+                draw_rectangle(pp.x - w / 2.0, pp.y + 36.0, w * (p.hp / p.max_hp), 4.0, if p.hp / p.max_hp < 0.35 { CORAL } else { MINT });
+            }
+        }
+
+        // 808 discs: little speakers in orbit
+        for o in s.orbs.iter() {
+            let q = pp + vec2(o.angle.cos(), o.angle.sin()) * o.radius;
+            let al = (o.life / o.max_life * 3.0).min(1.0);
+            a.spr(a.orb, q, 56.0, o.angle * 0.5, with_a(WHITE, al));
+        }
+
+        // shots
+        for sh in s.shots.iter() {
+            let d = sh.vel.normalize_or_zero();
+            let rot = d.y.atan2(d.x);
+            match sh.kind {
+                ShotKind::Shard => a.spr(a.shard, sh.pos - d * 6.0, 34.0, rot, WHITE),
+                ShotKind::Needle => a.spr(a.needle, sh.pos - d * 8.0, 40.0, rot, WHITE),
+                ShotKind::Note => a.spr(a.note, sh.pos, 40.0, 0.0, WHITE),
+            }
+        }
+
+        // everything that is light, added on top
+        a.add_on();
+        for p in s.pickups.iter() {
+            if !view.contains(p.pos) {
+                continue;
+            }
+            let (col, r) = match p.kind {
+                PickKind::Sample(v) => (if v >= 5 { CORAL } else if v >= 3 { AMBER } else { INK }, 16.0 + (v as f32).min(20.0)),
+                PickKind::Heal => (MINT, 34.0),
+                PickKind::Magnet => (VIOLET, 34.0),
+            };
+            a.glow_at(p.pos, r, with_a(col, 0.22));
+        }
         // the kick's shockwave and hostile slams
         for r in s.rings.iter() {
             let u = (r.t / (r.dur + 0.12)).min(1.0);
-            let a = 1.0 - u;
+            let al = 1.0 - u;
             let col = if r.hostile { CORAL } else { inst_color(Inst::Kick) };
-            disc(r.pos.x, r.pos.y, r.r, with_a(col, 0.07 * a));
-            draw_poly_lines(r.pos.x, r.pos.y, 72, r.r, 0.0, 1.5 + 5.0 * a, with_a(col, 0.85 * a));
+            disc(r.pos.x, r.pos.y, r.r, with_a(col, 0.06 * al));
+            draw_poly_lines(r.pos.x, r.pos.y, 96, r.r, 0.0, 2.0 + 8.0 * al, with_a(col, 0.5 * al));
+            draw_poly_lines(r.pos.x, r.pos.y, 96, r.r, 0.0, 1.5 + 2.0 * al, with_a(WHITE, 0.35 * al));
         }
-        // 808 orbs
         for o in s.orbs.iter() {
-            let p = pp + vec2(o.angle.cos(), o.angle.sin()) * o.radius;
-            let a = (o.life / o.max_life * 3.0).min(1.0);
+            let al = (o.life / o.max_life * 3.0).min(1.0);
             let col = inst_color(Inst::Bass);
-            for k in 1..5 {
-                let ta = o.angle - k as f32 * 0.09;
+            for k in 1..7 {
+                let ta = o.angle - k as f32 * 0.07;
                 let tp = pp + vec2(ta.cos(), ta.sin()) * o.radius;
-                draw_circle(tp.x, tp.y, 11.0 - k as f32 * 1.8, with_a(col, 0.18 * a));
+                a.glow_at(tp, 22.0 - k as f32 * 2.0, with_a(col, 0.16 * al));
             }
-            draw_circle(p.x, p.y, 22.0, with_a(col, 0.14 * a));
-            draw_circle(p.x, p.y, 12.0, with_a(col, a));
-            draw_circle(p.x, p.y, 4.0, with_a(BG, a));
+            let q = pp + vec2(o.angle.cos(), o.angle.sin()) * o.radius;
+            a.glow_at(q, 46.0, with_a(col, 0.3 * al));
         }
         // scratch arcs
         for w in s.sweeps.iter() {
@@ -767,182 +755,126 @@ impl App {
             let fade = 1.0 - ((w.t - w.dur) / 0.1).clamp(0.0, 1.0);
             let (a0, a1) = if w.flip { (w.angle + w.half - 2.0 * w.half * u, w.angle + w.half) } else { (w.angle - w.half, w.angle - w.half + 2.0 * w.half * u) };
             let col = inst_color(Inst::Scratch);
-            let n = 18;
+            let n = 24;
+            let edge = if w.flip { a0 } else { a1 };
             for i in 0..n {
                 let b0 = a0 + (a1 - a0) * i as f32 / n as f32;
                 let b1 = a0 + (a1 - a0) * (i + 1) as f32 / n as f32;
+                // brighter toward the leading edge
+                let lead = 1.0 - ((b0 - edge).abs() / (a1 - a0).abs().max(0.01)).min(1.0);
                 let inner = w.range * 0.35;
                 let v0 = vec2(b0.cos(), b0.sin());
                 let v1 = vec2(b1.cos(), b1.sin());
-                draw_triangle(pp + v0 * inner, pp + v0 * w.range, pp + v1 * w.range, with_a(col, 0.22 * fade));
-                draw_triangle(pp + v0 * inner, pp + v1 * w.range, pp + v1 * inner, with_a(col, 0.22 * fade));
+                let cc = with_a(col, (0.08 + 0.22 * lead) * fade);
+                draw_triangle(pp + v0 * inner, pp + v0 * w.range, pp + v1 * w.range, cc);
+                draw_triangle(pp + v0 * inner, pp + v1 * w.range, pp + v1 * inner, cc);
             }
-            let edge = if w.flip { a0 } else { a1 };
             let ev = vec2(edge.cos(), edge.sin());
-            draw_line(pp.x + ev.x * w.range * 0.3, pp.y + ev.y * w.range * 0.3, pp.x + ev.x * w.range, pp.y + ev.y * w.range, 4.0, with_a(col, fade));
+            draw_line(pp.x + ev.x * w.range * 0.3, pp.y + ev.y * w.range * 0.3, pp.x + ev.x * w.range, pp.y + ev.y * w.range, 5.0, with_a(col, fade));
+            draw_line(pp.x + ev.x * w.range * 0.3, pp.y + ev.y * w.range * 0.3, pp.x + ev.x * w.range, pp.y + ev.y * w.range, 2.0, with_a(WHITE, 0.6 * fade));
         }
-
-        // enemies
-        for e in s.enemies.iter() {
-            if !view.contains(e.pos) && !e.kind.is_boss() {
-                continue;
-            }
-            self.draw_enemy(e, t);
-        }
-
-        // enemy bullets
-        for b in s.eshots.iter() {
-            draw_circle(b.pos.x, b.pos.y, b.r * 2.0, with_a(CORAL, 0.12));
-            draw_circle(b.pos.x, b.pos.y, b.r, CORAL);
-            draw_circle(b.pos.x, b.pos.y, b.r * 0.45, Color::new(1.0, 0.85, 0.75, 1.0));
-        }
-
-        // player shots
+        // shot trails
         for sh in s.shots.iter() {
             let d = sh.vel.normalize_or_zero();
-            match sh.kind {
-                ShotKind::Shard => {
-                    let col = inst_color(Inst::Snare);
-                    draw_line(sh.pos.x - d.x * 12.0, sh.pos.y - d.y * 12.0, sh.pos.x, sh.pos.y, 3.5, col);
-                }
-                ShotKind::Needle => {
-                    let col = inst_color(Inst::Hat);
-                    draw_line(sh.pos.x - d.x * 18.0, sh.pos.y - d.y * 18.0, sh.pos.x, sh.pos.y, 2.0, col);
-                }
-                ShotKind::Note => {
-                    let col = inst_color(Inst::Stab);
-                    let p = sh.pos;
-                    draw_circle(p.x, p.y, 14.0, with_a(col, 0.12));
-                    draw_ellipse(p.x, p.y, 7.0, 5.2, -20.0, col);
-                    draw_line(p.x + 6.0, p.y - 1.0, p.x + 6.0, p.y - 19.0, 2.0, col);
-                    draw_line(p.x + 6.0, p.y - 19.0, p.x + 12.0, p.y - 13.0, 2.0, col);
-                }
+            let (col, len, r) = match sh.kind {
+                ShotKind::Shard => (inst_color(Inst::Snare), 26.0, 18.0),
+                ShotKind::Needle => (inst_color(Inst::Hat), 34.0, 14.0),
+                ShotKind::Note => (inst_color(Inst::Stab), 0.0, 30.0),
+            };
+            if len > 0.0 {
+                draw_line(sh.pos.x - d.x * len, sh.pos.y - d.y * len, sh.pos.x, sh.pos.y, 3.0, with_a(col, 0.5));
             }
+            a.glow_at(sh.pos, r, with_a(col, 0.45));
         }
-
+        // enemy bullets: hot coral sparks
+        for b in s.eshots.iter() {
+            a.glow_at(b.pos, b.r * 4.0, with_a(CORAL, 0.55));
+            a.glow_at(b.pos, b.r * 1.6, Color::new(1.0, 0.9, 0.8, 0.9));
+        }
         // claps: a strike from above
         for st in s.strikes.iter() {
             let u = st.t / 0.3;
-            let a = 1.0 - u;
+            let al = 1.0 - u;
             let col = inst_color(Inst::Clap);
-            draw_line(st.pos.x, st.pos.y - 260.0 * a, st.pos.x, st.pos.y, 6.0 * a + 1.0, with_a(col, a));
-            draw_poly_lines(st.pos.x, st.pos.y, 32, 8.0 + 40.0 * u, 0.0, 3.0 * a + 0.5, with_a(col, a));
-            draw_circle(st.pos.x, st.pos.y, 22.0 * a, with_a(col, 0.25 * a));
+            draw_line(st.pos.x, st.pos.y - 300.0 * al, st.pos.x, st.pos.y, 8.0 * al + 1.0, with_a(col, al));
+            draw_line(st.pos.x, st.pos.y - 300.0 * al, st.pos.x, st.pos.y, 2.5 * al + 0.5, with_a(WHITE, al));
+            draw_poly_lines(st.pos.x, st.pos.y, 40, 8.0 + 46.0 * u, 0.0, 3.0 * al + 0.5, with_a(col, al));
+            a.glow_at(st.pos, 70.0 * al + 10.0, with_a(col, 0.5 * al));
         }
-
-        // player
+        // the needle's own light
         if !s.dead {
-            let p = &s.player;
-            let blink = p.iframes > 0.0 && (t * 30.0).sin() > 0.0;
-            let body = mix(INK, CORAL, p.hurt);
-            let a = if blink { 0.45 } else { 1.0 };
-            draw_circle(pp.x, pp.y, 28.0 + 12.0 * s.kick_pulse, with_a(AMBER, 0.08 + 0.1 * s.kick_pulse));
-            draw_poly_lines(pp.x, pp.y, 40, 20.0 + 6.0 * s.kick_pulse, 0.0, 1.5, with_a(AMBER, 0.35 + 0.5 * s.kick_pulse));
-            draw_circle(pp.x, pp.y, PLAYER_R, with_a(body, a));
-            draw_circle(pp.x, pp.y, 6.5, with_a(BG, a));
-            draw_circle(pp.x, pp.y, 3.0, with_a(AMBER, a));
-            let f = p.facing;
-            let side = vec2(-f.y, f.x);
-            let tip = pp + f * 24.0;
-            draw_triangle(tip, pp + f * 17.0 + side * 5.0, pp + f * 17.0 - side * 5.0, with_a(INK, a * 0.9));
-            if p.hp < p.max_hp {
-                let w = 40.0;
-                draw_rectangle(pp.x - w / 2.0, pp.y + 24.0, w, 4.0, with_a(INK, 0.15));
-                draw_rectangle(pp.x - w / 2.0, pp.y + 24.0, w * (p.hp / p.max_hp), 4.0, if p.hp / p.max_hp < 0.35 { CORAL } else { MINT });
-            }
+            a.glow_at(pp, 46.0 + 20.0 * s.kick_pulse, with_a(AMBER, 0.28 + 0.3 * s.kick_pulse));
         }
-
         // particles
         for p in s.particles.iter() {
             let k = p.life / p.max;
-            draw_circle(p.pos.x, p.pos.y, p.size * (0.4 + 0.6 * k), with_a(p.color, k));
+            a.glow_at(p.pos, p.size * (1.2 + 1.8 * k), with_a(p.color, k * 0.9));
         }
+        a.add_off();
 
         set_default_camera();
+        // vignette: the lamp falls off toward the edges
+        draw_texture_ex(&a.vignette, -screen_width() * 0.1, -screen_height() * 0.1, WHITE, DrawTextureParams { dest_size: Some(vec2(screen_width() * 1.2, screen_height() * 1.2)), ..Default::default() });
     }
 
     fn draw_enemy(&self, e: &Enemy, t: f32) {
-        let base = enemy_color(e.kind);
-        let col = mix(base, WHITE, e.flash.min(1.0));
+        let a = &self.art;
         let p = e.pos;
+        let size = e.r * Art::enemy_scale(e.kind);
         let to_player = (self.sim.player.pos - p).normalize_or_zero();
-        match e.kind {
+        let flash = e.flash.min(1.0);
+        let r = match e.kind {
             EKind::Hiss => {
-                // static: a dot that never quite holds still
-                let j = vec2((t * 37.0 + e.seed).sin(), (t * 41.0 + e.seed * 1.7).cos()) * 1.5;
-                draw_circle(p.x + j.x, p.y + j.y, e.r, with_a(col, 0.92));
-                for k in 0..3 {
-                    let a = e.seed + k as f32 * 2.1 + (t * 9.0 + e.seed).floor();
-                    let q = p + vec2(a.cos(), a.sin()) * (e.r + 4.0);
-                    draw_circle(q.x, q.y, 1.6, with_a(col, 0.7));
-                }
+                let j = vec2((t * 37.0 + e.seed).sin(), (t * 41.0 + e.seed * 1.7).cos()) * 1.2;
+                let k = (e.seed * 7.0) as usize % 4;
+                a.spr(a.hiss[k], p + j, size, 0.0, WHITE);
+                a.hiss[k]
             }
             EKind::Hum => {
-                draw_circle(p.x, p.y, e.r * 1.6, with_a(base, 0.08));
-                draw_poly(p.x, p.y, 4, e.r * 1.15, 45.0 + (e.spin * 30.0).sin() * 8.0, col);
-                // a 60 Hz sine across its face
-                let mut prev = vec2(p.x - e.r * 0.6, p.y);
-                for i in 1..=10 {
-                    let u = i as f32 / 10.0;
-                    let q = vec2(p.x - e.r * 0.6 + u * e.r * 1.2, p.y + (u * 12.56 + t * 6.0).sin() * e.r * 0.25);
-                    draw_line(prev.x, prev.y, q.x, q.y, 2.0, with_a(BG, 0.85));
-                    prev = q;
-                }
+                let j = vec2((t * 120.0 + e.seed).sin() * 0.8, 0.0);
+                a.spr(a.hum, p + j, size, 0.0, WHITE);
+                a.hum
             }
             EKind::Clipper => {
                 let d = if e.state == 2 { e.dir } else { to_player };
-                let side = vec2(-d.y, d.x);
-                let tip = p + d * e.r * 1.5;
-                let back = p - d * e.r * 0.9;
                 if e.state == 1 {
-                    draw_circle(p.x, p.y, e.r * 2.2, with_a(base, 0.15));
+                    a.add_on();
+                    a.glow_at(p, e.r * 2.8, with_a(CORAL, 0.35 + 0.25 * (t * 30.0).sin()));
+                    a.add_off();
                 }
-                draw_triangle(tip, back + side * e.r, back - side * e.r, col);
-                draw_triangle(back + side * e.r * 0.45, back - side * e.r * 0.45, p, with_a(BG, 0.6));
+                let f = a.clipper[Art::heading(d)];
+                a.spr(f, p, size, 0.0, WHITE);
+                f
             }
             EKind::Feedback => {
-                let pulse = 1.0 + 0.12 * (t * 7.0 + e.seed).sin();
-                draw_circle(p.x, p.y, e.r * 1.8, with_a(base, 0.08));
-                draw_poly_lines(p.x, p.y, 28, e.r * pulse, 0.0, 3.0, col);
-                draw_poly_lines(p.x, p.y, 28, e.r * 0.6 * pulse, 0.0, 2.0, with_a(col, 0.6));
-                draw_circle(p.x, p.y, e.r * 0.25, col);
+                let f = a.feedback[((t * 8.0 + e.seed) as usize) % 4];
+                a.add_on();
+                a.glow_at(p, e.r * 2.0, with_a(enemy_color(e.kind), 0.12 + 0.08 * (t * 7.0 + e.seed).sin()));
+                a.add_off();
+                a.spr(f, p, size, 0.0, WHITE);
+                f
             }
             EKind::Brickwall => {
-                let w = e.r * 2.2;
-                let h = e.r * 1.7;
-                draw_rectangle(p.x - w / 2.0 - 10.0, p.y - h / 2.0 - 10.0, w + 20.0, h + 20.0, with_a(CORAL, 0.08 + 0.1 * e.flash));
-                draw_rectangle(p.x - w / 2.0, p.y - h / 2.0, w, h, col);
-                let rows = 5;
-                let bh = h / rows as f32;
-                for r in 0..rows {
-                    let y = p.y - h / 2.0 + r as f32 * bh;
-                    draw_line(p.x - w / 2.0, y, p.x + w / 2.0, y, 2.0, with_a(BG, 0.7));
-                    let off = if r % 2 == 0 { 0.0 } else { w / 8.0 };
-                    let mut x = p.x - w / 2.0 + off;
-                    while x < p.x + w / 2.0 {
-                        draw_line(x, y, x, y + bh, 2.0, with_a(BG, 0.7));
-                        x += w / 4.0;
-                    }
-                }
-                // its "meter", pinned in the red
-                draw_rectangle(p.x - w / 2.0, p.y - h / 2.0 - 16.0, w, 5.0, with_a(BG, 0.8));
-                draw_rectangle(p.x - w / 2.0, p.y - h / 2.0 - 16.0, w * 0.97, 5.0, CORAL);
+                a.add_on();
+                a.glow_at(p, e.r * 2.6, with_a(CORAL, 0.1 + 0.25 * flash));
+                a.add_off();
+                a.spr(a.brickwall, p, size, 0.0, WHITE);
+                a.brickwall
             }
             EKind::DeadAir => {
-                let r = e.r;
-                disc(p.x, p.y, r * 1.9, Color::new(0.0, 0.0, 0.0, 0.35));
-                disc(p.x, p.y, r * 1.35, Color::new(0.0, 0.0, 0.0, 0.5));
-                disc(p.x, p.y, r, Color::new(0.02, 0.016, 0.014, 1.0));
-                draw_poly_lines(p.x, p.y, 64, r, 0.0, 2.0 + 3.0 * e.flash, col);
-                for k in 0..12 {
-                    let a = e.spin * 0.8 + k as f32 * std::f32::consts::TAU / 12.0;
-                    let q0 = p + vec2(a.cos(), a.sin()) * (r + 10.0);
-                    let q1 = p + vec2((a + 0.2).cos(), (a + 0.2).sin()) * (r + 10.0);
-                    draw_line(q0.x, q0.y, q1.x, q1.y, 3.0, with_a(INK, 0.7));
-                }
-                let eye = 6.0 + 3.0 * (t * 3.0).sin();
-                draw_circle(p.x, p.y, eye, with_a(INK, 0.85));
+                disc(p.x, p.y, e.r * 1.9, Color::new(0.0, 0.0, 0.0, 0.3));
+                disc(p.x, p.y, e.r * 1.4, Color::new(0.0, 0.0, 0.0, 0.4));
+                let wob = (e.spin * 0.7).sin() * 0.12;
+                a.spr(a.deadair, p, size, wob, WHITE);
+                a.deadair
             }
+        };
+        // a hit flashes the sprite white
+        if flash > 0.02 {
+            a.add_on();
+            let rot = if matches!(e.kind, EKind::DeadAir) { (e.spin * 0.7).sin() * 0.12 } else { 0.0 };
+            a.spr(r, p, size, rot, with_a(WHITE, 0.75 * flash));
+            a.add_off();
         }
     }
 
@@ -980,9 +912,11 @@ impl App {
         if let Some(b) = s.boss() {
             let w = 480.0 * u;
             let x = sw / 2.0 - w / 2.0;
-            text_c(&f.serif_i, b.kind.boss_name(), sw / 2.0, 46.0 * u, 30.0 * u, INK);
-            draw_rectangle(x, 58.0 * u, w, 7.0 * u, with_a(INK, 0.1));
-            draw_rectangle(x, 58.0 * u, w * (b.hp / b.max_hp).max(0.0), 7.0 * u, CORAL);
+            // in portrait the clock and health fill the top row, so the boss goes beneath them
+            let (w, x, y0) = if portrait() { (sw - 52.0 * u, 26.0 * u, 128.0 * u) } else { (w, x, 46.0 * u) };
+            text_c(&f.serif_i, b.kind.boss_name(), sw / 2.0, y0, 30.0 * u, INK);
+            draw_rectangle(x, y0 + 12.0 * u, w, 7.0 * u, with_a(INK, 0.1));
+            draw_rectangle(x, y0 + 12.0 * u, w * (b.hp / b.max_hp).max(0.0), 7.0 * u, CORAL);
         }
 
         // banner
@@ -1110,13 +1044,22 @@ impl App {
                 draw_rectangle_lines(r.x, ry, r.w, r.h, 1.0, with_a(INK, 0.1 * a));
             }
             let pad = 20.0 * u;
+            // the instrument itself, rendered, in the card's lower right; the body wraps beside it
+            let icon = match card {
+                Card::New(i) | Card::Step(i) | Card::Level(i) => self.art.icon(*i),
+                Card::Mix(_) => self.art.icons[7],
+                Card::Coffee => self.art.icons[8],
+            };
+            let is = (r.h * 0.4).min(92.0 * u);
+            let ic = vec2(r.x + r.w - pad * 0.6 - is * 0.5, ry + r.h - pad * 0.4 - is * 0.5);
+            self.art.spr(icon, ic, is, 0.0, with_a(WHITE, a));
             text(&f.mono, &kicker, r.x + pad, ry + 34.0 * u, 12.5 * u, with_a(col, a));
             text(&f.serif, &title, r.x + pad, ry + 76.0 * u, 38.0 * u, with_a(INK, a));
-            let lines = wrap(&f.mono, &body, 13.0 * u, r.w - pad * 2.0);
+            let lines = wrap(&f.mono, &body, 13.0 * u, r.w - pad * 2.0 - is * 0.7);
             for (k, l) in lines.iter().enumerate() {
                 text(&f.mono, l, r.x + pad, ry + 108.0 * u + k as f32 * 19.0 * u, 13.0 * u, with_a(INK, 0.78 * a));
             }
-            text_r(&f.mono_b, &format!("{}", i + 1), r.x + r.w - pad, ry + r.h - 18.0 * u, 14.0 * u, with_a(MUTED, a));
+            text_r(&f.mono_b, &format!("{}", i + 1), r.x + r.w - pad, ry + 34.0 * u, 14.0 * u, with_a(MUTED, a));
         }
         // the current beat, for planning
         let label_w = 70.0 * u;
@@ -1251,16 +1194,33 @@ impl App {
         let sw = screen_width();
         let sh = screen_height();
         let narrow = sw < sh * 1.1;
-        // the record, spinning, off to the right
-        let scale = if narrow { sh * 0.42 / RECORD_R } else { sh * 0.62 / RECORD_R };
-        let c = if narrow { vec2(sw * 0.5, sh * 0.98) } else { vec2(sw * 0.78, sh * 0.52) };
+        // the hero: a Blender render of the turntable, cover-fit, with the record kept in frame
+        let tex = &self.art.title;
+        let (tw, th) = (tex.width(), tex.height());
+        // landscape: cover the screen, anchored right. Portrait: the lower part of the screen,
+        // centred on the record (about 62% across the render), with the copy above it.
+        let box_h = if narrow { sh * 0.5 } else { sh };
+        let k = (sw / tw).max(box_h / th);
+        let (dw, dh) = (tw * k, th * k);
+        let dx = if narrow { (sw * 0.5 - dw * 0.62).clamp(sw - dw, 0.0) } else { sw - dw };
+        let dy = if narrow { sh - dh } else { (sh - dh) / 2.0 };
+        draw_texture_ex(tex, dx, dy, WHITE, DrawTextureParams { dest_size: Some(vec2(dw, dh)), ..Default::default() });
+        // the record's label is printed in the render; let the light breathe with the beat instead
         let beat = (self.real_t * 90.0 / 60.0).fract();
         let pulse = (1.0 - beat).powf(3.0);
-        disc(c.x, c.y, RECORD_R * scale * 1.04, with_a(AMBER, 0.03 + 0.02 * pulse));
-        self.draw_record_at(c, scale, self.real_t * 0.5, pulse);
+        self.art.add_on();
+        self.art.glow_at(vec2(dx + dw * 0.62, dy + dh * 0.5), dh * 0.45, with_a(AMBER, 0.05 * pulse));
+        self.art.add_off();
+        // shade the text side so the copy reads
+        if narrow {
+            gradient(Rect::new(0.0, dy, sw, dh * 0.45), BG, with_a(BG, 0.0), true);
+        } else {
+            draw_rectangle(0.0, 0.0, sw * 0.12, sh, with_a(BG, 0.94));
+            gradient(Rect::new(sw * 0.12, 0.0, sw * 0.5, sh), with_a(BG, 0.94), with_a(BG, 0.0), false);
+        }
 
         let x = if narrow { 28.0 * u } else { sw * 0.07 };
-        let mut y = if narrow { sh * 0.16 } else { sh * 0.3 };
+        let mut y = if narrow { sh * 0.1 } else { sh * 0.3 };
         text(&f.mono, "A Rust game by Myles Parslow", x, y, 14.0 * u, MUTED);
         y += 112.0 * u;
         text(&f.serif_i, "Sidechain", x - 6.0 * u, y, 132.0 * u, INK);
@@ -1329,14 +1289,31 @@ async fn main() {
         mono: load(include_bytes!("../assets/SpaceMono-Regular.ttf")),
         mono_b: load(include_bytes!("../assets/SpaceMono-Bold.ttf")),
     };
-    // one frame of "loading" while the synthesizer renders every sound
-    clear_background(BG);
+    // Cache the glyphs the first screens use before drawing anything: macroquad replaces a font's
+    // atlas texture when it grows, and a draw already queued against the old one would bind a dead texture.
     let u = ui_scale();
+    {
+        let dpi = screen_dpi_scale();
+        let glyphs: String = (32u8..127).map(|c| c as char).chain("·—’".chars()).collect();
+        let warm = |f: &Font, size: f32| {
+            measure_text(&glyphs, Some(f), (size * u * dpi).round().max(1.0) as u16, 1.0 / dpi);
+        };
+        for size in [9.3, 13.0, 14.0, 14.5, 15.0] {
+            warm(&fonts.mono, size);
+        }
+        warm(&fonts.mono_b, 16.0);
+        warm(&fonts.serif_i, 72.0);
+        warm(&fonts.serif_i, 132.0);
+        warm(&fonts.serif, 32.0);
+    }
+    // one frame of "loading" while the art downloads and the synthesizer renders every sound
+    clear_background(BG);
     text_c(&fonts.serif_i, "Sidechain", screen_width() / 2.0, screen_height() / 2.0, 72.0 * u, INK);
-    text_c(&fonts.mono, "Pressing the record", screen_width() / 2.0, screen_height() / 2.0 + 36.0 * u, 14.0 * u, MUTED);
+    text_c(&fonts.mono, "Unpacking the record", screen_width() / 2.0, screen_height() / 2.0 + 36.0 * u, 14.0 * u, MUTED);
     next_frame().await;
+    let art = Art::load(|_| {}).await;
     let audio = Audio::new().await;
-    let mut app = App::new(fonts, audio);
+    let mut app = App::new(fonts, audio, art);
     loop {
         app.update();
         app.draw();
