@@ -1,6 +1,42 @@
 const $=s=>document.querySelector(s), art={}, images=[], W=480,H=270
-function load(name,path,size,anchor,clips){
- const img=new Image();img.src='art/'+path+'.png';images.push(img);art[name]={img,size,anchor,clips}
+let pixelMode=new URLSearchParams(location.search).get('style')==='pixel'
+const switchStyle=$('#style')
+switchStyle.textContent=pixelMode?'Use 3D':'Use Pixel'
+switchStyle.onclick=async()=>{
+ switchStyle.disabled=true
+ try{
+  const next=await Promise.all(Object.values(art).map(async a=>{
+   const variant=source(a.path,a.cell,a.pivot,!pixelMode)
+   await variant.img.decode()
+   return variant
+  }))
+  Object.values(art).forEach((a,i)=>Object.assign(a,next[i]))
+  pixelMode=!pixelMode
+  document.body.classList.toggle('faceted',!pixelMode)
+  switchStyle.textContent=pixelMode?'Use 3D':'Use Pixel'
+  window.dispatchEvent(new Event('artchange'))
+ }catch(error){switchStyle.textContent='Retry style';console.error(error)}
+ finally{switchStyle.disabled=false}
+}
+if(!pixelMode)document.body.classList.add('faceted')
+function source(path,size,anchor,pixelMode){
+ const img=new Image()
+ const faceted=!pixelMode&&!path.startsWith('effects/')
+ if(faceted){
+  path=path.replace('heroes/sheets/Pocket/','heroes/faceted/').replace('world/packs/','world/faceted/').replace('assets/Pixel/','assets/Muster/')
+  anchor*=80/size
+  size=80
+ }
+ img.src='art/'+path+(faceted?'.webp':'.png')
+ return {img,size,anchor}
+}
+const gameAssets=!document.body.classList.contains('game')?null:new Set(location.hash==='#ember'
+ ? ['Spellbinder','The-Flayed-Duke','Gutling','Ripper-Bat','Thorn-Wolf','Rime-Brute','Ember']
+ : ['Gate','Man-at-Arms','Longbowman','Mounted-Knight','Gutling','Thorn-Wolf','Black-Knight','Steel','Claw'])
+function load(name,path,cell,pivot,clips){
+ if(gameAssets&&!gameAssets.has(name))return
+ const a=source(path,cell,pivot,pixelMode)
+ images.push(a.img);art[name]={...a,path,cell,pivot,clips}
 }
 const human={idle:[0,12,2],walk:[12,12,.84],hit:[84,12,.56],attack:[36,24,.84],cast:[72,12,1.22]}
 for(const n of ['Dawn-guard','Green-road','Wind-archer','Ash-rifle','Stormguard','Spellbinder','Court-duelist','Black-ram'])load(n,'heroes/sheets/Pocket/'+n,48,38,human)
@@ -16,6 +52,7 @@ for(const n of ['Steel','Claw','Ember'])load(n,'effects/'+n,64,32,{idle:[0,12,.7
 const ready=Promise.all(images.map(im=>im.decode()))
 function draw(c,name,x,y,d,t,act='idle',size=48,shadow=true){
  const a=art[name], [off,n,dur]=a.clips[act]||a.clips.idle,s=a.size
+ if(!a.img.naturalWidth)return
  x=Math.round(x);y=Math.round(y)
  if(shadow){c.fillStyle='#160d273f';c.beginPath();c.ellipse(x,y-1,size*.17,size*.045,0,0,7);c.fill()}
  c.drawImage(a.img,s*d,s*(off+Math.floor(t*n/dur)%n),s,s,Math.round(x-size/2),Math.round(y-size*a.anchor/s),size,size)

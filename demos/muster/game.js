@@ -1,5 +1,11 @@
 const roads=location.hash!=='#ember', title=roads?'Three Roads':'Emberfall', field=$('canvas'),c=field.getContext('2d'),bg=ground(roads),overlay=$('.overlay')
-c.imageSmoothingEnabled=false
+function resolution(){
+ const scale=pixelMode?1:2
+ field.width=W*scale;field.height=H*scale;c.scale(scale,scale)
+ c.imageSmoothingEnabled=!pixelMode
+}
+resolution()
+window.addEventListener('artchange',()=>{resolution();if(s)render()})
 document.title=$('h1').textContent=title
 $('#other').href=roads?'#ember':'#roads';$('#other').textContent=(roads?'Emberfall':'Three Roads')+' →'
 window.onhashchange=()=>location.reload()

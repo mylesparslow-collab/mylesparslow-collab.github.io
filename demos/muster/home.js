@@ -1,5 +1,5 @@
 function context(id){
- const c=$(id).getContext('2d');c.imageSmoothingEnabled=false;return c
+ const c=$(id).getContext('2d');c.imageSmoothingEnabled=!pixelMode;return c
 }
 const land=context('#land'),road=context('#roads'),ember=context('#ember'),strip=context('#strip')
 const meadow=ground(true),crypt=ground(false)
@@ -77,4 +77,10 @@ function paint(t){
  for(const [c,names] of rows){c.clearRect(0,0,260,60);names.forEach((n,i)=>draw(c,n,i*52+26,49,0,t+i,'idle',60))}
  strip.clearRect(0,0,432,54);for(let i=0;i<8;i++)draw(strip,'Dawn-guard',27+i*54,42,i,t,'walk',54)
 }
+paint(0)
 ready.then(()=>{paint(0);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(!document.hidden)paint(performance.now()/1000)},66)})
+
+window.addEventListener('artchange',()=>{
+ for(const c of [land,road,ember,strip,...rows.map(r=>r[0])])c.imageSmoothingEnabled=!pixelMode
+ paint(0)
+})
