@@ -1,0 +1,42 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Muster · Performance study</title>
+<style>
+@font-face{font-family:Archivo;src:url(../art/fonts/Archivo.ttf)}*{box-sizing:border-box}body{font:16px Archivo,sans-serif;margin:5vh auto;background:#10181e;color:white;padding:0 4vw;max-width:1140px}
+small{color:#99e3cc;letter-spacing:.1em}h1{font-size:clamp(24px,4vw,42px);margin:12px 0 25px;letter-spacing:-.04em}header,footer,nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+select,button,a{font:inherit;color:white;background:#293941;border:0;padding:11px 15px;border-radius:5px;cursor:pointer;max-width:100%}
+select:first-child{flex:1;min-width:170px}section{display:flex;gap:2px;margin:18px 0}figure{position:relative;flex:1;min-width:0;margin:0;background:#24323c;border-radius:6px}canvas{width:100%;display:block;image-rendering:pixelated}
+figcaption{position:absolute;top:14px;left:16px;color:#ccd6dc}figure:last-child figcaption{color:#99e3cc}input{flex:1;accent-color:#99e3cc;min-width:70px}output{font-variant-numeric:tabular-nums;color:#a8bdc7}p{line-height:1.55;color:#afc1cc;max-width:670px}
+@media(max-width:600px){figcaption{font-size:12px;top:7px;left:8px}button,select,a{padding:8px;font-size:14px}}
+</style>
+<small><a href="../">MUSTER</a> &nbsp; / &nbsp; MOTION</small><h1>Attack comparison</h1>
+<header><select id=model aria-label="Character"></select><button id=back>Previous</button><button id=next>Next</button><select id=angle aria-label="Facing"></select></header>
+<section><figure><figcaption>Original</figcaption><canvas></canvas></figure><figure><figcaption>Retargeted</figcaption><canvas></canvas></figure></section>
+<footer><button id=play>Pause</button><button id=step aria-label="Next frame">+1</button><input type=range min=0 step=1 aria-label="Frame"><output></output><select id=speed aria-label="Playback speed"><option value=".25">¼×</option><option selected value=".5">½×</option><option value="1">1×</option></select></footer>
+<p>Both sides play the same frame of the attack. Watch the weapon hand and shoulders through the windup and recovery. Creatures keep their own attack poses and use the recorded rhythm and weight shifts.</p>
+<script src=items.js></script><script>
+const $=s=>document.querySelector(s),pick=$('#model'),bar=$('input'),angle=$('#angle'),canvases=[...document.querySelectorAll('canvas')]
+let frames,seconds,pos=0,last=0,playing=true,images=[],token=0
+for(const [title] of items)pick.add(new Option(title))
+for(const s of ['Front','Front left','Left','Rear left','Rear','Rear right','Right','Front right'])angle.add(new Option(s))
+angle.selectedIndex=1
+async function load(){
+ const id=++token,[title,a,b,n,d]=items[pick.selectedIndex]
+ images=[];frames=n;seconds=d;bar.max=n-1;pos=0
+ const next=await Promise.all([a,b].map(async path=>{let im=new Image();im.src=path;await im.decode();return im}))
+ if(id!==token)return
+ images=next
+ for(let i=0;i<2;i++)canvases[i].width=canvases[i].height=images[i].width/8
+}
+function pause(state){playing=!state;$('#play').textContent=playing?'Pause':'Play'}
+$('#play').onclick=()=>pause(playing)
+$('#step').onclick=()=>{pause(true);pos=(Math.floor(pos)+1)%frames}
+bar.oninput=()=>{pause(true);pos=+bar.value}
+for(let [key,delta] of [['back',-1],['next',1]])$('#'+key).onclick=()=>{pick.selectedIndex=(pick.selectedIndex+items.length+delta)%items.length;load()}
+pick.onchange=load
+function tick(now){
+ if(playing&&images.length)pos=(pos+Math.min(75,now-last)*frames*$('#speed').value/(1000*seconds))%frames
+ last=now;let row=Math.floor(pos);bar.value=row;$('output').textContent=(row+1)+' / '+frames
+ images.forEach((im,i)=>{let c=canvases[i],s=c.width,ctx=c.getContext('2d');ctx.clearRect(0,0,s,s);ctx.drawImage(im,angle.selectedIndex*s,row*s,s,s,0,0,s,s)})
+ requestAnimationFrame(tick)
+}
+load();requestAnimationFrame(tick)
+</script></html>
