@@ -1,0 +1,44 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1"><title>Pixel</title>
+<style>@font-face{font-family:Archivo;src:url(fonts/Archivo.ttf)}*{box-sizing:border-box}body{max-width:1440px;margin:auto;padding:0 3% 50px;font:15px Archivo,sans-serif;color:#1f3630}header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:12px 0}header{position:sticky;top:0;background:white;z-index:1;border-bottom:1px solid #bbc8c3}b{font-size:24px;margin-right:auto}button,select,input,a{border:1px solid #c3d4ce;background:white;color:inherit;border-radius:7px;padding:9px;font:inherit;text-decoration:none;cursor:pointer}button:hover,a:hover,.on{background:#165647;color:white}section{display:grid;grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:3px}section:first-of-type{grid-template-columns:repeat(auto-fill,minmax(min(164px,100%),1fr))}section button{background:#eaf1ed;border:none;font-size:14px}i{display:block;width:100%;aspect-ratio:1;background-size:800% 3200%;background-repeat:no-repeat;image-rendering:pixelated}dialog{max-width:94%;border:none;border-radius:12px;color:inherit;text-align:center}dialog i{width:min(450px,80vw);margin:auto;background-color:#ecf1f3}dialog::backdrop{background:#13242eca}small{display:block;opacity:.78;margin:5px 0}h2{font-size:19px;margin:22px 0 6px}section button,dialog i{background:#d4dadd}section button:hover{background:#284051}section button i{width:144px;max-width:100%;margin:auto}dialog i{width:min(384px,76vw)}#scope{background:#183f36;color:white}</style>
+<header><a href="../index.html">← Muster</a><b>Pixel</b><a href="world/index.html">Civilizations</a><a href="heroes/index.html">Heroes</a><select id=scope><option>Regulars</option><option>Bosses</option><option>Sweeps</option></select><input type=search placeholder="Search"><select id=clip></select><button id=turn>Turn ↻</button><button id=play>Pause</button></header><main></main>
+<dialog><button style="float:right" onclick="this.parentNode.close()">Close</button><h2></h2><i></i><p></p><nav><button id=spin>Turn ↻</button><select id=motion></select><a download id=sheet>PNG</a></nav></dialog>
+<script src=enemies.js></script><script>
+const $=s=>document.querySelector(s),clips={Idle:[0,6,1.6],Move:[6,8,.8],Attack:[14,8,.88],Hit:[22,4,.42],Fall:[26,6,.68]},dlg=$('dialog')
+let dir=0,paused=false,clock=0,active=new Set,observer=new IntersectionObserver(entries=>entries.forEach(e=>e.isIntersecting?active.add(e.target):(active.delete(e.target),e.target.style.backgroundImage='')))
+const url=u=>(u.fx?'effects/':'assets/Pixel/')+u.name,pretty=s=>s.replaceAll('-',' ')
+function inspect(u){
+ dlg.querySelector('h2').textContent=pretty(u.name)
+ dlg.querySelector('p').textContent=u.fx?'64 × 64 · 12 frames':u.type+' · '+u.move+' · '+u.hp+' HP'
+ dlg.querySelector('i').dataset.boss=u.fx?'fx':u.boss?'1':'';dlg.querySelector('i').style.backgroundSize=u.fx?'800% 1200%':u.boss?'800% 5200%':'800% 3200%';dlg.querySelector('i').style.backgroundImage='url('+url(u)+'.png)'
+ $('#motion').hidden=!!u.fx;$('#sheet').href=url(u)+'.png';dlg.showModal()
+}
+const pool=enemies,effects=["Steel", "Ember", "Frost", "Venom", "Void", "Blood", "Solar", "Ghost", "Claw", "Crosscut", "Cyclone", "Crescent"].map(name=>({name,family:'Sweeps',fx:true}))
+function list(){
+ let mode=$('#scope').value
+ $('#clip').hidden=mode=='Sweeps'
+ let enemies=mode=='Sweeps'?effects:pool.filter(u=>!!u.boss==(mode=='Bosses'))
+
+ observer.disconnect();active.clear();let main=$('main');main.replaceChildren()
+ for(const family of new Set(['Abyss','Flensers','Charnels','Bloodwings','Gulletspawn','Penitents','Skitterers','Inferno','Colossi',...enemies.map(e=>e.family)])){
+ let items=enemies.filter(e=>e.family===family&&pretty(Object.values(e).join(' ')).toLowerCase().includes($('input').value.toLowerCase()))
+ if(!items.length)continue
+ let h=document.createElement('h2'),s=document.createElement('section');h.textContent=family;main.append(h,s)
+ for(let u of items){
+ let b=document.createElement('button');b.innerHTML=u.fx?'<i></i>'+u.name:'<i></i>'+pretty(u.name)+'<small>Rank '+u.rank+' · '+u.move+'</small>'
+ let i=b.firstChild;i.dataset.boss=u.fx?'fx':u.boss?'1':'';i.style.backgroundSize=u.fx?'800% 1200%':u.boss?'800% 5200%':'800% 3200%';i.dataset.src=url(u)+'.png';observer.observe(i);b.onclick=()=>inspect(u);s.append(b)
+ }
+ }
+ if(!main.childElementCount)main.textContent='No matching enemies.'
+}
+for(let k of Object.keys(clips))for(let el of [$('#clip'),$('#motion')])el.add(new Option(k,k))
+$('#clip').onchange=()=>$('#motion').value=$('#clip').value
+$('#scope').onchange=()=>{$('input').value='';list()};$('input').oninput=list;$('#spin').onclick=$('#turn').onclick=()=>dir=(dir+1)%8
+$('#play').onclick=()=>{paused=!paused;$('#play').textContent=paused?'Play':'Pause'}
+list()
+setInterval(()=>{if(!paused||dlg.open)clock+=.05
+let big={Idle:[0,8,2],Move:[8,12,1.16],Attack:[20,16,1.58],Hit:[36,6,.62],Fall:[42,10,1.2]}
+for(let el of dlg.open?[dlg.querySelector('i')]:active){
+ if(!el.style.backgroundImage)el.style.backgroundImage='url('+el.dataset.src+')'
+ let [off,n,d]=el.dataset.boss=="fx"?[0,12,.72]:(el.dataset.boss?big:clips)[$(dlg.open?'#motion':'#clip').value],j=off+Math.floor(clock%d/d*n);el.style.backgroundPosition=dir*100/7+'% '+j*100/(el.dataset.boss=="fx"?11:el.dataset.boss?51:31)+'%'
+}},50)
+</script>
