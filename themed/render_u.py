@@ -67,12 +67,12 @@ TIER2 = ['winyourcase', 'simbaos', 'goldengateboard', 'fiscal', 'legaltoolssuite
 FUNCTIONS = [
     ('firm', 'Firm management and infrastructure', ['conflion-rust', 'simbaos', 'firmfacts', 'matterdesk', 'parley']),
     ('ai', 'AI implementation and governance', ['goldengateboard', 'praxis', 'skippy', 'copilotkit', 'provenant']),
-    ('risk', 'Conflicts, risk and compliance', ['conflion-rust', 'conflara-small-firm', 'partyfinder', 'vigilmark', 'seedshield', 'clearform', 'crosswalk']),
+    ('risk', 'Conflicts, risk and compliance', ['conflion-rust', 'conflara-small-firm', 'partyfinder', 'interest-check', 'vigilmark', 'seedshield', 'clearform', 'crosswalk']),
     ('lit', 'Litigation', ['winyourcase', 'citationgate', 'lexatlas', 'motionmapper', 'treatmentcheck', 'witnessbreaker', 'jurylab',
-                           'opposingcounsel', 'cadeadlines', 'legaltoolssuite', 'exposuremodeler']),
+                           'opposingcounsel', 'panel-prep', 'closed-session-watch', 'cadeadlines', 'legaltoolssuite', 'exposuremodeler']),
     ('deals', 'Transactions and deals', ['synthesis', 'snfdealdesk', 'dealdesk', 'closewell', 'stemma', 'contractcheck']),
     ('money', 'Finance and profitability', ['fiscal', 'guidelineguard', 'hourcatch', 'exposuremodeler', 'firmfacts', 'muniproof']),
-    ('know', 'Knowledge and business development', ['marketingstudio', 'casewins', 'closedroom', 'recordroom', 'docket']),
+    ('know', 'Knowledge and business development', ['marketingstudio', 'casewins', 'closedroom', 'recordroom', 'closed-session-watch', 'docket']),
     ('eval', 'Legal research and evaluation', ['bakeoff', 'halflife', 'zombie', 'lawaimemo', 'companionlegal', 'treatmentcheck']),
 ]
 FN_OF = {}
@@ -224,7 +224,7 @@ def home():
     <h2 class="sec" id="h-about">About</h2>
     <div class="about__cols">
       <p>I work in legal administrative and risk work. Each project here starts with what I bring to it: my education, what I learn on the job, how I grew up and what I read and care about. AI helps with the building, but the ideas, the judgment about what to make and how it should work, and the final say on when it is right are mine. I build with Claude, ChatGPT, Codex and models running on my own hardware, and every write-up says which AI did which part.</p>
-      <p>Everything on this site is real, working work. Client names, matters and people in the legal demos are invented. Ask me for a walkthrough of anything here.</p>
+      <p>Everything on this site is real, working work. Legal demos use fictional examples or identified public records. Ask me for a walkthrough of anything here.</p>
     </div>
   </div>
 </section>
