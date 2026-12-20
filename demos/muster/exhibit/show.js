@@ -36,19 +36,25 @@ function selected(buttons,b){
  for(const el of buttons)el.setAttribute('aria-pressed',el===b)
 }
 const valley=sheet('valley.png')
-const march=['Mounted-Knight','Castle-Guard','King','Longbowman','Peasant','Watch-Captain','Man-at-Arms'].map(n=>sheet('../art/world/packs/05-Castle-and-Court/'+n+'.png'))
+const march=['Mounted-Knight','Castle-Guard','King','Longbowman','Peasant','Watch-Captain','Man-at-Arms'].map(n=>sheet('../art/world/faceted/05-Castle-and-Court/'+n+'.webp'))
 const cover=$('.case__pic'),stage=document.createElement('canvas')
 stage.width=355;stage.height=222;stage.setAttribute('aria-label','A procession at sunset outside Westmere')
-const ctx=stage.getContext('2d');ctx.imageSmoothingEnabled=false
+const ctx=stage.getContext('2d');ctx.imageSmoothingEnabled=true
 panels.set(cover,[t=>{
  if(!valley.naturalWidth)return
  if(!stage.isConnected)cover.replaceChildren(stage)
  ctx.drawImage(valley,-303,0)
  march.forEach((im,i)=>{
   const x=(t*28+62*i)%434-39
-  sprite(ctx,im,6,6+Math.floor((t/.8+i*.23)%1*12),48,x-44,129+i%2*5,88)
+  sprite(ctx,im,6,6+Math.floor((t/.8+i*.23)%1*12),80,x-44,129+i%2*5,88)
  })
 }])
+let townPixels=false
+$('#town-style').onclick=e=>{
+ townPixels=!townPixels
+ e.currentTarget.textContent=townPixels?'Use 3D':'Use Pixel'
+ settle(city.selectedIndex)
+}
 const city=$('#city-list')
 places.forEach(([name,id],i)=>city.add(new Option(id.slice(0,2)+' / '+name,i)))
 function settle(i){
@@ -56,12 +62,13 @@ function settle(i){
  const [,group,items]=places[city.selectedIndex],town=$('#town')
  clear(town)
  items.forEach(([name,size,clips],index)=>{
-  const house=index<3,im=sheet('../art/world/packs/'+group+'/'+name+'.png')
+  const house=index<3,im=sheet('../art/world/'+(townPixels?'packs/':'faceted/')+group+'/'+name+(townPixels?'.png':'.webp'))
+  if(!townPixels)size=80
   const [frames,duration]=house?clips.Idle:clips.Move
   tile(town,name,size,(c,t)=>{
    const row=Math.floor((t/duration+index*.13)%1*frames)
    sprite(c,im,index%3===2?1:7,row+(house?0:clips.Idle[0]),size,0,0,size)
-  },true)
+  },townPixels)
  })
 }
 city.onchange=()=>settle(city.selectedIndex)
@@ -78,10 +85,10 @@ function outfit(button){
  clear(target)
  const preset={1:'Dawn-guard',5:'Green-road',13:'Wind-archer',16:'Ash-rifle'}[weapon]
  const duration={1:1.04,5:1.08,13:1.85,16:2.25}[weapon]
- ;['retro','muster','detailed','pixel'].forEach((id,i)=>{
-  const px=i===3,s=[160,128,256,48][i]
+ ;['muster','retro','detailed','pixel'].forEach((id,i)=>{
+  const px=i===3,s=[128,160,256,48][i]
   const img=sheet(px?'../art/heroes/sheets/Pocket/'+preset+'.png':id+'-'+weapon+'.png')
-  tile(target,['Pocket','Muster','Detailed','Pixel'][i],s,(c,t)=>{
+  tile(target,['Muster','Pocket','Detailed','Pixel'][i],s,(c,t)=>{
    const frame=Math.floor(t/duration%1*24)
    sprite(c,img,px?(side?6:7):Number(side),frame+(px?36:0),s,0,0,s)
   },px)
