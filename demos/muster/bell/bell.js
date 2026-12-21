@@ -36,6 +36,7 @@ function act(p){
  advance(performance.now())
 }
 function advance(t){
+ if(beat?.kind==='attack'&&living(view).find(u=>u.id===beat.id)?.range>1)flare={pos:beat.to,start:t}
  beat=queue.shift()
  if(!beat){
   busy=false;view=g
@@ -44,6 +45,7 @@ function advance(t){
  }
  view=beat.state
  beat.start=t
+ if(beat.kind==='blast')scorch(beat.pos,t)
  beat.duration=({foes:380,step:140,attack:560,cast:460,blast:340,rescue:700}[beat.kind]||270)/(fast?4:1)
  tone(({step:130,attack:270,hurt:85,heal:740,cast:580,foes:155,blast:64})[beat.kind])
  ui()
@@ -214,8 +216,11 @@ function block(x,y,w,h,top,left,right){
  poly([[x+w,y],[x,y+d],[x,y+d-h],[x+w,y-h]],right)
  diamond(x,y-h,w,d,top)
 }
+function pillarShadow(x,y,h){
+ const a=x+h*.62,b=y+h*.35
+ poly([[x-38,y],[x,y-21],[a,b-21],[a+38,b],[a,b+21],[x,y+21]],'#050b16a0')
+}
 function pillar(x,y,h,fire){
- oval(x+6,y+5,41,18,'#050e1566')
  block(x,y,38,12,'#475560','#26303c','#141c26')
  block(x,y-12,29,h-18,'#58616a','#334151','#202a37')
  for(let j=26;j<h-5;j+=19)block(x,y-j,30,3,'#455360','#1a2432','#121b22')
@@ -230,6 +235,7 @@ function pillar(x,y,h,fire){
  }
 }
 function build(){
+ burns.clear();flare=null
  staticLayer=document.createElement('canvas');staticLayer.width=960;staticLayer.height=650;pen=staticLayer.getContext('2d')
  lights=[]
  let seed=576+g.floor*321+g.branch
@@ -268,6 +274,7 @@ function build(){
  }
  for(const [p,s] of [[at(0,3),-1],[at(0,6),-1],[at(2,0),1],[at(6,0),1],[at(8,0),1]]) {
   const [x,y]=point(p)
+  pillarShadow(x+s*35,y-19,63)
   pillar(x+s*35,y-19,63,true)
  }
  for(const [p,s] of [[at(0,5),-1],[at(4,0),1]]){
@@ -288,11 +295,71 @@ function build(){
 function label(text,x,y,col,size=15){
  c.font='bold '+size+'px Archivo,sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#0c111b';c.strokeText(text,x,y);c.fillStyle=col;c.fillText(text,x,y)
 }
+// Use the same source rectangle and foot pivot for both passes.
+const mask=document.createElement('canvas').getContext('2d')
+mask.canvas.width=mask.canvas.height=180
+function unitShadow(x,y,img,sx,sy,cell,size,feet){
+ mask.globalCompositeOperation='copy'
+ mask.drawImage(img,sx,sy,cell,cell,0,0,cell,cell)
+ mask.globalCompositeOperation='source-in'
+ mask.fillStyle='#050b16';mask.fillRect(0,0,cell,cell)
+ c.save()
+ c.globalAlpha=.44;c.imageSmoothingEnabled=false
+ c.transform(1,0,-.62,-.35,x,y)
+ c.drawImage(mask.canvas,0,0,cell,cell,-size/2,-feet,size,size)
+ c.restore()
+}
+const burns=new Map()
+let flare
+function scorch(p,now){
+ // Bake the charcoal into this room once. Only the embers need animation.
+ if(!burns.has(p)){
+  const floor=staticLayer.getContext('2d'),[x,y]=point(p)
+  let seed=p+1
+  for(let j=-6;j<=6;j++)for(let i=-11;i<=11;i++){
+   seed=seed*16807%2147483647
+   const r=i*i/100+j*j/30+seed/2147483647*.65
+   if(r>1.35)continue
+   floor.fillStyle=r<.82?'#0e0b12da':r<1.12?'#251719af':'#301c1866'
+   floor.fillRect(x+3*i,y+3*j,3,3)
+  }
+ }
+ burns.set(p,now)
+}
+function shockwave(x,y,k,frost){
+ const radius=20+60*k*(2-k)
+ c.save();c.globalAlpha=1-k*k
+ c.fillStyle=frost?'#b2faff':'#ffe79e'
+ c.beginPath()
+ for(let i=0;i<3;i++)for(let a=i*2.094+.18;a<i*2.094+1.86;a+=.025){
+  c.rect(x+2*Math.round(radius*Math.cos(a)/2),y+2*Math.round(radius*.56*Math.sin(a)/2),3,3)
+ }
+ c.fill();c.restore()
+}
+function impact(x,y,k){
+ c.save();c.translate(x,y-25);c.globalAlpha=1-k
+ c.globalCompositeOperation='lighter'
+ glow(0,0,22,'255,162,56',.65)
+ for(let i=0;i<8;i++){
+  poly([[-2,0],[0,(i%2?10:18)*(1-k)],[2,0]],'#fff6c4')
+  c.rotate(Math.PI/4)
+ }
+ c.restore()
+}
 function render(now){
  const t=now/1000
  if(beat&&now>=beat.start+beat.duration)advance(now)
  const v=view,k=beat?Math.min(1,(now-beat.start)/beat.duration):0
  c.drawImage(staticLayer,0,0)
+ for(const [p,start] of burns){
+  const heat=1-(now-start)/1500
+  if(heat<=0)continue
+  const [x,y]=point(p)
+  c.globalAlpha=heat
+  c.fillStyle=heat>.55?'#ffb335':'#fc521b'
+  for(const [dx,dy] of [[-21,4],[-11,-9],[7,10],[19,-4],[24,6]])c.fillRect(x+dx,y+dy,3,2)
+  c.globalAlpha=1
+ }
  for(const [x,y] of lights){
   glow(x,y,85+5*Math.sin(t*7+x),'255,130,43',.4)
   for(let i=-1;i<=1;i++){
@@ -330,9 +397,10 @@ function render(now){
  const items=v.blocks.map(p=>({p,wall:true}))
  for(const u of living(v))items.push({p:u.pos,u})
  items.sort((a,b)=>point(a.p)[1]-point(b.p)[1])
- for(const {p,u,wall} of items){
+ for(const item of items){
+  const {p,u,wall}=item
   let [x,y]=point(p)
-  if(wall){pillar(x,y,47,false);continue}
+  if(wall){pillarShadow(x,y,47);continue}
   const active=u.id===beat?.id,walking=active&&beat.kind==='step'
   const target=active&&beat.to!==undefined?beat.to:!u.ally&&targets(v,u)[0]?.pos
   const dx=target!=null&&target!==false?point(target)[0]-x:u.ally?55:-55
@@ -346,14 +414,21 @@ function render(now){
   const focused=playing&&h===u,valid=playing&&action(v,p)
   const col=u.ally?'#80efd2':'#fc8269'
   if(focused||valid)diamond(x,y,50,28,focused?'#61ffdb42':'#fa98701a',focused?'#a0ffdf':col,3)
-  oval(x,y,31,13,'#08101b88')
-  if(u.shield)oval(x,y,32,12,'#6eb4fc66')
   const attack=active&&!walking,cast=attack&&beat.kind==='cast'
-  const size=u.boss?166:u.ally?136:111
-  const im=images[u.art],cell=u.ally?112:80
   const row=attack?(u.ally?(cast?72+Math.floor(k*12):36+Math.floor(k*24)):u.boss?20+Math.floor(k*15):14+Math.floor(k*7)):
    walking?(u.ally?12:u.boss?8:6)+Math.floor(k*(u.ally||u.boss?12:8)):
    Math.floor((t*.52+u.id*.19)%1*(u.ally?12:u.boss?8:6))
+  const model=u.ally&&outfitFrame(u,dir,row),img=model||images[u.art]
+  const size=model?180:u.boss?166:u.ally?136:111,feet=model?132:size*(u.ally?.79:.69)
+  const cell=model?180:u.ally?112:80,sx=model?0:dir*cell,sy=model?0:row*cell
+  Object.assign(item,{x,y,dx,dy,dir,attack,cast,col,focused,img,sx,sy,cell,size,feet})
+  unitShadow(x,y,img,sx,sy,cell,size,feet)
+  oval(x,y,u.boss?23:16,u.boss?8:6,'#050b1677')
+  if(u.shield)oval(x,y,32,12,'#6eb4fc66')
+ }
+ if(beat?.kind==='blast')shockwave(...point(beat.pos),k,v.floor===7)
+ for(const {p,u,wall,x,y,dx,dy,dir,attack,cast,col,focused,img,sx,sy,cell,size,feet} of items){
+  if(wall){pillar(...point(p),47,false);continue}
   const harpoon=u.id===1&&u.worn[0]?.id===65
   if(attack&&k>(u.id===1?.56:.44)&&beat.to!==p&&u.range>1){
    const f=u.id===1?Math.max(0,(k-.56)/.44):(k-.44)/.56,tx=x+dx*f,ty=y-25+dy*f
@@ -373,9 +448,7 @@ function render(now){
     oval(tx,ty,5,5,cast?'#8fffd9':'#ffde8c')
    }
   }
-  const model=u.ally&&outfitFrame(u,dir,row)
-  if(model)c.drawImage(model,x-90,y-132,180,180)
-  else if(im.naturalWidth)c.drawImage(im,dir*cell,row*cell,cell,cell,x-size*.5,y-size*(u.ally?.79:.69),size,size)
+  c.drawImage(img,sx,sy,cell,cell,x-size*.5,y-feet,size,size)
   if(attack&&!cast&&(u.range===1||u.id===0)&&k>.28&&k<.94){
    const frame=Math.floor(12*(k-.28)/.66)
    c.drawImage(images[u.ally?'Steel':'Claw'],dir*64,frame*64,64,64,x+dx*.5-57,y+dy*.5-86,114,114)
@@ -386,6 +459,7 @@ function render(now){
   label((u.mark?'✦ ':'')+u.hp+(u.shield?' +'+u.shield:''),x,top-4,u.mark?'#ffe486':col,15)
   if(focused)diamond(x,top-29+Math.sin(t*4)*3,6,7,'#fff3b4')
  }
+ if(flare&&now-flare.start<160)impact(...point(flare.pos),(now-flare.start)/160)
  if(beat&&['hurt','heal','blast','cast','rescue'].includes(beat.kind)){
   const [x,y]=point(beat.to??beat.pos)
   glow(x,y-20,50,beat.kind==='heal'?'71,255,160':'255,120,52',.75*(1-k))
