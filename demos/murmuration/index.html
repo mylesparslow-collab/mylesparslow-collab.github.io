@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murmuration: fly a flock of starlings home</title>
+<meta name="description" content="Lead a flock of starlings across the marsh at dusk. Gather strays, pack tight when the peregrine stoops, and reach the reeds before dark.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:NP;src:url(fonts/NationalPark.woff2) format("woff2");font-weight:200 800;font-display:swap}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#27455a;color:#fff;font:500 18px/1.4 NP,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hud{position:fixed;left:0;right:0;top:0;padding:16px 20px;display:flex;gap:10px 26px;align-items:flex-start;pointer-events:none;text-shadow:0 1px 6px #14283a}
+.hud b{display:block;font-size:34px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.hud .r{margin-left:auto;pointer-events:auto;display:flex;gap:8px}
+.hud div{white-space:nowrap}.meter{width:120px;height:10px;border-radius:5px;background:#14283a90;margin-top:10px;overflow:hidden}.meter i{display:block;height:100%;background:#fff;transform-origin:left}
+button{font:600 17px/1 NP,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid #fff;color:#fff;background:#14283a99;cursor:pointer}
+button:hover{background:#14283a}button.main{background:#fff;color:#14283a}button.main:hover{background:#ffe3c2}
+:focus-visible{outline:3px solid #ffb35c;outline-offset:3px}
+#msg{position:fixed;left:50%;top:24%;transform:translateX(-50%);width:min(90vw,560px);text-align:center;font-size:24px;font-weight:600;pointer-events:none;transition:opacity .4s;opacity:0;text-shadow:0 2px 12px #14283a}
+.card{position:fixed;left:max(20px,7vw);bottom:max(24px,12vh);max-width:min(500px,calc(100vw - 40px));max-height:calc(100vh - 48px);overflow:auto;padding:4px}
+.card h1,.card h2{font-size:clamp(40px,7vw,68px);line-height:1;margin:0 0 14px;font-weight:700;letter-spacing:0}.card h2{font-size:42px}
+.card p{margin:0 0 12px;max-width:46ch;text-shadow:0 1px 8px #14283a}.card .row{display:flex;gap:10px;margin-top:18px}
+#ball{position:fixed;right:22px;bottom:26px;width:104px;height:104px;border-radius:50%;padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
+@media(hover:hover) and (pointer:fine){#ball{display:none}}
+@media(max-width:600px){.hud{padding:12px;gap:8px 16px}.hud b{font-size:26px}.hud .r button{padding:0 13px}.meter{width:74px}#msg{font-size:20px}}
+</style>
+</head>
+<body>
+<canvas id="cv" role="img" aria-label="A flock of starlings over a marsh at dusk"></canvas>
+<div class="hud" id="hud" hidden><div><b id="n">0</b>birds</div><div><b id="t">0</b>to dark</div><div>Breath<div class="meter"><i id="br"></i></div></div><div class="r"><button id="mute" aria-pressed="false">Mute</button><button id="pause">Pause</button></div></div>
+<div id="msg" role="status" aria-live="polite"></div>
+<button id="ball" hidden>Pack in</button>
+<div class="card" id="card"></div>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),cv=$('cv'),x=cv.getContext('2d'),cl=(v,a,b)=>v<a?a:v>b?b:v,R=Math.random,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const MAX=1400,WW=5200,WH=1300,GROUND=1130;
+const px=new Float32Array(MAX),py=new Float32Array(MAX),vx=new Float32Array(MAX),vy=new Float32Array(MAX),ph=new Float32Array(MAX),st=new Uint8Array(MAX),gid=new Int16Array(MAX);// 0 none 1 flock 2 stray 3 roosted
+const EVE=[
+{n:'First of November',time:58,strays:6,fal:1,wind:0,fog:0,home:4500,need:200,p:'The north wind has brought starlings in from the coast. Collect the small groups on your way to the reeds.'},
+{n:'Late November',time:62,strays:6,fal:1,wind:.5,fog:0,home:700,need:260,p:'There’s a wind along the shore tonight. It pushes hardest high up.'},
+{n:'Midwinter',time:62,strays:6,fal:2,wind:-.6,fog:0,home:4600,need:320,p:'The shortest day of the year, and a second falcon on the church tower.'},
+{n:'January fog',time:66,strays:7,fal:2,wind:.25,fog:1,home:600,need:380,p:'Fog on the marsh. You’ll hear the falcon before you see it.'},
+{n:'The last roost',time:70,strays:7,fal:3,wind:-.75,fog:.35,home:4600,need:450,p:'Tomorrow they start north. Three falcons know it too.'}];
+let W=0,H=0,D=1,Z=1,cam={x:0,y:0},ptr={x:600,y:500,on:false},keys={},tight=false,breath=1,lead={x:600,y:500},eve=0,time=0,settle=20,more=0,state='title',mode='title',strays=[],fal=[],feathers=[],tot=0,kills=0,roosted=0,C={x:600,y:500},spread=0,tm=0,last=0,start=180,msgT=0,paused=false,avgv=0,resist=0,startN=180,stats=[],spare=false;
+function size(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;Z=cl(H/900,.5,1.5);if(W<600)Z=Math.max(.52,Z*.72)}addEventListener('resize',()=>{size();if(paused||state!=='play')draw()});size();
+function bird(X,Y,s){for(let i=0;i<MAX;i++)if(!st[i]){st[i]=s;px[i]=X;py[i]=Y;const a=R()*6.3;vx[i]=Math.cos(a)*3;vy[i]=Math.sin(a)*3;ph[i]=R()*6.3;tot=Math.max(tot,i+1);return i}return-1}
+function setup(k,n){st.fill(0);tot=0;const e=EVE[k];eve=k;const left=e.home>WW/2,sx=left?500:WW-500;lead.x=C.x=sx;lead.y=C.y=560;for(let i=0;i<n;i++)bird(sx+(R()-.5)*300,560+(R()-.5)*180,1);
+ strays=[];more=6;for(let i=0;i<e.strays;i++){const f=(i+.7)/(e.strays+.6);group(left?700+f*(WW-1500):WW-700-f*(WW-1500),230+R()*690)}
+ fal=[];for(let i=0;i<e.fal;i++)fal.push({x:left?WW*.6+i*300:WW*.4-i*300,y:120,vx:0,vy:0,s:'cruise',t:5+i*5+R()*3,took:0});feathers=[];time=e.time;breath=1;kills=0;roosted=0;tight=false;startN=n;ptr.on=false;cam.x=cl(sx,W/2/Z,WW-W/2/Z);cam.y=560}
+function group(X,Y){const g={x:X,y:Y,a:R()*6.3,ids:[],got:false},m=9+Math.floor(R()*15);for(let j=0;j<m;j++){const b=bird(X+R()*60,Y+R()*60,2);if(b>=0){g.ids.push(b);gid[b]=strays.length}}if(g.ids.length)strays.push(g)}
+function count(){let n=0;for(let i=0;i<tot;i++)if(st[i]===1)n++;return n}
+// spatial hash
+const CS=34,GW=Math.ceil(WW/CS)+2,GH=Math.ceil(WH/CS)+2,head=new Int32Array(GW*GH),nxt=new Int32Array(MAX),touched=[];head.fill(-1);
+function step(dt){const e=EVE[eve];tm+=dt;const f=dt*60;
+ // lead point follows pointer or keys
+ let kx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),ky=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
+ if(state==='play'){if(kx||ky){const l=Math.hypot(kx,ky);lead.x=C.x+kx/l*330;lead.y=C.y+ky/l*260;ptr.on=false}else if(ptr.on){lead.x=(ptr.x-W/2)/Z+cam.x;lead.y=(ptr.y-H/2)/Z+cam.y}else{lead.x+=(C.x+Math.cos(tm*.6)*130-lead.x)*.03;lead.y+=(C.y+Math.sin(tm*.9)*80-lead.y)*.03}}else{const h=title();lead.x=h[0];lead.y=h[1]}
+ lead.x=cl(lead.x,80,WW-80);lead.y=cl(lead.y,90,GROUND-60);
+ const want=(keys[' ']||keys.ball||keys.mouse)&&state==='play';tight=want&&breath>0&&!spare;if(want&&breath<=0)spare=true;if(!want)spare=false;breath=cl(breath+(tight?-dt/2.6:dt/6),0,1);
+ for(const c of touched)head[c]=-1;touched.length=0;for(let i=0;i<tot;i++){if(!st[i]||st[i]===3)continue;const c=(cl(px[i]/CS|0,0,GW-1))+(cl(py[i]/CS|0,0,GH-1))*GW;if(head[c]<0)touched.push(c);nxt[i]=head[c];head[c]=i}
+ let sx=0,sy=0,n=0,sv=0;const sep=tight?9:17,coh=tight?.0042:.0013,max=tight?4.7:6.1;const dusk=state==='play'&&time<settle&&atHome();
+ for(let i=0;i<tot;i++){const s=st[i];if(!s||s===3)continue;let ax=0,ay=0,tx,ty,g;if(s===1){tx=lead.x;ty=lead.y}else{g=grp(i);tx=g?g.x:px[i];ty=g?g.y:py[i]}
+  const cx0=px[i]/CS|0,cy0=py[i]/CS|0;let cn=0,mx=0,my=0,avx=0,avy=0;
+  for(let gy=cy0-1;gy<=cy0+1;gy++)for(let gx=cx0-1;gx<=cx0+1;gx++){if(gx<0||gy<0||gx>=GW||gy>=GH)continue;let j=head[gx+gy*GW],lim=0;while(j>=0&&lim++<9&&cn<18){if(j!==i){const dx=px[i]-px[j],dy=py[i]-py[j],d2=dx*dx+dy*dy;if(d2<1156){cn++;avx+=vx[j];avy+=vy[j];mx+=dx;my+=dy;if(d2<sep*sep){const d=Math.sqrt(d2)+.1,k=(sep-d)/sep*.55/d;ax+=dx*k;ay+=dy*k}}}j=nxt[j]}}
+  if(cn){ax+=(avx/cn-vx[i])*.055-(mx/cn)*.0022;ay+=(avy/cn-vy[i])*.055-(my/cn)*.0022}
+  const dx=tx-px[i],dy=ty-py[i],d=Math.hypot(dx,dy)+1,pull=s===1?Math.min(d,420)*(tight?.0011:.00078):Math.min(d,150)*.0022;ax+=dx/d*pull;ay+=dy/d*pull;
+  if(s===1){ax+=(C.x-px[i])*coh*.12;ay+=(C.y-py[i])*coh*.12;const w=Math.sin(ph[i]*.35+tm*1.7+px[i]*.006)*.06;ay+=w;ax+=Math.cos(tm*1.1+py[i]*.008)*.035;ax+=e.wind*.05*cl((GROUND-py[i])/800,0,1.2)}
+  for(const F of fal){if(F.s==='cruise'||F.s==='rest')continue;const fx=px[i]-F.x,fy=py[i]-F.y,q=fx*fx+fy*fy,rad=tight?70:150;if(q<rad*rad){const m=Math.sqrt(q)+1,k=(1-m/rad)*(tight?.35:1.15);ax+=fx/m*k;ay+=fy/m*k}}
+  if(py[i]>GROUND-40)ay-=(py[i]-GROUND+40)*.03;if(py[i]<40)ay+=.3;
+  vx[i]+=ax*f;vy[i]+=ay*f;const v=Math.hypot(vx[i],vy[i])+.001,m=s===1?max:3.6,mn=2.1,k=v>m?m/v:v<mn?mn/v:1;vx[i]*=k;vy[i]*=k;px[i]=cl(px[i]+vx[i]*f,5,WW-5);py[i]=cl(py[i]+vy[i]*f,5,GROUND);ph[i]+=dt*(16+v);if(s===1){sx+=px[i];sy+=py[i];n++;sv+=v}
+  if(dusk&&s===1){const hx=px[i]-e.home;if(Math.abs(hx)<260&&py[i]>GROUND-190&&R()<dt*2.4){st[i]=3;px[i]=e.home+cl(hx,-240,240);py[i]=GROUND-20-R()*75;roosted++}}}
+ if(n){C.x+=(sx/n-C.x)*.25;C.y+=(sy/n-C.y)*.25;avgv=sv/n;let q=0;for(let i=0;i<tot;i++)if(st[i]===1)q+=Math.hypot(px[i]-C.x,py[i]-C.y);spread=q/n}
+ for(const g of strays){if(g.got)continue;g.a+=dt*.7;g.x=cl(g.x+Math.cos(g.a)*1.2*f,100,WW-100);g.y=cl(g.y+Math.sin(g.a*1.3)*.9*f,120,GROUND-150);let gx=0,gy=0;for(const i of g.ids){gx+=px[i];gy+=py[i]}gx/=g.ids.length;gy/=g.ids.length;const reach=130+spread*.75;if(Math.hypot(gx-C.x,gy-C.y)<reach&&state==='play'){g.got=true;for(const i of g.ids)if(st[i]===2)st[i]=1;chirp(g.ids.length);say('+'+g.ids.length)}}
+ if(state==='play'){fal.forEach(F=>falcon(F,dt,n));const was=time;time-=dt;if(was>settle&&time<=settle){say('The light is going. Get to the reeds.',3);bell()}if(time>settle&&(more-=dt)<=0){more=5.5;const L=R()<.5?-1:1;group(cl(C.x+L*(900+R()*500),200,WW-200),200+R()*650)}const left=n+roosted;if(left<12)return over('gone');if(roosted&&!n)return over('home');if(time<=0)return over('dark')}
+ for(const q of feathers){q.x+=q.vx*f;q.y+=q.vy*f;q.vy+=.02*f;q.vx*=.97;q.l-=dt}feathers=feathers.filter(q=>q.l>0);
+ const vh=H/2/Z,vw=W/2/Z;cam.x+=(cl(C.x+(lead.x-C.x)*.18,vw,Math.max(vw,WW-vw))-cam.x)*Math.min(1,dt*2.6);cam.y+=(cl(C.y-30,Math.min(vh,WH/2),Math.max(WH-vh,WH/2))-cam.y)*Math.min(1,dt*2.2)}
+function grp(i){return strays[gid[i]]}
+function atHome(){return Math.abs(C.x-EVE[eve].home)<520}
+function title(){return[WW*.42+Math.cos(tm*.5)*330,430+Math.sin(tm*.83)*170]}
+function falcon(F,dt,n){const f=dt*60;F.t-=dt;const go=(X,Y,a,m)=>{const dx=X-F.x,dy=Y-F.y,d=Math.hypot(dx,dy)+1;F.vx+=dx/d*a*f;F.vy+=dy/d*a*f;const v=Math.hypot(F.vx,F.vy);if(v>m){F.vx*=m/v;F.vy*=m/v}F.x+=F.vx*f;F.y+=F.vy*f};
+ if(F.s==='cruise'){go(C.x+Math.cos(tm*.5+F.t)*380,130,.12,6.4);if(F.t<=0&&n>0&&!fal.some(o=>o!==F&&(o.s==='climb'||o.s==='stoop'))&&Math.abs(F.x-C.x)<900){F.s='climb';F.t=1.7;F.side=R()<.5?-1:1;call();if(eve===0&&!F.told){F.told=1;say(matchMedia('(pointer:coarse)').matches?'Falcon! Hold Pack in.':'Falcon! Hold the mouse button or Space.',2.6)}}}
+ else if(F.s==='climb'){const X=C.x+F.side*330,Y=Math.max(-40,C.y-470);F.x+=(X-F.x)*Math.min(1,dt*3);F.y+=(Y-F.y)*Math.min(1,dt*3);F.vx=-F.side;F.vy=.1;if(F.t<=0){F.s='stoop';F.t=1.6;F.took=0;F.hit=false;const T=.55;F.tx=C.x+avx()*T*30;F.ty=C.y+avy()*T*30;const d=Math.hypot(F.tx-F.x,F.ty-F.y);F.vx=(F.tx-F.x)/d*15;F.vy=(F.ty-F.y)/d*15;whoosh()}}
+ else if(F.s==='stoop'){F.x+=F.vx*f;F.y+=F.vy*f;let near=0,id=[];for(let i=0;i<tot;i++)if(st[i]===1){const q=Math.hypot(px[i]-F.x,py[i]-F.y);if(q<80)near++;if(q<46)id.push(i)}
+  if(near&&!F.hit){F.hit=true;F.safe=tight||spread<48;if(F.safe){say(['Too many wings. It missed.','It couldn’t pick one out.','Missed.'][R()*3|0]);resist=1}}
+  if(F.hit&&!F.safe&&id.length&&F.took<16+eve*7)for(const i of id){if(F.took>=16+eve*7)break;st[i]=0;F.took++;kills++;for(let k=0;k<5;k++)feathers.push({x:px[i],y:py[i],vx:F.vx*.15+(R()-.5)*3,vy:(R()-.5)*3,l:1+R()})}
+  if(F.y>GROUND-70||F.t<=0||F.y>F.ty+260){F.s='rest';F.t=2;if(F.took){thud();say('Lost '+F.took)}else if(!F.hit)say('You turned out of its way.')}}
+ else{F.vy-=.35*f;const v=Math.hypot(F.vx,F.vy);if(v>7){F.vx*=.96;F.vy*=.96}F.x+=F.vx*f;F.y=Math.min(F.y+F.vy*f,GROUND-40);if(F.t<=0){F.s='cruise';F.t=Math.max(2.5,4.5-eve*.4)+R()*2.5}}}
+function avx(){let s=0,n=0;for(let i=0;i<tot;i+=5)if(st[i]===1){s+=vx[i];n++}return n?s/n:0}function avy(){let s=0,n=0;for(let i=0;i<tot;i+=5)if(st[i]===1){s+=vy[i];n++}return n?s/n:0}
+// drawing
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),css=(a,o=1)=>'rgba('+a.map(v=>v|0).join()+','+o+')';
+const SK=[[[92,158,184],[238,196,150],[248,160,98]],[[52,92,134],[196,122,128],[242,112,72]],[[14,26,48],[44,48,84],[98,62,86]]];
+function sky(){const p=state==='play'||state==='end'?cl(1-time/EVE[eve].time,0,1):.42,a=p<.6?p/.6:(p-.6)/.4,A=p<.6?SK[0]:SK[1],B=p<.6?SK[1]:SK[2];return{p,c:[0,1,2].map(i=>mix(A[i],B[i],a))}}
+function hash(n){n=Math.sin(n*127.1)*43758.5453;return n-Math.floor(n)}
+function draw(){x.setTransform(D,0,0,D,0,0);const s=sky(),e=EVE[eve],hz=(GROUND-60-cam.y)*Z+H/2;const g=x.createLinearGradient(0,0,0,Math.max(60,hz));g.addColorStop(0,css(s.c[0]));g.addColorStop(.62,css(s.c[1]));g.addColorStop(1,css(s.c[2]));x.fillStyle=g;x.fillRect(0,0,W,H);
+ // stars
+ if(s.p>.6){x.fillStyle='#fff';for(let i=0;i<70;i++){x.globalAlpha=(s.p-.6)*1.8*hash(i+9);x.fillRect(hash(i)*W,hash(i+77)*H*.55,1.5,1.5)}x.globalAlpha=1}
+ // sun and bars of cloud
+ const sunx=W*.68-(cam.x-WW/2)*.03,suny=hz-120*Z+s.p*230*Z;x.save();x.beginPath();x.rect(0,0,W,hz);x.clip();const sg=x.createRadialGradient(sunx,suny,0,sunx,suny,330*Z);sg.addColorStop(0,'rgba(255,226,170,.75)');sg.addColorStop(.12,'rgba(255,205,140,.35)');sg.addColorStop(1,'rgba(255,170,110,0)');x.fillStyle=sg;x.fillRect(0,0,W,hz);x.fillStyle='#ffe9c4';x.beginPath();x.arc(sunx,suny,40*Z,0,7);x.fill();
+ for(let i=0;i<11;i++){const w=(260+hash(i)*520)*Z,X=((hash(i+30)*2600-cam.x*.09+tm*3)%2600+2600)%2600*Z-500*Z,Y=hz-(70+i*46+hash(i+4)*20)*Z;x.fillStyle=css(mix(s.c[0],s.c[2],.35+.5*hash(i+2)),.42);x.beginPath();x.ellipse(X,Y,w,(5+hash(i+8)*9)*Z,0,0,7);x.fill()}x.restore();
+ const ink=mix([30,52,64],[8,14,26],s.p),far=mix(ink,s.c[2],.62),mid=mix(ink,s.c[2],.36);
+ // far shore, church, mid trees
+ x.fillStyle=css(far);x.beginPath();x.moveTo(0,H);for(let X=0;X<=W+12;X+=12){const w=X/Z+cam.x*.25;x.lineTo(X,hz+(8-22*Math.sin(w*.0021)-9*Math.sin(w*.011)-4*hash(Math.floor(w/12)))*Z)}x.lineTo(W,H);x.fill();const ch=(1500-cam.x*.25)*Z;x.fillRect(ch,hz-92*Z,22*Z,110*Z);x.beginPath();x.moveTo(ch-2*Z,hz-90*Z);x.lineTo(ch+11*Z,hz-168*Z);x.lineTo(ch+24*Z,hz-90*Z);x.fill();x.fillRect(ch+20*Z,hz-46*Z,66*Z,60*Z);
+ // water
+ const wy=hz+22*Z,wg=x.createLinearGradient(0,wy,0,H);wg.addColorStop(0,css(mix(s.c[2],s.c[1],.3)));wg.addColorStop(1,css(mix(s.c[0],ink,.45)));x.fillStyle=wg;x.fillRect(0,wy,W,H);for(let i=0;i<60;i++){const Y=wy+Math.pow(hash(i),1.6)*(H-wy+80),w=(20+hash(i+5)*90)*Z;x.globalAlpha=.3;x.fillStyle=css(i%3?s.c[2]:[255,236,206]);const X=i%3?((hash(i+11)*2000-cam.x*(.4+hash(i)*.5)*1)%2000+2000)%2000*Z-60:sunx-60*Z+(hash(i+3)-.5)*150*Z+Math.sin(tm+i)*8;x.fillRect(X,Y,w,1.6*Z)}x.globalAlpha=1;
+ x.save();x.translate(W/2,H/2);x.scale(Z,Z);x.translate(-cam.x,-cam.y);const L=cam.x-W/2/Z-40,Rr=cam.x+W/2/Z+40;
+ // roost glow
+ if(state!=='title'){const pulse=calm?.5:.5+.5*Math.sin(tm*2.4),hg=x.createRadialGradient(e.home,GROUND-60,20,e.home,GROUND-60,380);hg.addColorStop(0,'rgba(255,238,190,'+(.34+.12*pulse)+')');hg.addColorStop(1,'rgba(255,238,190,0)');x.fillStyle=hg;x.fillRect(e.home-380,GROUND-440,760,560)}
+ // jetty posts
+ x.fillStyle=css(mid);for(let X=2300;X<3000;X+=70){if(X>L&&X<Rr){x.fillRect(X,GROUND-70,8,110)}}if(3000>L&&2300<Rr)x.fillRect(2290,GROUND-74,700,8);
+ // birds
+ const dark=css(mix([24,30,40],[4,7,14],s.p));for(const pass of[2,1,3]){x.beginPath();for(let i=0;i<tot;i++){if(st[i]!==pass||px[i]<L||px[i]>Rr)continue;const X=px[i],Y=py[i];if(pass===3){x.moveTo(X+2.6,Y);x.arc(X,Y,2.6,0,6.3);continue}const v=Math.hypot(vx[i],vy[i])+.01,ux=vx[i]/v,uy=vy[i]/v,k=Math.sin(ph[i])*5.4,z=pass===2?1.15:1;x.moveTo(X+ux*5*z,Y+uy*5*z);x.lineTo(X-uy*k*z-ux*1.5,Y+ux*k*z-uy*1.5);x.lineTo(X-ux*4.5*z,Y-uy*4.5*z);x.lineTo(X+uy*k*z*.8-ux*1.5,Y-ux*k*z*.8-uy*1.5);x.closePath()}x.fillStyle=pass===2?'#fff4dc':dark;x.fill()}
+ // falcons
+ for(const F of fal){if(state==='title')break;const a=Math.atan2(F.vy,F.vx),st1=F.s==='stoop',c=F.s==='climb';if(c){const k=1-F.t/1.7;x.strokeStyle='rgba(196,40,36,'+(.35+.6*k)+')';x.lineWidth=3;x.setLineDash([14,12]);x.lineDashOffset=-tm*90;x.beginPath();x.moveTo(F.x,F.y);x.lineTo(C.x+avx()*16,C.y+avy()*16);x.stroke();x.setLineDash([])}x.save();x.translate(F.x,F.y);x.rotate(a);x.scale(1.5,1.5);x.fillStyle=st1||c?'#a81d22':dark;x.beginPath();const fl=st1?.25:.75+.35*Math.sin(tm*13);x.moveTo(17,0);x.quadraticCurveTo(9,-5,3,-4);x.lineTo(-6,-26*fl);x.lineTo(-7,-4);x.lineTo(-19,-4);x.lineTo(-19,4);x.lineTo(-7,4);x.lineTo(-6,26*fl);x.lineTo(3,4);x.quadraticCurveTo(9,5,17,0);x.fill();x.restore()}
+ x.fillStyle='#fff';for(const q of feathers){x.globalAlpha=cl(q.l,0,1);x.fillRect(q.x,q.y,4,1.6)}x.globalAlpha=1;
+ if(resist>0){resist-=.03;x.strokeStyle='rgba(255,255,255,'+Math.max(0,resist)*.8+')';x.lineWidth=3;x.beginPath();x.arc(C.x,C.y,70+(1-resist)*160,0,7);x.stroke()}
+ // reeds in front
+ const reed=(X,h)=>{const sw=Math.sin(tm*1.3+X*.02)*(5+Math.abs(e.wind)*9)+e.wind*8;x.moveTo(X-2,WH+80);x.quadraticCurveTo(X,GROUND-h*.4,X+sw,GROUND-h);x.quadraticCurveTo(X+2,GROUND-h*.4,X+3,WH+80)};x.fillStyle=css(ink);x.beginPath();for(let k=Math.floor(L/13);k<Rr/13;k++){const X=k*13+hash(k)*9,hm=Math.abs(X-e.home)<290&&state!=='title'?1:0;reed(X,(hm?74:4)+hash(k+3)*(hm?70:52)*(0.5+.5*Math.sin(X*.003)**2))}x.fill();x.fillRect(L,GROUND+26,Rr-L,400);
+ x.beginPath();for(let k=Math.floor(L/39);k<Rr/39;k++){const X=k*39+hash(k*3)*9;if(Math.abs(X-e.home)<290&&state!=='title'){x.moveTo(X,0);x.ellipse(X+Math.sin(tm*1.3+X*.02)*5,GROUND-96-hash(k)*30,4,14,0,0,7)}}x.fill();
+ x.restore();
+ // fog banks
+ if(e.fog&&state!=='title')for(let i=0;i<9;i++){const X=((hash(i)*W*1.6-cam.x*.6*Z+tm*14)%(W*1.6)+W*1.6)%(W*1.6)-W*.3,Y=H*(.12+hash(i+3)*.75),r=H*.42,fg=x.createRadialGradient(X,Y,0,X,Y,r);fg.addColorStop(0,css(mix(s.c[1],[225,228,226],.35),.42*e.fog));fg.addColorStop(1,css(mix(s.c[1],[225,228,226],.35),0));x.fillStyle=fg;x.fillRect(X-r,Y-r,r*2,r*2)}
+ if(state==='play'){edge(e.home,GROUND-90,'#ffeebe',true);for(const g of strays)if(!g.got&&Math.abs(g.x-C.x)<1500)edge(g.x,g.y,'#ffffff',false);for(const F of fal)if(F.s==='climb'||F.s==='cruise'&&F.t<1)edge(F.x,F.y,'#ff5a4d',false)}}
+function edge(X,Y,col,home){const sx=(X-cam.x)*Z+W/2,sy=(Y-cam.y)*Z+H/2,top=84;if(sx>10&&sx<W-10&&sy>top-30&&sy<H-10)return;const a=Math.atan2(sy-H/2,sx-W/2),ex=cl(sx,26,W-26),ey=cl(sy,top+10,H-26);x.save();x.translate(ex,ey);x.rotate(a);x.fillStyle=col;x.beginPath();x.moveTo(12,0);x.lineTo(-7,-8);x.lineTo(-7,8);x.fill();x.restore();if(home){x.fillStyle=col;x.font='600 15px NP,sans-serif';x.textAlign=ex>W/2?'right':'left';x.fillText('Reeds',ex+(ex>W/2?-20:20),ey+5)}}
+// sound
+let ac,master,wing,wind,muted=false;function snd(){if(ac)return ac.resume();try{ac=new AudioContext();master=ac.createGain();master.gain.value=muted?0:.8;master.connect(ac.destination);const b=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=b.getChannelData(0);let z=0;for(let i=0;i<d.length;i++){z=z*.6+(R()*2-1)*.4;d[i]=z}const mk=(f,q)=>{const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;s.loop=true;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=q;g.gain.value=0;s.connect(fl).connect(g).connect(master);s.start();return{g:g.gain,f:fl.frequency}};wind=mk(320,.6);wing=mk(1500,.8)}catch(e){ac=null}}
+function hum(n){if(!ac)return;const t=ac.currentTime,on=state==='play'&&!paused;wind.g.setTargetAtTime(on?.05+Math.abs(EVE[eve].wind)*.12:.03,t,.4);wing.g.setTargetAtTime(on?Math.min(.3,n/1500)*(tight?1.7:1):0,t,.15);wing.f.setTargetAtTime(tight?2300:1300+avgv*60,t,.15)}
+function note(f,f2,len,vol,ty='sine',w=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0004,t+len);o.connect(g).connect(master);o.start(t);o.stop(t+len+.02)}
+function chirp(n){for(let i=0;i<6;i++)note(2300+R()*1800,1800+R()*2800,.09,.045,'sine',i*.05)}function call(){for(let i=0;i<5;i++)note(1500,980,.13,.08,'sawtooth',i*.16)}function bell(){note(392,390,3,.12);note(784,780,2,.05);note(1083,1080,1.4,.03)}function whoosh(){note(900,160,.6,.07,'triangle')}function thud(){note(150,50,.3,.3)}
+function say(t,l=1.4){$('msg').textContent=t;$('msg').style.opacity=1;msgT=l}
+// flow
+function card(h,bs){$('card').innerHTML=h;const r=document.createElement('div');r.className='row';bs.forEach(([t,f],i)=>{const b=document.createElement('button');b.textContent=t;if(!i)b.className='main';b.onclick=f;r.append(b)});$('card').append(r);$('card').hidden=false;r.firstChild.focus({preventScroll:true})}
+function home(){state='title';fal=[];strays=[];st.fill(0);tot=0;for(let i=0;i<900;i++)bird(WW*.42+(R()-.5)*600,430+(R()-.5)*300,1);C.x=lead.x=WW*.42;C.y=430;cam.x=W<700?C.x:C.x-W*.24/Z;cam.y=500;$('hud').hidden=true;$('ball').hidden=true;let best=0;try{best=+localStorage.getItem('murmuration-best')||0}catch(e){}
+ const touch=matchMedia('(pointer:coarse)').matches;card('<h1>Murmuration</h1><p>Lead the starlings home to the reeds before dark, five evenings in a row. The flock follows your '+(touch?'finger':'pointer or the arrow keys')+' and grows as you pass the pale birds.</p><p>When a falcon climbs, '+(touch?'hold <b>Pack in</b>':'hold the mouse button or Space')+' to pack the flock tight. It can’t choose a bird from a crowd. Packing costs breath, so wait for the dive.</p>'+(best?'<p>Most birds brought through winter: '+best+'.</p>':''),[['Take off',()=>{stats=[];start=180;brief(0)}]])}
+function brief(k){snd();setup(k,start);state='brief';$('hud').hidden=true;$('ball').hidden=true;$('msg').style.opacity=0;const e=EVE[k];card('<h2>'+e.n+'</h2><p>'+e.p+'</p><p>You set out with '+start+' birds. The birds won’t settle until the light goes, so gather all you can first. Bring at least <b>'+e.need+'</b> home to the reeds in the '+(e.home>WW/2?'east':'west')+'.</p>',[['Fly',()=>{snd();$('card').hidden=true;$('hud').hidden=false;$('ball').hidden=false;keys={};state='play';paused=false;document.activeElement&&document.activeElement.blur()}]])}
+function over(why){if(state!=='play')return;state='end';keys={};const e=EVE[eve];$('hud').hidden=true;$('ball').hidden=true;$('msg').style.opacity=0;let near=0;for(let i=0;i<tot;i++)if(st[i]===1&&Math.abs(px[i]-e.home)<420)near++;const total=roosted+near,ok=total>=e.need&&why!=='gone';stats.push(total);
+ if(!ok)return card('<h2>'+(why==='gone'?'The flock is scattered':why==='dark'&&!total?'Dark came first':'Too few came home')+'</h2><p>'+total+' birds reached the reeds, and it takes '+e.need+' to keep each other warm. The falcons took '+kills+'.</p>',[['Try this evening again',()=>brief(eve)],['Start over',home]]);
+ if(eve===EVE.length-1){let best=0;try{best=+localStorage.getItem('murmuration-best')||0;localStorage.setItem('murmuration-best',Math.max(best,total))}catch(x){}return card('<h2>Winter is over</h2><p><b>'+total+'</b> starlings settle in the reeds, from the 180 that arrived in November.'+(total>best&&best?' That is your best winter.':best?' Your best is '+Math.max(best,total)+'.':'')+' In the morning they go north.</p>',[['Fly another winter',home]])}
+ start=Math.min(620,total);card('<h2>Home</h2><p><b>'+total+'</b> birds drop into the reeds, all talking at once. The falcons took '+kills+'.</p>',[['Next evening',()=>brief(eve+1)]])}
+function pause(v){if(state!=='play')return;paused=v;if(v)card('<h2>Paused</h2><p>The birds will wait.</p>',[['Carry on',()=>pause(false)],['Give up',home]]);else{$('card').hidden=true;keys={}}}
+$('pause').onclick=()=>pause(!paused);$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Unmute':'Mute';$('mute').setAttribute('aria-pressed',muted);if(master)master.gain.value=muted?0:.8};
+cv.addEventListener('pointermove',e=>{ptr.x=e.clientX;ptr.y=e.clientY;ptr.on=true});cv.addEventListener('pointerdown',e=>{ptr.x=e.clientX;ptr.y=e.clientY;ptr.on=true;try{cv.setPointerCapture(e.pointerId)}catch(z){}if(e.pointerType==='mouse')keys.mouse=1});addEventListener('pointerup',e=>{if(e.pointerType==='mouse')keys.mouse=0});
+const bl=$('ball');bl.addEventListener('pointerdown',e=>{e.preventDefault();keys.ball=1});for(const n of['pointerup','pointercancel','pointerleave'])bl.addEventListener(n,()=>keys.ball=0);bl.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(state!=='play'||paused){return}const k=e.key.length===1?e.key.toLowerCase():e.key;if(k==='Escape'||k==='p')return pause(true);if(/^(Arrow|[wasd ]$)/.test(k)){if(e.target.tagName==='BUTTON'&&k===' ')return;e.preventDefault();keys[k]=1}});addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=0});addEventListener('blur',()=>{keys={}});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+let shown=0;function hud(){const n=count();$('n').textContent=n+roosted;$('t').textContent=Math.max(0,Math.ceil(time))+' s';$('br').style.transform='scaleX('+breath+')';$('br').style.background=spare||breath<.25?'#ff8a70':'#fff';hum(n)}
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.04,(t-last)/1000||.016);last=t;if(msgT>0&&(msgT-=dt)<=0)$('msg').style.opacity=0;if(paused||state==='end'&&!feathers.length){hum(0);if(state==='end')draw();return}if(!(calm&&state==='title'&&tm>3))step(dt);draw();if(++shown%6===0)hud()}
+home();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

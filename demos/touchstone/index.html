@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Touchstone: a Byzantine money-changer's game</title>
+<meta name="description" content="Keep a money-changer's table in Constantinople from 1030 to 1092, while the gold in the empire's coin runs out. Weigh each coin, ring it, streak it on the stone, then name your price.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Cardo;src:url(fonts/Cardo-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Cardo;font-weight:700;src:url(fonts/Cardo-Bold.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Cardo;font-style:italic;src:url(fonts/Cardo-Italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Ale;src:url(fonts/AlegreyaSans-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Ale;font-weight:700;src:url(fonts/AlegreyaSans-Bold.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--wall:#1d3d4a;--deep:#122a34;--gold:#f0b73a;--marble:#d9dedb;--text:#eef2ef;--mute:#a9c0c4;--red:#8e2330}
+html,body{margin:0;min-height:100%}
+body{background:var(--wall);color:var(--text);font:400 18px/1.4 Ale,system-ui,sans-serif}
+button{font:700 17px/1.1 Ale,system-ui,sans-serif;min-height:46px;padding:8px 16px;border-radius:3px;border:1.5px solid var(--mute);background:var(--deep);color:var(--text);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--gold)}button:disabled{opacity:.42;cursor:default}
+button.main{background:var(--gold);border-color:var(--gold);color:#1b1503}button.main:hover:not(:disabled){background:#ffd06a}
+button small{display:block;font-weight:400;font-size:14px;margin-top:3px;opacity:.85}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.app{max-width:1180px;margin:0 auto;padding:14px 20px 32px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 28px;margin-bottom:10px}
+h1{font:700 32px/1.1 Cardo,serif;margin:0 auto 0 0}
+.stat b{font:700 22px/1 Cardo,serif;font-variant-numeric:tabular-nums;color:var(--gold)}
+.sun{height:8px;background:var(--deep);border-radius:4px;overflow:hidden;margin-bottom:12px}.sun i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left;transition:transform .5s}
+.main-g{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px 26px}
+canvas{display:block;width:100%;border-radius:4px;touch-action:manipulation}
+.tests{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.weights{display:flex;align-items:center;gap:8px;margin-top:8px;min-height:46px}.weights span{flex:1}.weights b{color:var(--gold)}
+.who{font:700 22px/1.2 Cardo,serif;margin:0 0 4px}.line{font:italic 400 19px/1.35 Cardo,serif;margin:0 0 14px;min-height:4em}
+.offer{background:var(--deep);padding:14px;border-radius:4px}.offer label{display:flex;justify-content:space-between;align-items:baseline}.offer output{font:700 30px/1 Cardo,serif;color:var(--gold);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--gold);height:34px;margin:4px 0 8px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.book h2{font:700 20px/1.2 Cardo,serif;margin:20px 0 6px}.book p{margin:0 0 8px;color:var(--mute);font-size:16px;line-height:1.3}
+.book table{width:100%;border-collapse:collapse;font-size:17px}.book td{padding:4px 0;border-bottom:1px solid #35606d}.book td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#find{margin:10px 0 0;padding:0;list-style:none;min-height:5.6em}#find li{padding:2px 0}
+dialog{width:calc(100% - 28px);max-width:680px;max-height:92vh;overflow:auto;border:0;border-radius:5px;background:#e4e8e4;color:#16262b;padding:30px}dialog::backdrop{background:#0b1a20cc}
+dialog h2{font:700 34px/1.1 Cardo,serif;margin:0 0 10px}dialog p,dialog li{max-width:60ch}dialog li{margin-bottom:7px}dialog table{border-collapse:collapse;width:100%;margin:12px 0}dialog td{padding:5px 0;border-bottom:1px solid #a9b6b4}dialog td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+dialog .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}dialog button:not(.main){background:transparent;color:inherit;border-color:#16262b}dialog :focus-visible{outline-color:#1d5fd0}
+.good{color:#7fdca4}.bad{color:#ff9d94}
+@media(max-width:860px){.app{padding:10px 12px 28px}.main-g{grid-template-columns:minmax(0,1fr);gap:12px}h1{font-size:26px;flex-basis:100%}header{gap:2px 18px}.tests{grid-template-columns:1fr 1fr}.line{min-height:0}.talk{order:0}#find{min-height:0}dialog{padding:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>Touchstone</h1><span class="stat">Year <b id="yr">1030</b></span><span class="stat">Purse <b id="purse">60</b> carats</span><span class="stat">Name <b id="rep">Fair</b></span></header>
+<div class="sun" role="img" aria-label="Daylight left" id="sunw"><i id="sun"></i></div>
+<div class="main-g">
+<div><canvas id="cv" role="img" aria-label="Your table: the coin, the balance and the touchstone"></canvas>
+<div class="tests"><button id="tW">Weigh it<small>3 of daylight</small></button><button id="tR">Ring it<small>1 of daylight</small></button><button id="tS">Streak it<small>3 of daylight</small></button><button id="tC">Cut it<small>2, and spoils it</small></button></div>
+<div class="weights" id="wrow" hidden><button id="wm" aria-label="Take off one carat">&minus; 1</button><span>Weights in the pan: <b id="wv">24</b> carats</span><button id="wp" aria-label="Add one carat">+ 1</button></div>
+<ul id="find" aria-live="polite"></ul></div>
+<div class="talk"><p class="who" id="who"></p><p class="line" id="line" aria-live="polite"></p>
+<div class="offer"><label for="off">Your price <span><output id="ov">18</output> carats</span></label><input type="range" id="off" min="1" max="26" step="0.5" value="18"><div class="btns"><button class="main" id="bOffer">Offer</button><button id="bRefuse">Turn it away</button></div><div class="btns" id="nextw" hidden><button class="main" id="bNext" style="grid-column:1/-1">Next customer</button></div></div>
+<div class="book"><h2>Your ledger</h2><p>What the furnace has found in each emperor's coins, on average.</p><table id="led"></table></div></div>
+</div></div>
+<dialog id="dlg"><div id="dc"></div></dialog>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),R=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.floor(R()*a.length)],rng=(a,b)=>a+R()*(b-a),h2=v=>Math.round(v*2)/2,fmt=v=>(Math.round(v*10)/10).toString();
+// fineness in carats out of 24. Rounded and simplified from the known course of the debasement.
+const E={basil:{n:'Basil II',f:[23,24],w:24,leg:'BASIL C CONSTANTIN',beard:1,crown:0},tet:{n:'Basil II, light coin',f:[23,24],w:22,leg:'BASIL C CONSTANTIN',beard:1,crown:0,thick:1},mich4:{n:'Michael IV',f:[18.5,23],w:24,leg:'MIXAHL BASILEUS RM',beard:1,crown:1},con9:{n:'Constantine IX',f:[17,21.5],w:24,leg:'CONSTANTINOS BASILEUS',beard:1,crown:2},rom4:{n:'Romanos IV',f:[15.5,18.5],w:24,leg:'RWMANOS EVDOKIA',beard:1,crown:0},mich7:{n:'Michael VII',f:[12,16.5],w:24,leg:'MIXAHL BASILEUS O D',beard:0,crown:1},nik3:{n:'Nikephoros III',f:[6,10.5],w:24,leg:'NIKHFOROS BOTANIAT',beard:1,crown:2},alex:{n:'Alexios I, old coin',f:[.5,5],w:24,leg:'ALEXIOS DESPOTHS',beard:1,crown:1},hyp:{n:'Alexios I, new coin',f:[20,21],w:24,leg:'ALEXIOS DESPOTHS KOMNHNOS',beard:1,crown:2}};
+const DAYS=[
+{y:1030,mix:{basil:1},clip:.35,plate:.12,rent:12,t:'Good money',p:'Your grandfather opens the table. The coin is the best in the world: 24 carats in weight, 24 in fineness. The trouble is people. Some shave the edges, and some gild a bronze core.'},
+{y:1037,mix:{basil:4,tet:3,mich4:3},clip:.25,plate:.18,rent:14,t:'The money-lender emperor',p:'Michael IV has the throne and there is a little silver in his gold. An older light coin is about too: full gold, but thick, small and two carats short.'},
+{y:1050,mix:{basil:2,tet:1,mich4:2,con9:5},clip:.28,plate:.18,rent:15,t:'Your mother keeps the table',p:'Constantine IX spends freely on churches and the mint stretches to cover it. Learn how his coins streak, because most customers have no idea.'},
+{y:1069,mix:{basil:1,mich4:1,con9:4,rom4:5},clip:.3,plate:.2,rent:15,t:'Before the campaign',p:'Romanos IV is raising an army. Soldiers are paid in new coin and want old. Anything with Basil on it is being hoarded, so expect forgers to put Basil on everything.'},
+{y:1077,mix:{con9:2,rom4:3,mich7:6},clip:.28,plate:.22,rent:13,t:'Minus a quarter',p:"They call Michael VII 'minus a quarter', for what a gold coin no longer buys. The table is yours now."},
+{y:1080,mix:{con9:2,rom4:2,mich7:3,nik3:5},clip:.25,plate:.2,rent:12,t:'Pale gold',p:"Nikephoros III's coin is a third gold. You can nearly see it from the door. People still ask the old price."},
+{y:1092,mix:{nik3:2,alex:4,hyp:5,basil:1},clip:.22,plate:.25,rent:14,t:'The new coin',p:'Alexios Komnenos has called time. His old coin is hardly gold at all. His new one is struck at about twenty and a half carats, and the city has to learn to trust it. So do you.'}];
+const PEOPLE=[['A silk merchant','k'],['A widow from the Blachernai','f'],['A Varangian guardsman','f'],['A fishmonger','f'],['A Venetian captain','k'],['A monk of the Stoudios','f'],['A tax clerk','k'],['A mule driver','f'],['A Pecheneg horse trader','k'],['An icon painter','f'],['A notary','k'],['A wine seller','k'],['A soldier home from the east','f'],['A midwife','f'],['A Pisan pilgrim','f'],['A furrier','k'],['A bishop’s cook','f']];
+const LINES={k:['I know what this is. I want {a} for it.','I had it valued last week. {a}, and no theatre.','{a}. You’ll find nothing wrong with it.','Weigh it if you must. {a}.'],f:['It’s a gold piece, isn’t it? I was told {a}.','My share of a debt. Would you give {a}?','It has the emperor on it. {a} seems fair.','I need small money for it today. {a}?'],x:['Quick as you can, friend. {a} and I’m gone.','A bargain at {a}. My ship leaves within the hour.','No need for the stone. Look at the colour! {a}.','I’d keep it, but my knees are bad. {a}.']};
+let G,c,busy=false;
+function newGame(){G={day:0,purse:60,rep:3,led:{},hist:[],good:0,badBuys:0};day()}
+function day(){const d=DAYS[G.day];G.sun=60;G.start=G.purse;G.seen=0;G.today=[];$('yr').textContent=d.y;stats();
+ dialog('<h2>'+d.y+'. '+d.t+'</h2><p>'+d.p+'</p>'+(G.day===0?'<p>Customers bring you one coin at a time. Pay less than the pure gold in it and you profit. A coin’s worth is its <b>weight</b> times its <b>fineness</b>: a full 24 carat weight that is half gold is worth 12.</p><ul><li><b>Weigh it.</b> Add or remove weights until the beam sits level.</li><li><b>Ring it.</b> Solid coin sings. A gilded core gives a dull knock.</li><li><b>Streak it.</b> Rub it on the black stone and match the colour against your needles.</li><li><b>Cut it.</b> Proves everything, but you must pay for the spoiled coin.</li></ul><p>Tests use up daylight, and when it goes the table closes. Cheat honest people and fewer will come.</p>':'')+'<p>Rent tonight: <b>'+d.rent+' carats</b>.</p>',[['Open the table',next]])}
+function make(){const d=DAYS[G.day];let bag=[];for(const k in d.mix)for(let i=0;i<d.mix[k];i++)bag.push(k);let k=pick(bag),plate=R()<d.plate;if(plate&&G.day===3&&R()<.7)k='basil';const e=E[k];let w=e.w+rng(-.35,.15),f=rng(...e.f),clip=0;if(plate){w-=rng(2.5,5.5);if(R()<.25)w=e.w-rng(0,1)}else if(R()<d.clip){clip=rng(2,7);w-=clip}
+ const p=pick(PEOPLE),kind=plate?'x':p[1],val=plate?1.5:w*f/24;const face=e.w*(k==='alex'?.4:k==='nik3'?.62:k==='mich7'?.78:.88);let res=plate?rng(9,14):kind==='k'?val*rng(.74,.9):Math.min(face*rng(.62,.96),val*1.5+2);
+ res=h2(Math.max(1,res));let ask=h2(cl(res*rng(1.1,1.32)+.5,2,25));return{k,e,w,f,clip,plate,who:p[0],kind,val,res,ask,tries:0,seed:R()*1e6,ang:rng(-.2,.2)}}
+function next(){if(G.sun<=0||G.seen>=5+G.rep)return endDay();c=make();G.seen++;v={weigh:0,wt:24,tilt:0,vt:0,ring:0,streak:0,cut:0,slide:performance.now(),out:0};c.done=false;$('who').textContent=c.who;say(pick(LINES[c.kind]).replace('{a}',fmt(c.ask)+' carats'));$('off').value=c.ask;offv();$('find').innerHTML='';note(look());$('wrow').hidden=true;$('nextw').hidden=true;$('bOffer').parentNode.hidden=false;$('bOffer').textContent='Offer';btns();kick()}
+function look(){const a=['It names '+c.e.n.replace(', light coin','').replace(', old coin','').replace(', new coin','')+'.'];if(c.k==='tet')a.push('Small and thick.');if(c.k==='hyp')a.push('Crisp, fresh from the die.');if(c.clip>4)a.push('The edge has been cut hard.');else if(c.clip)a.push('The edge looks shaved.');return a.join(' ')}
+function note(t){const l=document.createElement('li');l.textContent=t;$('find').append(l)}
+function say(t){$('line').textContent=t}
+function stats(){$('purse').textContent=fmt(G.purse);$('rep').textContent=['Hated','Doubted','Tolerated','Fair','Trusted','Beloved'][G.rep];$('sun').style.transform='scaleX('+Math.max(0,G.sun/60)+')';$('sunw').setAttribute('aria-label','Daylight left: '+Math.max(0,G.sun)+' of 60')}
+function btns(){const d=c.done;$('tW').disabled=d||!!v.weigh;$('tR').disabled=d||!!v.ring;$('tS').disabled=d||!!v.streak;$('tC').disabled=d||!!v.cut;ledger();stats()}
+function spend(n){G.sun-=n}
+function offv(){$('ov').textContent=fmt(+$('off').value)}$('off').oninput=offv;
+$('tW').onclick=()=>{if(v.weigh||c.done)return;spend(3);v.weigh=performance.now();$('wrow').hidden=false;tone(900,.05,.05);btns();kick()};
+const wt=n=>{v.wt=cl(v.wt+n,10,28);$('wv').textContent=v.wt;tone(700+n*80,.05,.05);kick()};$('wm').onclick=()=>wt(-1);$('wp').onclick=()=>wt(1);
+$('tR').onclick=()=>{if(v.ring||c.done)return;spend(1);v.ring=performance.now();if(c.plate){tone(210,.12,.16);tone(147,.09,.1)}else{const f=2300+c.f*28;tone(f,1.5,.1);tone(f*1.51,1.1,.05);tone(f*2.76,.6,.03)}note(c.plate?'It lands with a dull knock.':'It sings, long and clear.');btns();kick()};
+$('tS').onclick=()=>{if(v.streak||c.done)return;spend(3);v.streak=performance.now();noise();const s=cl(c.f+rng(-.7,.7),0,24),lo=[24,20,16,12,8,4,0].reduce((a,b)=>Math.abs(b-s)<Math.abs(a-s)?b:a);c.sf=s;note('The streak sits nearest the '+(lo||'silver')+(lo?' carat':'')+' needle'+(Math.abs(lo-s)<.7?'.':s>lo?', a shade richer.':', a shade paler.'));btns();kick()};
+$('tC').onclick=()=>{if(v.cut||c.done)return;spend(2);v.cut=performance.now();tone(300,.05,.2);const damages=h2(c.plate?0:c.res*1.08);if(c.plate){note('Bronze inside. The customer is already running.');G.rep=Math.min(5,G.rep+1);finish('The street laughs, and your name rises.','caught',0)}else{G.purse+=c.val-damages;note('Honest metal all through. You owe '+fmt(damages)+' carats for the spoiled coin.');finish('“You have ruined it! Pay me.”','cut',c.val-damages)}};
+$('bOffer').onclick=()=>{if(c.done)return;const o=+$('off').value;if(o>G.purse)return say('Your purse holds only '+fmt(G.purse)+' carats. Offer less, or turn it away.');if(o>=c.res){const p=c.val-o;G.purse+=p;const fair=o/c.val;if(!c.plate){if(fair<.62&&c.kind==='f'){G.rep=Math.max(0,G.rep-1);c.word='Word spreads that you robbed them.'}else if(fair>=.86&&fair<=1.02&&R()<.6&&G.rep<5){G.rep++;c.word='They will speak well of you.'}}tone(1200,.1,.06);tone(1600,.16,.06);finish(pick(['“Done.”','“Fair enough. Good day.”','They take the money and count it twice.']),'buy',p,o)}
+ else{c.tries++;const gap=c.res-o;if(c.tries>=3){finish('“You waste my afternoon.” They leave with the coin.','left',0)}else{if(c.ask>c.res)c.ask=Math.max(c.res,h2((c.ask+c.res)/2));say((gap>6?'“Is that a joke? ':gap>2.5?'“No. ':'“Close, but no. ')+fmt(c.ask)+(c.tries===2?', and that is my last word.”':'.”'));tone(240,.1,.06)}}};
+$('bRefuse').onclick=()=>{if(c.done)return;finish(c.plate?'They shrug and try the next table.':'“Suit yourself.”','refuse',0)};$('bNext').onclick=next;
+function finish(t,act,p,paid){c.done=true;spend(2);if(act==='buy'||act==='cut'||act==='caught'){const L=G.led[c.k]=G.led[c.k]||{s:0,n:0,fake:0};if(c.plate)L.fake++;else{L.s+=c.f;L.n++}}
+ const tru=c.plate?'Gilded bronze, worth next to nothing.':'It was '+fmt(c.w)+' in weight and '+fmt(c.f)+' fine: worth '+fmt(c.val)+'.';let r;if(act==='buy')r='The furnace says: '+tru.charAt(0).toLowerCase()+tru.slice(1)+' You '+(p>=0?'made ':'lost ')+fmt(Math.abs(p))+'.';else if(act==='refuse'||act==='left')r=c.plate?'Later you hear it was gilded bronze.':'';else r='';
+ if(c.plate&&act==='refuse'){G.good++}if(act==='buy'&&p<0)G.badBuys++;
+ say(t+(c.word?' '+c.word:''));if(r){const l=document.createElement('li');l.textContent=r;l.className=act==='buy'?(p>=0?'good':'bad'):'good';$('find').append(l)}G.today.push([c.e.n+(c.plate?', forged':''),act,p]);v.out=performance.now();$('bOffer').parentNode.hidden=true;$('nextw').hidden=false;$('bNext').textContent=G.sun<=0||G.seen>=5+G.rep?'Close the table':'Next customer';btns();$('bNext').focus({preventScroll:true});kick()}
+function ledger(){const rows=Object.entries(G.led).map(([k,l])=>'<tr><td>'+E[k].n+'</td><td>'+(l.n?fmt(l.s/l.n)+' fine':'')+(l.fake?(l.n?', ':'')+l.fake+' fake':'')+'</td></tr>');$('led').innerHTML=rows.join('')||'<tr><td>Nothing melted yet</td><td></td></tr>'}
+function endDay(){const d=DAYS[G.day],gain=G.purse-G.start;G.purse-=d.rent;stats();const rows=G.today.filter(t=>t[1]==='buy'||t[1]==='cut').map(t=>'<tr><td>'+t[0]+(t[1]==='cut'?', cut':'')+'</td><td>'+(t[2]>=0?'+':'−')+fmt(Math.abs(t[2]))+'</td></tr>').join('');
+ const body='<h2>Evening, '+d.y+'</h2><table>'+(rows||'<tr><td>You bought nothing</td><td>0</td></tr>')+'<tr><td>Rent</td><td>−'+d.rent+'</td></tr><tr><td><b>Purse</b></td><td><b>'+fmt(G.purse)+' carats</b></td></tr></table>';
+ if(G.purse<=0)return dialog(body+'<p>The purse is empty. By custom, the guild breaks your bench in front of the shop. Bad money outlasted you in '+d.y+'.</p>',[['Start again in 1030',newGame]]);
+ if(G.day===DAYS.length-1){let best=0;try{best=+localStorage.getItem('touchstone-best')||0;localStorage.setItem('touchstone-best',Math.max(best,G.purse))}catch(e){}const t=G.purse,rank=t>130?'The palace asks you to assay for the mint.':t>100?'You buy the shop next door.':t>70?'A sound house. Your children keep the table.':'You kept the doors open, which is more than most did.';return dialog(body+'<h2>'+rank+'</h2><p>Sixty-two years, seven emperors, and you finish with '+fmt(t)+' carats of gold'+(best&&t>best?', your best yet':best?'. Your best is '+fmt(best):'')+'.</p><p>The story is true in outline. The gold coin of Constantinople lost nearly all its gold between the 1030s and the 1080s, until Alexios I replaced it in 1092. The figures here are rounded for play.</p>',[['Play again',newGame]])}
+ G.day++;G.rep=Math.min(5,Math.max(1,G.rep));dialog(body,[['On to '+DAYS[G.day].y,day]])}
+function dialog(html,bs){$('dc').innerHTML=html;const r=document.createElement('div');r.className='row';bs.forEach(([t,f])=>{const b=document.createElement('button');b.className='main';b.textContent=t;b.onclick=()=>{$('dlg').close();f()};r.append(b)});$('dc').append(r);if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+$('dlg').addEventListener('cancel',e=>e.preventDefault());
+// sound
+let ac;function A(){ac=ac||new AudioContext();ac.resume();return ac}
+function tone(f,len,vol){try{const a=A(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0002,t+len);o.connect(g).connect(a.destination);o.start();o.stop(t+len)}catch(e){}}
+function noise(){try{const a=A(),b=a.createBuffer(1,a.sampleRate*.7,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(R()*2-1)*Math.sin(i/d.length*Math.PI)*.12;const s=a.createBufferSource(),f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=3200;s.buffer=b;s.connect(f).connect(a.destination);s.start()}catch(e){}}
+// drawing: fixed 1000 x 620 scene, or 640 x 760 when narrow
+const cv=$('cv'),x=cv.getContext('2d');let v={wt:24,tilt:0,vt:0},raf=0,W=1000,H=600,last=0,idle=0;
+function metal(f){const s=[[0,[196,196,190]],[4,[201,194,170]],[8,[208,193,145]],[12,[216,192,118]],[16,[224,190,88]],[20,[232,185,58]],[24,[238,176,28]]];f=cl(f,0,24);let i=Math.min(5,Math.floor(f/4)),t=(f-i*4)/4;return s[i][1].map((a,j)=>Math.round(a+(s[i+1][1][j]-a)*t))}
+const rgb=(m,k=1)=>'rgb('+m.map(q=>cl(Math.round(q*k),0,255)).join()+')';
+function rnd(s){return()=>{s=Math.sin(s*12.9898+4.1)*43758.5453;return s-=Math.floor(s)}}
+function coin(cxx,cy,r,big){x.save();x.translate(cxx,cy);x.rotate(c.ang);const rr=rnd(c.seed%97+1),m=metal(c.plate?23.5:c.f),N=60,pts=[];const cut=c.clip/26;const a0=rr()*6.28,a1=a0+1.6+rr();for(let i=0;i<N;i++){const a=i/N*6.283;let q=1-rr()*.012;if(c.clip)for(const z of [a0,a1,a0+3.6]){const dd=Math.cos(a-z);const lim=1-cut*(z===a0?1.15:.8);if(dd*q>lim)q=lim/dd}pts.push([Math.cos(a)*q*r,Math.sin(a)*q*r])}
+ const path=()=>{x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath()};x.shadowColor='#0009';x.shadowBlur=big?26:8;x.shadowOffsetY=big?12:4;path();x.fillStyle=rgb(m,.55);const th=(c.k==='tet'?.09:.045)*r;x.save();x.translate(0,th);x.fill();x.restore();x.shadowColor='transparent';const g=x.createRadialGradient(-r*.4,-r*.5,r*.05,0,0,r*1.15);g.addColorStop(0,rgb(m,1.22));g.addColorStop(.55,rgb(m));g.addColorStop(1,rgb(m,.72));path();x.fillStyle=g;x.fill();x.clip();
+ const D=rgb(m,.5),Lg=rgb(m,1.32);x.lineWidth=r*.02;
+ const st=(fn)=>{x.save();x.translate(r*.012,r*.014);x.strokeStyle=Lg;fn();x.restore();x.strokeStyle=D;fn()};
+ for(let i=0;i<72;i++){const a=i/72*6.283;x.fillStyle=D;x.beginPath();x.arc(Math.cos(a)*r*.93,Math.sin(a)*r*.93,r*.016,0,7);x.fill()}
+ if(big){x.font='700 '+r*.135+'px Cardo,serif';x.textAlign='center';x.textBaseline='middle';const L=c.e.leg,span=Math.min(4.6,L.length*.235);for(let i=0;i<L.length;i++){const a=-Math.PI/2-span/2+span*(i+.5)/L.length;x.save();x.rotate(a+Math.PI/2);x.fillStyle=Lg;x.fillText(L[i],r*.01,-r*.81+r*.01);x.fillStyle=D;x.fillText(L[i],0,-r*.81);x.restore()}}
+ // the bust
+ const e=c.e;st(()=>{x.lineCap=x.lineJoin='round';x.beginPath();x.ellipse(0,-r*.17,r*.19,r*.25,0,0,7);x.stroke();
+  x.beginPath();x.moveTo(-r*.1,-r*.19);x.lineTo(-r*.04,-r*.19);x.moveTo(r*.04,-r*.19);x.lineTo(r*.1,-r*.19);x.moveTo(0,-r*.18);x.lineTo(-r*.02,-r*.08);x.lineTo(r*.02,-r*.08);x.moveTo(-r*.05,-r*.01);x.lineTo(r*.05,-r*.01);x.stroke();
+  if(e.beard){for(let i=-4;i<=4;i++){x.beginPath();x.moveTo(i*r*.035,-r*.0+r*.035-Math.abs(i)*r*.018);x.lineTo(i*r*.03,r*.13-Math.abs(i)*r*.022);x.stroke()}}
+  x.beginPath();x.moveTo(-r*.2,-r*.31);x.lineTo(r*.2,-r*.31);x.moveTo(-r*.2,-r*.37);x.lineTo(r*.2,-r*.37);if(e.crown===1){x.moveTo(-r*.2,-r*.37);x.quadraticCurveTo(0,-r*.56,r*.2,-r*.37)}if(e.crown===2)for(const k of[-.16,-.08,0,.08,.16]){x.moveTo(k*r,-r*.37);x.lineTo(k*r,-r*.47)}x.moveTo(0,-r*(e.crown?.46:.37));x.lineTo(0,-r*.6);x.moveTo(-r*.045,-r*.55);x.lineTo(r*.045,-r*.55);x.stroke();
+  for(const s of[-1,1])for(let i=0;i<4;i++){x.beginPath();x.arc(s*r*.235,-r*(.26-i*.055),r*.014,0,7);x.stroke()}
+  x.beginPath();x.moveTo(-r*.12,r*.1);x.quadraticCurveTo(-r*.5,r*.18,-r*.56,r*.75);x.moveTo(r*.12,r*.1);x.quadraticCurveTo(r*.5,r*.18,r*.56,r*.75);x.moveTo(-r*.1,r*.18);x.lineTo(-r*.1,r*.8);x.moveTo(r*.1,r*.18);x.lineTo(r*.1,r*.8);x.stroke();
+  for(let i=0;i<5;i++){x.strokeRect(-r*.055,r*(.21+i*.13),r*.11,r*.08)}for(const s of[-1,1])for(let i=0;i<4;i++)for(let j=0;j<3;j++){x.beginPath();const px=s*r*(.2+j*.1),py=r*(.34+i*.12);x.moveTo(px-r*.03,py);x.lineTo(px,py-r*.03);x.lineTo(px+r*.03,py);x.lineTo(px,py+r*.03);x.closePath();x.stroke()}
+  x.beginPath();x.moveTo(-r*.58,-r*.28);x.lineTo(-r*.5,r*.42);x.moveTo(-r*.65,-r*.2);x.lineTo(-r*.5,-r*.22);x.stroke();x.beginPath();x.arc(r*.52,r*.2,r*.1,0,7);x.moveTo(r*.52,r*.1);x.lineTo(r*.52,-r*.06);x.moveTo(r*.47,r*.0);x.lineTo(r*.57,r*.0);x.stroke()});
+ if(c.k!=='hyp'){x.globalAlpha=.25;x.strokeStyle=D;x.lineWidth=r*.006;for(let i=0;i<14;i++){const a=rr()*6.3,q=rr()*r*.8,l=r*.05+rr()*r*.16,b=rr()*6.3;x.beginPath();x.moveTo(Math.cos(a)*q,Math.sin(a)*q);x.lineTo(Math.cos(a)*q+Math.cos(b)*l,Math.sin(a)*q+Math.sin(b)*l);x.stroke()}x.globalAlpha=1}
+ if(v.cut){x.fillStyle=c.plate?'#7a4526':rgb(m,.85);x.beginPath();x.moveTo(-r*.9,r*.5);x.lineTo(r*.2,-r*.05);x.lineTo(r*.24,r*.04);x.lineTo(-r*.8,r*.66);x.fill()}x.restore()}
+function sceneSize(){const n=cv.clientWidth<560;W=n?620:1000;H=n?800:560;cv.style.aspectRatio=W+'/'+H;const d=Math.min(2.5,devicePixelRatio||1),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientWidth*H/W*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}x.setTransform(w/W,0,0,w/W,0,0);return n}
+function draw(t){if(!cv.clientWidth)return;const n=sceneSize();
+ // porphyry table, speckled
+ x.fillStyle='#5b2030';x.fillRect(0,0,W,H);const q=rnd(3);for(let i=0;i<900;i++){x.fillStyle=i%3?'#7d3a49':'#c08e93';x.globalAlpha=.35;const s=1+q()*3;x.fillRect(q()*W,q()*H,s,s*.8)}x.globalAlpha=1;
+ const g=x.createLinearGradient(0,0,W*.8,H);const sun=G?cl(G.sun/60,0,1):1;g.addColorStop(0,'rgba(255,214,140,'+.26*sun+')');g.addColorStop(1,'rgba(8,10,26,'+(.55-.25*sun)+')');x.fillStyle=g;x.fillRect(0,0,W,H);
+ const cc=n?[155,215,132]:[225,280,178];if(c){const sl=cl((t-v.slide)/420,0,1),o=v.out?cl((t-v.out-650)/400,0,1):0,ease=1-Math.pow(1-sl,3);x.globalAlpha=1-o;const hop=v.ring?Math.max(0,1-(t-v.ring)/(c.plate?260:800))*Math.abs(Math.sin((t-v.ring)/55))*7:0;
+  if(v.ring){const k=(t-v.ring)/(c.plate?380:1900);if(k<1)for(let i=0;i<(c.plate?1:5);i++){const rad=cc[2]*(1+k*.9-i*.07);if(rad>cc[2]){x.strokeStyle='rgba(255,235,190,'+(1-k)*.5+')';x.lineWidth=2;x.beginPath();x.arc(cc[0],cc[1],rad,0,7);x.stroke()}}}
+  coin(cc[0]-(1-ease)*500,cc[1]-hop,cc[2]*(c.k==='tet'?.88:1),true);x.globalAlpha=1}
+ balance(n?446:705,n?95:40,n?.64:1);stone(n?40:445,n?480:350,n?540:510,n?280:180)}
+function balance(bx,by,k){x.save();x.translate(bx,by);x.scale(k,k);const a=v.tilt;x.strokeStyle='#d9a94a';x.fillStyle='#d9a94a';x.lineCap='round';x.lineWidth=7;x.beginPath();x.moveTo(0,10);x.lineTo(0,255);x.stroke();x.beginPath();x.moveTo(-60,262);x.quadraticCurveTo(0,232,60,262);x.lineTo(60,270);x.lineTo(-60,270);x.fill();
+ x.strokeStyle='#8a662a';x.lineWidth=2;for(let i=-3;i<=3;i++){const z=i*.09-Math.PI/2;x.beginPath();x.moveTo(Math.cos(z)*72,30+Math.sin(z)*72);x.lineTo(Math.cos(z)*(i?64:58),30+Math.sin(z)*(i?64:58));x.stroke()}
+ x.save();x.translate(0,30);x.rotate(a);x.fillStyle='#f0c766';x.beginPath();x.moveTo(-185,-3);x.quadraticCurveTo(0,-16,185,-3);x.lineTo(185,3);x.quadraticCurveTo(0,10,-185,3);x.fill();x.beginPath();x.moveTo(-4,0);x.lineTo(0,-66);x.lineTo(4,0);x.fill();x.restore();
+ for(const s of[-1,1]){const ex=Math.cos(a)*185*s,ey=30+Math.sin(a)*185*s,py=ey+135;x.strokeStyle='#e8cf94';x.lineWidth=1.6;x.beginPath();x.moveTo(ex,ey);x.lineTo(ex-58,py);x.moveTo(ex,ey);x.lineTo(ex+58,py);x.stroke();
+  if(v.weigh){if(s<0){x.save();x.translate(ex,py-7);x.scale(1,.32);const m=metal(c.plate?23.5:c.f);x.fillStyle=rgb(m,.6);x.beginPath();x.arc(0,16,34,0,7);x.fill();x.fillStyle=rgb(m,1.05);x.beginPath();x.arc(0,0,34,0,7);x.fill();x.restore()}
+   else{let r=v.wt,px=-44;x.font='700 15px Cardo,serif';x.textAlign='center';x.textBaseline='middle';for(const z of[12,6,3,1,1,1,1]){if(r>=z){r-=z;const w=8+z*2.3,h=10+z*1.5;x.fillStyle='#6d8f86';x.strokeStyle='#28423d';x.lineWidth=1.5;x.fillRect(ex+px,py-h,w,h);x.strokeRect(ex+px,py-h,w,h);if(z>=6){x.fillStyle='#142421';x.fillText(z===12?'IB':'S',ex+px+w/2,py-h/2+1)}px+=w+2}}while(r>0){r--;x.fillStyle='#6d8f86';x.fillRect(ex+px,py-9,8,9);px+=10}}}
+  x.fillStyle='#d9a94a';x.beginPath();x.moveTo(ex-64,py);x.lineTo(ex+64,py);x.quadraticCurveTo(ex,py+36,ex-64,py);x.fill()}x.restore()}
+function stone(X,Y,w,h){x.save();x.translate(X,Y);x.shadowColor='#0008';x.shadowBlur=14;x.shadowOffsetY=7;x.fillStyle='#191d20';x.beginPath();x.roundRect(0,0,w,h,16);x.fill();x.shadowColor='transparent';x.strokeStyle='#3a4246';x.lineWidth=2;x.stroke();
+ const N=[24,20,16,12,8,4],sw=(w-60)/6;x.font='400 22px Cardo,serif';x.textAlign='center';x.textBaseline='alphabetic';N.forEach((f,i)=>{const px=30+sw*(i+.5);rub(px-sw*.36,h*.2,sw*.72,h*.22,metal(f),i+5,1);x.fillStyle='#cdd6d3';x.fillText(f,px,h*.2-7+0)});
+ if(v.streak){const p=cl((performance.now()-v.streak)/650,0,1);rub(30,h*.52,(w-60)*p,h*.3,metal(c.sf),c.seed%50,1)}else{x.fillStyle='#8f9d9d';x.font='italic 400 21px Cardo,serif';x.fillText('Your needles, 24 carats down to 4',w/2,h*.72)}x.restore()}
+function rub(X,Y,w,h,m,sd,al){if(w<=0)return;const q=rnd(sd+1);x.save();x.beginPath();x.rect(X,Y-4,w,h+8);x.clip();x.globalAlpha=.8*al;x.fillStyle=rgb(m,.94);x.beginPath();x.roundRect(X,Y,w,h,5);x.fill();x.globalAlpha=.5;for(let i=0;i<26;i++){x.fillStyle=q()<.45?'#191d20':rgb(m,1.14);x.fillRect(X-10+q()*20,Y+q()*h,w*(.6+q()*.5),.6+q()*1.6)}x.restore()}
+function frame(t){raf=0;const dt=Math.min(40,t-last||16);last=t;if(c){const target=v.weigh?cl((v.wt-c.w)*.055,-.3,.3):0;for(let i=0;i<2;i++){v.vt+=((target-v.tilt)*.0011*dt-v.vt*.055)*.5;v.tilt+=v.vt*dt*.06}if(Math.abs(target-v.tilt)<.0008&&Math.abs(v.vt)<.0008){v.tilt=target;v.vt=0}}draw(t);if(t<idle||v.vt)raf=requestAnimationFrame(frame)}
+function kick(){idle=performance.now()+2300;if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
+new ResizeObserver(kick).observe(cv);document.fonts.ready.then(kick);document.addEventListener('visibilitychange',kick);newGame();
+</script>
+</body>
+</html>
