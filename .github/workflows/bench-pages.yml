@@ -1,0 +1,69 @@
+# TEMPORARY benchmark: builds only, never deploys. Removed before review.
+name: Bench Pages build
+on:
+  push:
+    branches: [claude/loving-dijkstra-tcvy24]
+    paths: ['.github/workflows/bench-pages.yml']
+permissions:
+  contents: read
+env:
+  OLD: 7a20d6f
+  URL: https://github.com/${{ github.repository }}
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with: { ref: main, submodules: recursive }
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with: { name: bench-baseline, path: ., retention-days: 1 }
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Full fetch of an older main commit
+        run: |
+          git init -q --bare "$RUNNER_TEMP/site.git"
+          cd "$RUNNER_TEMP/site.git"
+          git fetch -q --depth=5 "$URL" main
+          old=$(git rev-parse FETCH_HEAD~2)
+          cd .. && rm -rf site.git && git init -q --bare site.git && cd site.git
+          time git fetch -q --depth=1 "$URL" "$old:refs/heads/site"
+          du -sh .
+      - name: Save cache
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/site.git
+          key: bench-git-${{ github.run_id }}
+  cached:
+    needs: seed
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [0, 1, 6]
+    steps:
+      - name: Restore cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/site.git
+          key: bench-git-${{ github.run_id }}
+      - name: Incremental fetch
+        run: |
+          cd "$RUNNER_TEMP/site.git"
+          git fetch --depth=1 "$URL" +main:refs/heads/site
+          du -sh .
+      - name: Tar from git objects
+        run: |
+          git -C "$RUNNER_TEMP/site.git" archive --format=tar -o "$RUNNER_TEMP/artifact.tar" site
+          ls -l "$RUNNER_TEMP/artifact.tar"
+          git -C "$RUNNER_TEMP/site.git" ls-tree -r site | wc -l
+          tar tf "$RUNNER_TEMP/artifact.tar" | grep -vc '/$'
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-cached-${{ matrix.level }}
+          path: ${{ runner.temp }}/artifact.tar
+          compression-level: ${{ matrix.level }}
+          retention-days: 1
