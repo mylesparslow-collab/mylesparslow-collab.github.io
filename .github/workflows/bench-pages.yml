@@ -1,69 +1,43 @@
-# TEMPORARY benchmark: builds only, never deploys. Removed before review.
+# TEMPORARY: runs the real deploy steps without deploying.
 name: Bench Pages build
-on:
+'on':
   push:
-    branches: [claude/loving-dijkstra-tcvy24]
-    paths: ['.github/workflows/bench-pages.yml']
+    branches:
+    - claude/loving-dijkstra-tcvy24
+    paths:
+    - .github/workflows/bench-pages.yml
 permissions:
   contents: read
-env:
-  OLD: 7a20d6f
-  URL: https://github.com/${{ github.repository }}
+  pages: read
 jobs:
-  baseline:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      REPO_URL: ${{ github.server_url }}/${{ github.repository }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with: { ref: main, submodules: recursive }
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with: { name: bench-baseline, path: ., retention-days: 1 }
-  seed:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Full fetch of an older main commit
-        run: |
-          git init -q --bare "$RUNNER_TEMP/site.git"
-          cd "$RUNNER_TEMP/site.git"
-          git fetch -q --depth=5 "$URL" main
-          old=$(git rev-parse FETCH_HEAD~2)
-          cd .. && rm -rf site.git && git init -q --bare site.git && cd site.git
-          time git fetch -q --depth=1 "$URL" "$old:refs/heads/site"
-          du -sh .
-      - name: Save cache
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/site.git
-          key: bench-git-${{ github.run_id }}
-  cached:
-    needs: seed
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        level: [0, 1, 6]
-    steps:
-      - name: Restore cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/site.git
-          key: bench-git-${{ github.run_id }}
-      - name: Incremental fetch
-        run: |
-          cd "$RUNNER_TEMP/site.git"
-          git fetch --depth=1 "$URL" +main:refs/heads/site
-          du -sh .
-      - name: Tar from git objects
-        run: |
-          git -C "$RUNNER_TEMP/site.git" archive --format=tar -o "$RUNNER_TEMP/artifact.tar" site
-          ls -l "$RUNNER_TEMP/artifact.tar"
-          git -C "$RUNNER_TEMP/site.git" ls-tree -r site | wc -l
-          tar tf "$RUNNER_TEMP/artifact.tar" | grep -vc '/$'
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: bench-cached-${{ matrix.level }}
-          path: ${{ runner.temp }}/artifact.tar
-          compression-level: ${{ matrix.level }}
-          retention-days: 1
+    - name: Check that Pages is set to deploy from Actions
+      id: source
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: "type=$(gh api \"repos/$GITHUB_REPOSITORY/pages\" --jq .build_type)\necho \"build_type=$type\" >> \"$GITHUB_OUTPUT\"\n# One full copy a week keeps the cache fresh without storing 1 GB per push.\necho \"week=$(date -u +%G-%V)\" >> \"$GITHUB_OUTPUT\"\nif [ \"$type\" != workflow ]; then\n  echo \"::notice::Skipped: Settings > Pages > Source is not set to GitHub Actions.\"\nfi\n"
+    - name: Show gate
+      run: echo "GATE build_type=${{ steps.source.outputs.build_type }} week=${{ steps.source.outputs.week }}"
+    - name: Plant a broken cache
+      run: mkdir -p "$RUNNER_TEMP/site.git" && echo junk > "$RUNNER_TEMP/site.git/HEAD"
+    - name: Fetch this commit
+      run: 'dir="$RUNNER_TEMP/site.git"
+
+        fetch() { git -C "$dir" fetch --depth=1 "$REPO_URL" "+$GITHUB_SHA:refs/heads/site"; }
+
+        [ -d "$dir" ] || git init -q --bare "$dir"
+
+        # If the cached copy is unusable, start again from nothing.
+
+        fetch || { rm -rf "$dir"; git init -q --bare "$dir"; fetch; }
+
+        '
+    - name: Pack the site
+      run: "git -C \"$RUNNER_TEMP/site.git\" archive --format=tar \\\n  -o \"$RUNNER_TEMP/artifact.tar\" site -- . ':(exclude).github'\n"
+    - name: Count
+      run: echo "FILES $(tar tf "$RUNNER_TEMP/artifact.tar" | grep -vc "/$")"
