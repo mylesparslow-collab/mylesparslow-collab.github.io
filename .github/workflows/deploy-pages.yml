@@ -1,0 +1,97 @@
+# Publishes the site to GitHub Pages.
+#
+# GitHub's built-in branch build downloads the whole repository (about 1 GB) on
+# every push. This keeps a copy of the git data in the Actions cache and fetches
+# only what changed since, then packs the site straight from git.
+#
+# It does nothing until Settings > Pages > Source is set to "GitHub Actions".
+# To go back to the built-in build, set Source to "Deploy from a branch".
+name: Deploy site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['.github/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never stop a deploy halfway. A newer push replaces the one that is waiting.
+concurrency:
+  group: github-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # A manual run from another branch must not publish it.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+    steps:
+      - name: Check that Pages is set to deploy from Actions
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          echo "build_type=$type" >> "$GITHUB_OUTPUT"
+          # One full copy a week keeps the cache fresh without storing 1 GB per push.
+          echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+          if [ "$type" != workflow ]; then
+            echo "::notice::Skipped: Settings > Pages > Source is not set to GitHub Actions."
+          fi
+
+      - name: Restore git data
+        if: steps.source.outputs.build_type == 'workflow'
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/site.git
+          key: pages-git-${{ steps.source.outputs.week }}
+          restore-keys: pages-git-
+
+      - name: Fetch this commit
+        if: steps.source.outputs.build_type == 'workflow'
+        run: |
+          dir="$RUNNER_TEMP/site.git"
+          fetch() { git -C "$dir" fetch --depth=1 "$REPO_URL" "+$GITHUB_SHA:refs/heads/site"; }
+          [ -d "$dir" ] || git init -q --bare "$dir"
+          # If the cached copy is unusable, start again from nothing.
+          fetch || { rm -rf "$dir"; git init -q --bare "$dir"; fetch; }
+
+      - name: Pack the site
+        if: steps.source.outputs.build_type == 'workflow'
+        run: |
+          git -C "$RUNNER_TEMP/site.git" archive --format=tar \
+            -o "$RUNNER_TEMP/artifact.tar" site -- . ':(exclude).github'
+
+      - name: Upload the site
+        if: steps.source.outputs.build_type == 'workflow'
+        uses: actions/upload-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          compression-level: 1
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Deploy
+        if: steps.source.outputs.build_type == 'workflow'
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      # After the deploy, so the weekly save never delays the site going live.
+      - name: Save git data
+        if: steps.source.outputs.build_type == 'workflow' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/site.git
+          key: pages-git-${{ steps.source.outputs.week }}
